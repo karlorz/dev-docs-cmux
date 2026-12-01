@@ -920,22 +920,23 @@ DogWithStrings.parse({ name: "Yeller", extraKey: 42 }); // ❌
 
 --------------------------------
 
-### Project schema input and output with z.input() and z.output()
+### Define a catchall schema in Zod Mini with z.catchall()
 
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/zod-4-5.mdx
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
 
-Useful for validating the two halves of a codec independently. This is a no-op on schemas that do not contain codecs or pipes.
+Use z.catchall() to validate unrecognized keys with a given schema in Zod Mini.
 
 ```ts
-const isoDate = z.codec(z.iso.datetime(), z.date(), {
-  decode: (s) => new Date(s),
-  encode: (d) => d.toISOString(),
-});
+const DogWithStrings = z.catchall(
+  z.object({
+    name: z.string(),
+    age: z.optional(z.number()),
+  }),
+  z.string()
+);
 
-const Event = z.object({ name: z.string(), at: isoDate });
-
-z.input(Event).parse({ name: "launch", at: "2024-01-01T00:00:00Z" }); // ✅
-z.output(Event).parse({ name: "launch", at: new Date() });            // ✅
+DogWithStrings.parse({ name: "Yeller", extraKey: "extraValue" }); // ✅
+DogWithStrings.parse({ name: "Yeller", extraKey: 42 }); // ❌
 ```
 
 --------------------------------
@@ -962,23 +963,22 @@ function handleResult(result: MyResult){
 
 --------------------------------
 
-### Define a catchall schema in Zod Mini with z.catchall()
+### Project schema input and output with z.input() and z.output()
 
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/zod-4-5.mdx
 
-Use z.catchall() to validate unrecognized keys with a given schema in Zod Mini.
+Useful for validating the two halves of a codec independently. This is a no-op on schemas that do not contain codecs or pipes.
 
 ```ts
-const DogWithStrings = z.catchall(
-  z.object({
-    name: z.string(),
-    age: z.optional(z.number()),
-  }),
-  z.string()
-);
+const isoDate = z.codec(z.iso.datetime(), z.date(), {
+  decode: (s) => new Date(s),
+  encode: (d) => d.toISOString(),
+});
 
-DogWithStrings.parse({ name: "Yeller", extraKey: "extraValue" }); // ✅
-DogWithStrings.parse({ name: "Yeller", extraKey: 42 }); // ❌
+const Event = z.object({ name: z.string(), at: isoDate });
+
+z.input(Event).parse({ name: "launch", at: "2024-01-01T00:00:00Z" }); // ✅
+z.output(Event).parse({ name: "launch", at: new Date() });            // ✅
 ```
 
 --------------------------------
