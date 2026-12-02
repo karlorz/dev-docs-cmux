@@ -747,22 +747,6 @@ Include zod in peerDependencies so users of your library can provide their own Z
 
 --------------------------------
 
-### Apply readonly to Zod schemas for objects, arrays, tuples, maps, and sets
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-In TypeScript, readonly only affects objects, arrays, tuples, `Set`, and `Map`. This example shows the resulting readonly types for each.
-
-```ts
-z.object({ name: z.string() }).readonly(); // { readonly name: string }
-z.array(z.string()).readonly(); // readonly string[]
-z.tuple([z.string(), z.number()]).readonly(); // readonly [string, number]
-z.map(z.string(), z.date()).readonly(); // ReadonlyMap<string, Date>
-z.set(z.string()).readonly(); // ReadonlySet<string>
-```
-
---------------------------------
-
 ### Register metadata with .meta() or z.globalRegistry
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/json-schema.mdx
@@ -793,6 +777,22 @@ const emailSchema = z.string().register(z.globalRegistry, {
 
 z.toJSONSchema(emailSchema);
 // => { type: "string", title: "Email address", description: "Your email address", ... } 
+```
+
+--------------------------------
+
+### Apply readonly to Zod schemas for objects, arrays, tuples, maps, and sets
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+
+In TypeScript, readonly only affects objects, arrays, tuples, `Set`, and `Map`. This example shows the resulting readonly types for each.
+
+```ts
+z.object({ name: z.string() }).readonly(); // { readonly name: string }
+z.array(z.string()).readonly(); // readonly string[]
+z.tuple([z.string(), z.number()]).readonly(); // readonly [string, number]
+z.map(z.string(), z.date()).readonly(); // ReadonlyMap<string, Date>
+z.set(z.string()).readonly(); // ReadonlySet<string>
 ```
 
 --------------------------------
@@ -1031,45 +1031,6 @@ okResponse.parse(res) === res; // ✅ true
 
 --------------------------------
 
-### import "zod/compile"
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/compile.mdx
-
-Enables compilation globally. Every schema constructed after this import is compiled automatically the first time it parses. Compilation is lazy, so only schemas actually parsed get compiled. This import is for applications, not libraries.
-
-```APIDOC
-## import "zod/compile"
-
-### Description
-Enables compilation globally. Every schema constructed *after* this import is compiled automatically the first time it parses. Compilation is lazy, so only the schemas you actually parse with get compiled. This import is for applications, not libraries.
-
-### Usage
-```ts
-import "zod/compile"; // must come before modules that define schemas
-import * as z from "zod";
-
-const schema = z.object({ name: z.string() });
-schema.parse({ name: "ok" }); // compiled on first parse
-```
-
-### CLI Flags
-```sh
-node --import zod/compile app.js   # ESM
-node --require zod/compile app.cjs # CommonJS
-```
-
-### Preload Configuration
-Set `preload` in `bunfig.toml` or `nub.jsonc`.
-
-```jsonc title="nub.jsonc"
-{
-  "preload": ["zod/compile"]
-}
-```
-```
-
---------------------------------
-
 ### Evaluate optionality interactions with catch, default, prefault, preprocess, and transform
 
 Source: https://github.com/colinhacks/zod/blob/main/wiki/optionality.md
@@ -1171,6 +1132,45 @@ z.object({ a: z.string().transform((s) => s + "!") }).parse({})
 
 --------------------------------
 
+### import "zod/compile"
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/compile.mdx
+
+Enables compilation globally. Every schema constructed after this import is compiled automatically the first time it parses. Compilation is lazy, so only schemas actually parsed get compiled. This import is for applications, not libraries.
+
+```APIDOC
+## import "zod/compile"
+
+### Description
+Enables compilation globally. Every schema constructed *after* this import is compiled automatically the first time it parses. Compilation is lazy, so only the schemas you actually parse with get compiled. This import is for applications, not libraries.
+
+### Usage
+```ts
+import "zod/compile"; // must come before modules that define schemas
+import * as z from "zod";
+
+const schema = z.object({ name: z.string() });
+schema.parse({ name: "ok" }); // compiled on first parse
+```
+
+### CLI Flags
+```sh
+node --import zod/compile app.js   # ESM
+node --require zod/compile app.cjs # CommonJS
+```
+
+### Preload Configuration
+Set `preload` in `bunfig.toml` or `nub.jsonc`.
+
+```jsonc title="nub.jsonc"
+{
+  "preload": ["zod/compile"]
+}
+```
+```
+
+--------------------------------
+
 ### Convert file schema to OpenAPI binary schema
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/json-schema.mdx
@@ -1255,36 +1255,6 @@ z.email().check(z.meta({ description: "An email address" }));
 
 --------------------------------
 
-### Pass options to z.toJSONSchema()
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/json-schema.mdx
-
-Provide a configuration object as the second argument to `z.toJSONSchema()` to customize the conversion behavior.
-
-```typescript
-z.toJSONSchema(schema, {
-  // ...params
-})
-```
-
---------------------------------
-
-### Apply readonly to Zod Mini schemas for objects, arrays, tuples, maps, and sets
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-In TypeScript, readonly only affects objects, arrays, tuples, `Set`, and `Map`. This example shows the resulting readonly types for each using Zod Mini's `z.readonly()`.
-
-```ts
-z.readonly(z.object({ name: z.string() })); // { readonly name: string }
-z.readonly(z.array(z.string())); // readonly string[]
-z.readonly(z.tuple([z.string(), z.number()])); // readonly [string, number]
-z.readonly(z.map(z.string(), z.date())); // ReadonlyMap<string, Date>
-z.readonly(z.set(z.string())); // ReadonlySet<string>
-```
-
---------------------------------
-
 ### Convert file schema with size and MIME constraints
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/json-schema.mdx
@@ -1340,21 +1310,18 @@ z.output(Event).parse({ name: "launch", at: new Date() });            // ✅
 
 --------------------------------
 
-### Use .exactOptional() to disallow explicit undefined (Zod)
+### Apply readonly to Zod Mini schemas for objects, arrays, tuples, maps, and sets
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
 
-Use .exactOptional() to allow an absent key without allowing an explicit undefined, per TypeScript's exactOptionalPropertyTypes. In this example, parsing { name: undefined } succeeds, but parsing { nick: undefined } fails.
+In TypeScript, readonly only affects objects, arrays, tuples, `Set`, and `Map`. This example shows the resulting readonly types for each using Zod Mini's `z.readonly()`.
 
 ```ts
-const User = z.object({
-  name: z.string().optional(),
-  nick: z.string().exactOptional(),
-});
-// { name?: string | undefined; nick?: string }
-
-User.parse({ name: undefined }); // ✅
-User.parse({ nick: undefined }); // ❌
+z.readonly(z.object({ name: z.string() })); // { readonly name: string }
+z.readonly(z.array(z.string())); // readonly string[]
+z.readonly(z.tuple([z.string(), z.number()])); // readonly [string, number]
+z.readonly(z.map(z.string(), z.date())); // ReadonlyMap<string, Date>
+z.readonly(z.set(z.string())); // ReadonlySet<string>
 ```
 
 --------------------------------
@@ -1378,17 +1345,21 @@ schema.encode("asdf");  // => "asdf"
 
 --------------------------------
 
-### safeExtend with assignable and non-assignable schemas
+### Use .exactOptional() to disallow explicit undefined (Zod)
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
 
-Use .safeExtend() to extend an object schema without allowing overwriting an existing property with a non-assignable schema. The result's inferred type extends the original. The third example shows a type error when attempting to overwrite a string with a number.
+Use .exactOptional() to allow an absent key without allowing an explicit undefined, per TypeScript's exactOptionalPropertyTypes. In this example, parsing { name: undefined } succeeds, but parsing { nick: undefined } fails.
 
 ```ts
-z.object({ a: z.string() }).safeExtend({ a: z.string().min(5) }); // ✅
-z.object({ a: z.string() }).safeExtend({ a: z.any() }); // ✅
-z.object({ a: z.string() }).safeExtend({ a: z.number() });
-//                                       ^  ❌ ZodNumber is not assignable 
+const User = z.object({
+  name: z.string().optional(),
+  nick: z.string().exactOptional(),
+});
+// { name?: string | undefined; nick?: string }
+
+User.parse({ name: undefined }); // ✅
+User.parse({ nick: undefined }); // ❌
 ```
 
 --------------------------------
@@ -1405,6 +1376,21 @@ emailSchema.describe("An email address");
 
 // equivalent to
 emailSchema.meta({ description: "An email address" });
+```
+
+--------------------------------
+
+### safeExtend with assignable and non-assignable schemas
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+
+Use .safeExtend() to extend an object schema without allowing overwriting an existing property with a non-assignable schema. The result's inferred type extends the original. The third example shows a type error when attempting to overwrite a string with a number.
+
+```ts
+z.object({ a: z.string() }).safeExtend({ a: z.string().min(5) }); // ✅
+z.object({ a: z.string() }).safeExtend({ a: z.any() }); // ✅
+z.object({ a: z.string() }).safeExtend({ a: z.number() });
+//                                       ^  ❌ ZodNumber is not assignable 
 ```
 
 --------------------------------
@@ -1532,15 +1518,19 @@ Add zod to devDependencies alongside peerDependencies to satisfy peer dependency
 
 --------------------------------
 
-### Chain validation and transformation methods on z.string
+### Parsing data with Zod Mini schema methods
 
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/packages/zod.mdx
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/packages/mini.mdx
 
-Demonstrates concise, chainable method calls to configure length bounds and casing rules on a string schema.
+Zod Mini schemas provide the same synchronous and asynchronous parsing functions as standard Zod schemas, including parse, parseAsync, safeParse, and safeParseAsync.
 
-```typescript
-z.string()
-  .min(5)
-  .max(10)
-  .toLowerCase();
+```ts
+import * as z from "zod/mini"
+
+const mySchema = z.string();
+
+mySchema.parse('asdf')
+await mySchema.parseAsync('asdf')
+mySchema.safeParse('asdf')
+await mySchema.safeParseAsync('asdf')
 ```
