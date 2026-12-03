@@ -13,24 +13,6 @@ npm run dev -- --open
 
 --------------------------------
 
-### Go usage response example
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/console/go.mdx
-
-Example JSON response showing usage meters for rolling, weekly, and monthly limits. Each meter includes status, percent used, and reset time.
-
-```json
-{
-  "usage": {
-    "rolling": { "status": "ok", "percent": 30, "resetsAt": "2026-11-21T15:00:00.000Z" },
-    "weekly": { "status": "rate-limited", "percent": 100, "resetsAt": "2026-11-23T00:00:00.000Z" },
-    "monthly": { "status": "ok", "percent": 50, "resetsAt": "2026-12-01T00:00:00.000Z" }
-  }
-}
-```
-
---------------------------------
-
 ### Install dependencies and start development server
 
 Source: https://github.com/anomalyco/opencode/blob/dev/packages/desktop/README.md
@@ -122,18 +104,6 @@ export const main: Plugin.MainSetup = (ctx) => {
 
 --------------------------------
 
-### Connect to OpenCode Go in the TUI
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/console/go.mdx
-
-Run this command in the TUI to start the connection flow. Select OpenCode and sign in with your OpenCode account.
-
-```text
-/connect
-```
-
---------------------------------
-
 ### Install OpenCode CLI via AUR
 
 Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/index.mdx
@@ -217,30 +187,6 @@ pnpm add -g --allow-build=@opencode/cli @opencode/cli
 
 --------------------------------
 
-### Install OpenCode CLI via Yarn
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/index.mdx
-
-Install the OpenCode CLI globally using Yarn. This is one of several supported installation methods.
-
-```bash
-yarn global add @opencode/cli
-```
-
---------------------------------
-
-### Go usage error response example
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/console/go.mdx
-
-Example JSON error response returned when the API key is not covered by Go, such as when the workspace has no active Go subscription. The response includes an error type and message.
-
-```json
-{ "type": "error", "error": { "type": "EntitlementError", "message": "OpenCode Go subscription required." } }
-```
-
---------------------------------
-
 ### Code Mode Tool Grouping Example
 
 Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/mcp-servers.mdx
@@ -249,6 +195,18 @@ Shows how tools are grouped by normalized server name under the default Code Mod
 
 ```text
 tools.context_7.resolve_library_id(...)
+```
+
+--------------------------------
+
+### Install OpenCode CLI via Yarn
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/index.mdx
+
+Install the OpenCode CLI globally using Yarn. This is one of several supported installation methods.
+
+```bash
+yarn global add @opencode/cli
 ```
 
 --------------------------------
@@ -273,14 +231,14 @@ const anyIcon = instance.findInstance('Icon', {
 
 --------------------------------
 
-### Install OpenCode CLI via mise
+### Launch Vite TUI live development session with bun
 
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/index.mdx
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/cli/dev/README.md
 
-Install the OpenCode CLI globally using mise. Requires mise 2026.10.9 or later; older versions install OpenCode 1.
+Starts the CLI and its TUI via Vite and solid-refresh from the repository root, connecting directly to the installed server. Component edits trigger hot updates while the backend remains active across syntax error retries and full reloads.
 
-```bash
-mise use -g opencode
+```sh
+bun run dev:vite:live /path/to/project
 ```
 
 --------------------------------
@@ -297,14 +255,14 @@ $ opencode serve
 
 --------------------------------
 
-### Launch Vite TUI live development session with bun
+### Install OpenCode CLI via mise
 
-Source: https://github.com/anomalyco/opencode/blob/dev/packages/cli/dev/README.md
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/index.mdx
 
-Starts the CLI and its TUI via Vite and solid-refresh from the repository root, connecting directly to the installed server. Component edits trigger hot updates while the backend remains active across syntax error retries and full reloads.
+Install the OpenCode CLI globally using mise. Requires mise 2026.10.9 or later; older versions install OpenCode 1.
 
-```sh
-bun run dev:vite:live /path/to/project
+```bash
+mise use -g opencode
 ```
 
 --------------------------------
@@ -321,14 +279,34 @@ strobe bench packages/app/perf/desktop.bench.ts --base app:opencode --head app:o
 
 --------------------------------
 
-### Example storage path on Linux
+### Example directory tree for config discovery
 
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/references.mdx
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/config.mdx
 
-On a typical Linux installation, `Effect-TS/effect` is stored at this path.
+OpenCode searches from the current directory to the filesystem root. For example, start OpenCode from /home/user/projects/acme/packages/web.
 
 ```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect
+/etc/opencode/opencode.json
+~/.config/opencode/opencode.json
+
+/home/user/projects/acme/
+├── opencode.json
+└── packages/
+    └── web/
+        ├── opencode.json
+        └── src/
+```
+
+--------------------------------
+
+### Start the OpenCode background service
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/commands.mdx
+
+Starts the background server. Use `opencode service start` to launch it.
+
+```bash
+$ opencode service start
 ```
 
 --------------------------------
@@ -368,38 +346,14 @@ export default Plugin.define({
 
 --------------------------------
 
-### Start the OpenCode background service
+### Example storage path on Linux
 
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/commands.mdx
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/references.mdx
 
-Starts the background server. Use `opencode service start` to launch it.
+On a typical Linux installation, `Effect-TS/effect` is stored at this path.
 
-```bash
-$ opencode service start
-```
-
---------------------------------
-
-### Install Figma Code Connect CLI globally
-
-Source: https://github.com/anomalyco/opencode/blob/dev/packages/plugins/figma/skills/figma-code-connect/references/api.md
-
-Installs the `@figma/code-connect` package globally using npm.
-
-```bash
-npm install --global @figma/code-connect@latest
-```
-
---------------------------------
-
-### Install @opencode/sdk with bun
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/sdk/index.mdx
-
-Install the SDK package using bun. Required before using the SDK.
-
-```sh
-bun add @opencode/sdk
+```text
+~/.local/share/opencode/repos/github.com/Effect-TS/effect
 ```
 
 --------------------------------
@@ -426,6 +380,18 @@ nix run github:anomalyco/opencode  # Nix
 
 --------------------------------
 
+### Install Figma Code Connect CLI globally
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/plugins/figma/skills/figma-code-connect/references/api.md
+
+Installs the `@figma/code-connect` package globally using npm.
+
+```bash
+npm install --global @figma/code-connect@latest
+```
+
+--------------------------------
+
 ### Type a window setup with Plugin.Setup<typeof definition>
 
 Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/gui/index.mdx
@@ -440,6 +406,18 @@ import type { definition } from "./definition"
 export const setup: Plugin.Setup<typeof definition> = (ctx) => {
   ctx.provide(Notes, { count: () => ctx.stores.notes.value.count })
 }
+```
+
+--------------------------------
+
+### Install @opencode/sdk with bun
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/sdk/index.mdx
+
+Install the SDK package using bun. Required before using the SDK.
+
+```sh
+bun add @opencode/sdk
 ```
 
 --------------------------------
@@ -506,6 +484,18 @@ export default Plugin.define({ ...definition, setup, main })
 
 --------------------------------
 
+### Example prompt to explain authentication
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/tui.mdx
+
+Type a request in the prompt and press Enter to send it. This example asks OpenCode to explain how authentication works in the project.
+
+```text
+Explain how authentication works in this project
+```
+
+--------------------------------
+
 ### Initial load and background plugin boot flow
 
 Source: https://github.com/anomalyco/opencode/blob/dev/specs/v2/catalog-config-plugin-lifecycle.md
@@ -538,109 +528,6 @@ PluginBoot background fiber
 
 --------------------------------
 
-### GET /inference/go/v1/models
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/console/go.mdx
-
-Fetch the full list of available Go models and their metadata. This endpoint returns every field in the response, including Go's monthly usage limits.
-
-```APIDOC
-## GET /inference/go/v1/models
-
-### Description
-Fetch the full list of available models and their metadata from the models endpoint.
-
-### Method
-GET
-
-### Endpoint
-https://opencode.ai/inference/go/v1/models
-
-### Parameters
-None
-
-### Response
-#### Success Response (200)
-- **models** (array) - List of available models with metadata, including Go's monthly usage limits.
-
-### Request Example
-```bash
-curl https://opencode.ai/inference/go/v1/models
-```
-```
-
---------------------------------
-
-### Playground example session
-
-Source: https://github.com/anomalyco/opencode/blob/dev/packages/process-daemon/README.md
-
-Demonstrates a sequence of playground commands: demo, new, run a printf command, new /bin/sh, list, use 1, screen, replay 1 0, resize 72 20, kill 2, quit.
-
-```text
-demo
-new
-run printf '\033[32mgreen from the shell\033[0m\n'
-new /bin/sh
-list
-use 1
-screen
-replay 1 0
-resize 72 20
-kill 2
-quit
-```
-
---------------------------------
-
-### Install OpenCode CLI via curl
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/index.mdx
-
-Install the OpenCode CLI using the curl installer script. This is one of several supported installation methods.
-
-```bash
-curl -fsSL https://opencode.ai/v2/install | bash
-```
-
---------------------------------
-
-### Example prompt to explain authentication
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/tui.mdx
-
-Type a request in the prompt and press Enter to send it. This example asks OpenCode to explain how authentication works in the project.
-
-```text
-Explain how authentication works in this project
-```
-
---------------------------------
-
-### Compare desktop startup with strobe bench startup.bench.ts --target desktop
-
-Source: https://github.com/anomalyco/opencode/blob/dev/packages/app/perf/README.md
-
-Runs the desktop startup benchmark comparing app:opencode and app:opencode-beta. Requires two installed desktop channels.
-
-```sh
-strobe bench packages/desktop/perf/startup.bench.ts --target desktop --base app:opencode --head app:opencode-beta
-```
-
---------------------------------
-
-### Install OpenCode CLI via Homebrew
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/index.mdx
-
-Install the OpenCode CLI using Homebrew. This is one of several supported installation methods.
-
-```bash
-brew install anomalyco/tap/opencode-v2
-```
-
---------------------------------
-
 ### Install a plugin and add it to global configuration
 
 Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/commands.mdx
@@ -667,18 +554,72 @@ setup(ctx) {
 
 --------------------------------
 
-### Main setup with async cleanup
+### Install OpenCode CLI via curl
 
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/gui/index.mdx
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/index.mdx
 
-main may be async. Return or resolve to a cleanup function, or register it with ctx.onCleanup(fn).
+Install the OpenCode CLI using the curl installer script. This is one of several supported installation methods.
 
-```ts
-async main(ctx) {
-  const socket = await connect(ctx.options)
+```bash
+curl -fsSL https://opencode.ai/v2/install | bash
+```
 
-  ctx.onCleanup(() => socket.close())
-}
+--------------------------------
+
+### Playground example session
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/process-daemon/README.md
+
+Demonstrates a sequence of playground commands: demo, new, run a printf command, new /bin/sh, list, use 1, screen, replay 1 0, resize 72 20, kill 2, quit.
+
+```text
+demo
+new
+run printf '\033[32mgreen from the shell\033[0m\n'
+new /bin/sh
+list
+use 1
+screen
+replay 1 0
+resize 72 20
+kill 2
+quit
+```
+
+--------------------------------
+
+### Start app dev server on port 4444
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/app/AGENTS.md
+
+Run from packages/app to start the app dev server. Open http://localhost:4444 to verify UI changes.
+
+```bash
+bun dev -- --port 4444
+```
+
+--------------------------------
+
+### Install OpenCode CLI via Homebrew
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/index.mdx
+
+Install the OpenCode CLI using Homebrew. This is one of several supported installation methods.
+
+```bash
+brew install anomalyco/tap/opencode-v2
+```
+
+--------------------------------
+
+### Compare desktop startup with strobe bench startup.bench.ts --target desktop
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/app/perf/README.md
+
+Runs the desktop startup benchmark comparing app:opencode and app:opencode-beta. Requires two installed desktop channels.
+
+```sh
+strobe bench packages/desktop/perf/startup.bench.ts --target desktop --base app:opencode --head app:opencode-beta
 ```
 
 --------------------------------
@@ -695,14 +636,18 @@ opencode plugin add 'git+https://github.com/anomalyco/opencode.git#path:packages
 
 --------------------------------
 
-### Start app dev server on port 4444
+### Main setup with async cleanup
 
-Source: https://github.com/anomalyco/opencode/blob/dev/packages/app/AGENTS.md
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/gui/index.mdx
 
-Run from packages/app to start the app dev server. Open http://localhost:4444 to verify UI changes.
+main may be async. Return or resolve to a cleanup function, or register it with ctx.onCleanup(fn).
 
-```bash
-bun dev -- --port 4444
+```ts
+async main(ctx) {
+  const socket = await connect(ctx.options)
+
+  ctx.onCleanup(() => socket.close())
+}
 ```
 
 --------------------------------
@@ -723,6 +668,51 @@ npm init solid@latest my-app
 
 --------------------------------
 
+### Plugin.define({ id, setup })
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/server.mdx
+
+Defines a V2 plugin with an id and a setup function that receives a context. The setup function can register hooks such as ctx.tool.hook.
+
+```APIDOC
+## Plugin.define({ id, setup })
+
+### Description
+Defines a V2 plugin with an id and a setup function that receives a context. The setup function can register hooks such as ctx.tool.hook.
+
+### Method
+Plugin.define
+
+### Parameters
+- **id** (string) - Required - Unique identifier for the plugin.
+- **setup** (function) - Required - A function that receives the plugin context and can register hooks.
+
+### Request Example
+```ts
+import { Plugin } from "@opencode/plugin"
+
+export default {
+  ...Plugin.define({
+    id: "example",
+    async setup(ctx) {
+      await ctx.tool.hook("execute.before", () => {
+        console.log("A tool is about to run")
+      })
+    },
+  }),
+  async server() {
+    return {
+      "tool.execute.before": async () => {
+        console.log("A tool is about to run")
+      },
+    }
+  },
+}
+```
+```
+
+--------------------------------
+
 ### Start playground daemon with cargo run -- play
 
 Source: https://github.com/anomalyco/opencode/blob/dev/packages/process-daemon/README.md
@@ -731,52 +721,6 @@ Starts and owns a new daemon named 'play'. It cannot adopt an already running da
 
 ```sh
 cargo run -- play --name play
-```
-
---------------------------------
-
-### Select a Go Model with /models
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/console/go.mdx
-
-Run this command in the TUI to choose a model available through Go.
-
-```text
-/models
-```
-
---------------------------------
-
-### Create, get, and read session context
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/server.mdx
-
-Use `ctx.session.create` to start a session, `get` to retrieve it, and `context` to read its messages.
-
-```ts
-const created = await ctx.session.create({ title: "Review" })
-const session = await ctx.session.get({ sessionID })
-const messages = await ctx.session.context({ sessionID })
-```
-
---------------------------------
-
-### Example directory tree for config discovery
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/config.mdx
-
-OpenCode searches from the current directory to the filesystem root. For example, start OpenCode from /home/user/projects/acme/packages/web.
-
-```text
-/etc/opencode/opencode.json
-~/.config/opencode/opencode.json
-
-/home/user/projects/acme/
-├── opencode.json
-└── packages/
-    └── web/
-        ├── opencode.json
-        └── src/
 ```
 
 --------------------------------
@@ -801,6 +745,20 @@ export default Plugin.define({
 
 --------------------------------
 
+### Create, get, and read session context
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/server.mdx
+
+Use `ctx.session.create` to start a session, `get` to retrieve it, and `context` to read its messages.
+
+```ts
+const created = await ctx.session.create({ title: "Review" })
+const session = await ctx.session.get({ sessionID })
+const messages = await ctx.session.context({ sessionID })
+```
+
+--------------------------------
+
 ### Install Neovim with winget
 
 Source: https://github.com/anomalyco/opencode/blob/dev/packages/cli-rs/docs/testing.md
@@ -809,18 +767,6 @@ Installs Neovim for use as an external editor in the manual test checklist.
 
 ```powershell
 winget install Neovim.Neovim
-```
-
---------------------------------
-
-### Make a GET request to the OpenCode server API
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/commands.mdx
-
-Makes a request to the running server. Example performs a GET request to `/api/session`.
-
-```bash
-$ opencode api GET /api/session
 ```
 
 --------------------------------
@@ -853,14 +799,14 @@ GITHUB_TOKEN=$(gh auth token) bun ./script/github-snapshot.ts
 
 --------------------------------
 
-### Start MCP OAuth flow with opencode mcp auth
+### Make a GET request to the OpenCode server API
 
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/mcp-servers.mdx
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/commands.mdx
 
-CLI command to start the same OAuth flow as `/mcps` for a server that needs authentication.
+Makes a request to the running server. Example performs a GET request to `/api/session`.
 
-```sh
-opencode mcp auth sentry
+```bash
+$ opencode api GET /api/session
 ```
 
 --------------------------------
@@ -875,6 +821,18 @@ Displays help information for the figma connect CLI and its subcommands.
 npx figma connect --help
 npx figma connect publish --help
 npx figma connect unpublish --help
+```
+
+--------------------------------
+
+### Start MCP OAuth flow with opencode mcp auth
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/mcp-servers.mdx
+
+CLI command to start the same OAuth flow as `/mcps` for a server that needs authentication.
+
+```sh
+opencode mcp auth sentry
 ```
 
 --------------------------------
@@ -897,6 +855,27 @@ await opencode.sessions.prompt({
   sessionID: session.id,
   text: "Review the current changes",
 })
+```
+
+--------------------------------
+
+### ctx.layout.ready()
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/gui/index.mdx
+
+Returns `true` once the stored layout has loaded.
+
+```APIDOC
+## ctx.layout.ready()
+
+### Description
+Returns `true` once the stored layout has loaded.
+
+### Method
+`ready`
+
+### Response
+- **boolean** - Whether the stored layout has loaded.
 ```
 
 --------------------------------
@@ -946,23 +925,18 @@ const sizeAtEnd = textNode.getRangeFontSize(10, 11);
 
 --------------------------------
 
-### ctx.layout.ready()
+### Start and poll a video generation job with @opencode/ai
 
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/gui/index.mdx
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/ai/README.md
 
-Returns `true` once the stored layout has loaded.
+Use the Promise-based `ai.video` API to start a video generation job, check its status, and write the result to a file. The example imports `ai` from `@opencode/ai` and assumes `model` and `prompt` are defined.
 
-```APIDOC
-## ctx.layout.ready()
+```typescript
+import { ai } from "@opencode/ai"
 
-### Description
-Returns `true` once the stored layout has loaded.
-
-### Method
-`ready`
-
-### Response
-- **boolean** - Whether the stored layout has loaded.
+const job = await ai.video.start({ model, prompt })
+const status = await ai.video.status(model, job.id)
+if (status.status === "completed") await ai.write((await ai.video.result(model, job.id)).videos[0], "./kite.mp4")
 ```
 
 --------------------------------
@@ -995,60 +969,6 @@ Example metadata showing an authorization server that supports CIMD and public c
 
 --------------------------------
 
-### Expose V1 server() and V2 setup() from one default export
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/migrate-v1.mdx
-
-A package can temporarily expose both implementations from one default export. V1 calls `server()` and V2 calls `setup()`. The APIs remain separate; this shape does not translate hooks automatically.
-
-```ts
-import { Plugin } from "@opencode/plugin"
-
-export default {
-  ...Plugin.define({
-    id: "example",
-    async setup(ctx) {
-      await ctx.tool.hook("execute.before", () => {
-        console.log("A tool is about to run")
-      })
-    },
-  }),
-  async server() {
-    return {
-      "tool.execute.before": async () => {
-        console.log("A tool is about to run")
-      },
-    }
-  },
-}
-```
-
---------------------------------
-
-### Add a request header to OpenCode API call
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/commands.mdx
-
-Adds a request header to an API call. Example adds `accept: application/json` to a GET request.
-
-```bash
-$ opencode api GET /api/session -H "accept: application/json"
-```
-
---------------------------------
-
-### MCP Prompt Command Name Example
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/mcp-servers.mdx
-
-Shows the command name generated from an MCP prompt. Prompts become commands named `<server>:<prompt>` with the same normalization.
-
-```text
-/context_7:find_docs
-```
-
---------------------------------
-
 ### ctx.layout.project(server, title)
 
 Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/gui/index.mdx
@@ -1071,16 +991,27 @@ Opens a project's directory picker and a new draft.
 
 --------------------------------
 
-### MCP Tool Name Normalization Example
+### Start OpenCode in a project directory
 
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/mcp-servers.mdx
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/tui.mdx
 
-Shows how OpenCode normalizes an MCP server and tool name into a tool name. Characters other than letters, numbers, `_`, and `-` are replaced with `_`.
+Run OpenCode from your project directory to begin a session. The directory you start in is where OpenCode searches files and runs shell commands.
 
-```text
-server: context 7
-tool:   resolve.library/id
-name:   context_7_resolve_library_id
+```bash
+cd ~/code/my-project
+opencode
+```
+
+--------------------------------
+
+### Add a request header to OpenCode API call
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/commands.mdx
+
+Adds a request header to an API call. Example adds `accept: application/json` to a GET request.
+
+```bash
+$ opencode api GET /api/session -H "accept: application/json"
 ```
 
 --------------------------------
@@ -1106,65 +1037,28 @@ strobe bench perf/startup.bench.ts --target dev --base origin/dev --head .
 
 --------------------------------
 
-### GET /inference/go/v1/usage
+### MCP Prompt Command Name Example
 
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/console/go.mdx
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/mcp-servers.mdx
 
-Retrieve usage limits for the Go subscription. Returns one meter for each limit: rolling (5-hour), weekly, and monthly. Requires a valid API key.
+Shows the command name generated from an MCP prompt. Prompts become commands named `<server>:<prompt>` with the same normalization.
 
-```APIDOC
-## GET /inference/go/v1/usage
-
-### Description
-Check how much of your usage limits you've used, for example to show them in your own client. Use the same key you use for Go. On Go and Go Plus, that is the subscriber's personal API key or a service account key. On Go Teams, it is any member's personal API key.
-
-### Method
-GET
-
-### Endpoint
-https://opencode.ai/inference/go/v1/usage
-
-### Parameters
-#### Headers
-- **Authorization** (string) - Required - Bearer token using the same key you use for Go.
-
-### Response
-#### Success Response (200)
-- **usage** (object) - Contains one meter for each limit.
-  - **rolling** (object) - 5-hour limit meter.
-    - **status** (string) - `ok`, or `rate-limited` once the limit is used up.
-    - **percent** (number) - How much of the limit is used, as a whole number from `0` to `100`.
-    - **resetsAt** (string) - When the limit resets, in ISO 8601. Before the 5-hour window starts, `rolling` resets five hours from now.
-  - **weekly** (object) - Weekly limit meter. Same fields as `rolling`.
-  - **monthly** (object) - Monthly limit meter. Same fields as `rolling`.
-
-#### Error Response (401)
-Requests without a valid key return HTTP `401`.
-
-#### Error Response (403)
-Keys Go doesn't cover return HTTP `403` with a message that explains why, for example when the workspace has no active Go subscription.
-
-### Request Example
-```bash
-curl https://opencode.ai/inference/go/v1/usage \
-  -H "Authorization: Bearer <token>"
+```text
+/context_7:find_docs
 ```
 
-### Response Example
-```json
-{
-  "usage": {
-    "rolling": { "status": "ok", "percent": 30, "resetsAt": "2026-11-21T15:00:00.000Z" },
-    "weekly": { "status": "rate-limited", "percent": 100, "resetsAt": "2026-11-23T00:00:00.000Z" },
-    "monthly": { "status": "ok", "percent": 50, "resetsAt": "2026-12-01T00:00:00.000Z" }
-  }
-}
-```
+--------------------------------
 
-### Error Response Example (403)
-```json
-{ "type": "error", "error": { "type": "EntitlementError", "message": "OpenCode Go subscription required." } }
-```
+### MCP Tool Name Normalization Example
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/mcp-servers.mdx
+
+Shows how OpenCode normalizes an MCP server and tool name into a tool name. Characters other than letters, numbers, `_`, and `-` are replaced with `_`.
+
+```text
+server: context 7
+tool:   resolve.library/id
+name:   context_7_resolve_library_id
 ```
 
 --------------------------------
@@ -1194,18 +1088,6 @@ Returns a Promise that resolves when the launch is complete.
 
 --------------------------------
 
-### Connected MCP server status output
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/mcp-servers.mdx
-
-Example output from `opencode mcp list` showing a connected server. If authentication is needed, the list shows `needs authentication`.
-
-```text
-✓ context7  connected
-```
-
---------------------------------
-
 ### Start opencode mini with a model and initial prompt
 
 Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/commands.mdx
@@ -1218,14 +1100,14 @@ $ opencode mini --model anthropic/claude-sonnet-5-5 --prompt "Summarize this rep
 
 --------------------------------
 
-### Add a local MCP server with opencode mcp add
+### Connected MCP server status output
 
 Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/mcp-servers.mdx
 
-Registers a local MCP server that OpenCode starts over the stdio transport. The command after `--` is the server executable and its arguments.
+Example output from `opencode mcp list` showing a connected server. If authentication is needed, the list shows `needs authentication`.
 
-```sh
-opencode mcp add everything -- npx -y @modelcontextprotocol/server-everything
+```text
+✓ context7  connected
 ```
 
 --------------------------------
@@ -1247,6 +1129,18 @@ Opens Settings.
 
 ### Parameters
 - **page** (string) - Optional - The settings page to open.
+```
+
+--------------------------------
+
+### Add a local MCP server with opencode mcp add
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/mcp-servers.mdx
+
+Registers a local MCP server that OpenCode starts over the stdio transport. The command after `--` is the server executable and its arguments.
+
+```sh
+opencode mcp add everything -- npx -y @modelcontextprotocol/server-everything
 ```
 
 --------------------------------
@@ -1361,18 +1255,6 @@ export const definition = Plugin.define({
 
 --------------------------------
 
-### Fetch available Go models with curl
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/console/go.mdx
-
-Retrieve the full list of available models and their metadata from the models endpoint.
-
-```bash
-curl https://opencode.ai/inference/go/v1/models
-```
-
---------------------------------
-
 ### Connect with key or OAuth attempt
 
 Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/effect.mdx
@@ -1402,56 +1284,6 @@ effect: (ctx) =>
       .pipe(Effect.orDie)
     yield* Effect.logInfo("OAuth status", { status: status.data })
   }),
-```
-
---------------------------------
-
-### Start, Check Status, and Fetch Result of a Video Generation Job
-
-Source: https://github.com/anomalyco/opencode/blob/dev/packages/ai/README.md
-
-Use `ai.video.start` to submit a job and get its provider ID, then `ai.video.status` and `ai.video.result` to read status and download the finished video. `start` and `cancel` never retry; status and result reads retry transient failures with backoff. `result` fails with `InvalidRequest` if the job hasn't finished.
-
-```ts
-import { Effect } from "effect"
-import { ai, Media } from "@opencode/ai/effect"
-import { XAI } from "@opencode/ai/providers"
-
-const model = XAI.configure({ apiKey: process.env.XAI_API_KEY }).video("grok-imagine-video-1.5")
-
-const program = Effect.gen(function* () {
-  const job = yield* ai.video.start({
-    model,
-    prompt: "Panning wide shot of a calico kitten sleeping in the sunshine",
-    start: "https://example.com/first-frame.png", // exact first frame; `end` pins the last one
-    references: [], // images, videos or audio that guide subject or style
-    duration: "8 seconds",
-    aspect: "16:9", // or "auto" to follow the start image
-    resolution: "720p", // 480p | 720p | 1080p | 4k, or any provider value
-    sound: false,
-  })
-  job.id // the provider's job ID: store it with the provider and model ID
-
-  const status = yield* ai.video.status(model, job.id)
-  status.status // "running" | "completed" | "error"
-  status.reason // "failed" | "cancelled" | "expired", only when status is "error"
-  status.progress // 0..1, only when the provider reports it
-
-  const response = yield* ai.video.result(model, job.id)
-  yield* Media.write(response.videos[0], "./kitten.mp4") // streams the download to disk
-})
-```
-
---------------------------------
-
-### Run cargo through the package script
-
-Source: https://github.com/anomalyco/opencode/blob/dev/packages/cli-rs/AGENTS.md
-
-Use this command to run cargo commands for the cli-rs package. It installs OpenTUI's native library and ensures cargo reads .cargo/config.toml from the current directory.
-
-```shell
-bun run --cwd packages/cli-rs cargo check -p opencode-api
 ```
 
 --------------------------------
@@ -1504,6 +1336,18 @@ interface Context {
   router: Router
   workspaces: Workspaces
 }
+```
+
+--------------------------------
+
+### Run cargo through the package script
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/cli-rs/AGENTS.md
+
+Use this command to run cargo commands for the cli-rs package. It installs OpenTUI's native library and ensures cargo reads .cargo/config.toml from the current directory.
+
+```shell
+bun run --cwd packages/cli-rs cargo check -p opencode-api
 ```
 
 --------------------------------
@@ -1616,6 +1460,75 @@ ctx.add(Command, () => {
 
 --------------------------------
 
+### GET /inference/go/v1/usage
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/console/go.mdx
+
+Check how much of your usage limits you've used, for example to show them in your own client. Use the same key you use for Go: on Go and Go Plus, that is the subscriber's personal API key or a service account key; on Go Teams, it is any member's personal API key.
+
+```APIDOC
+## GET /inference/go/v1/usage
+
+### Description
+Check how much of your usage limits you've used, for example to show them in your own client. Use the same key you use for Go. On Go and Go Plus, that is the subscriber's personal API key or a service account key. On Go Teams, it is any member's personal API key.
+
+### Method
+GET
+
+### Endpoint
+https://opencode.ai/inference/go/v1/usage
+
+### Parameters
+#### Headers
+- **Authorization** (string) - Required - Bearer token using the same key you use for Go.
+
+### Response
+#### Success Response (200)
+- **usage** (object) - One meter for each limit: `rolling` for the 5-hour limit, `weekly`, and `monthly`.
+  - **rolling** (object) - 5-hour limit meter.
+    - **status** (string) - `ok`, or `rate-limited` once the limit is used up.
+    - **percent** (number) - How much of the limit is used, as a whole number from `0` to `100`.
+    - **resetsAt** (string) - When the limit resets, in ISO 8601. Before the 5-hour window starts, `rolling` resets five hours from now.
+  - **weekly** (object) - Weekly limit meter.
+    - **status** (string) - `ok`, or `rate-limited` once the limit is used up.
+    - **percent** (number) - How much of the limit is used, as a whole number from `0` to `100`.
+    - **resetsAt** (string) - When the limit resets, in ISO 8601.
+  - **monthly** (object) - Monthly limit meter.
+    - **status** (string) - `ok`, or `rate-limited` once the limit is used up.
+    - **percent** (number) - How much of the limit is used, as a whole number from `0` to `100`.
+    - **resetsAt** (string) - When the limit resets, in ISO 8601.
+
+#### Error Response (401)
+Requests without a valid key return HTTP `401`.
+
+#### Error Response (403)
+Keys Go doesn't cover return HTTP `403` with a message that explains why, for example when the workspace has no active Go subscription.
+
+### Request Example
+```bash
+curl https://opencode.ai/inference/go/v1/usage \
+  -H "Authorization: Bearer <token>"
+```
+
+### Response Example
+```json
+{
+  "usage": {
+    "rolling": { "status": "ok", "percent": 30, "resetsAt": "2026-11-21T15:00:00.000Z" },
+    "weekly": { "status": "rate-limited", "percent": 100, "resetsAt": "2026-11-23T00:00:00.000Z" },
+    "monthly": { "status": "ok", "percent": 50, "resetsAt": "2026-12-01T00:00:00.000Z" }
+  }
+}
+```
+
+### Error Response Example
+```json
+{ "type": "error", "error": { "type": "EntitlementError", "message": "OpenCode Go subscription required." } }
+```
+```
+
+--------------------------------
+
 ### Run subagent-eviction.ts with DEMO_LABEL=AFTER
 
 Source: https://github.com/anomalyco/opencode/blob/dev/script/drive/subagent-eviction.md
@@ -1632,46 +1545,32 @@ opencode-drive run script/drive/subagent-eviction.ts
 
 --------------------------------
 
-### Install dependencies with bun install in sdks/vscode
+### Start a worker with agent.start() and maintain conversation history
 
-Source: https://github.com/anomalyco/opencode/blob/dev/sdks/vscode/README.md
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/core/src/tool/plugin/codemode-agents.md
 
-Run inside the sdks/vscode directory to install the extension's dependencies before debugging.
+Use agent.start() to create a worker that keeps its conversation history across multiple ask() calls in the same script. The example implements a fix, runs tests, and asks the same worker to fix failures if tests fail. Always close the worker in a finally block.
 
-```shell
-bun install
-```
-
---------------------------------
-
-### Install OpenCode Desktop on macOS via Homebrew
-
-Source: https://github.com/anomalyco/opencode/blob/dev/README.md
-
-Install the OpenCode desktop application (BETA) on macOS using Homebrew cask.
-
-```bash
-brew install --cask opencode-desktop
-```
-
---------------------------------
-
-### Read session usage data from the server store
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/gui/index.mdx
-
-A session's token, cost and plan figures are in its server's data, the same reactive store the app reads for the header's "28k · $0.28". Read them there rather than from opencode's database. `step()` is the assistant step whose tokens fill the context window now; `limits()` holds the OpenCode Console budgets and Go plan allowance once `data.location.usage.sync(location)` has loaded them.
-
-```ts
-import { lastAssistantWithUsage } from "@opencode/client/solid"
-
-const data = session.server.data
-const info = () => data.session.get(session.id)
-
-const tokens = () => info()?.tokens // this session's tokens by kind
-const cost = () => data.session.cost(session.id) // USD, with subagent sessions
-const step = () => lastAssistantWithUsage(data.session.message.list(session.id), info()?.revert?.messageID)
-const limits = () => (session.location ? data.location.usage.limits(session.location) : undefined)
+```javascript
+const worker = await agent.start({ agent: "general", label: "fix auth" })
+try {
+  await worker.ask("Implement the fix in src/auth.ts")
+  const check = await tools.shell({ command: "bun test test/auth.test.ts" })
+  if (check.exitCode !== 0) {
+    const verdict = await worker.ask(`Tests failed:\n${check.output}\nFix them.`, {
+      schema: {
+        type: "object",
+        properties: { fixed: { type: "boolean" }, summary: { type: "string" } },
+        required: ["fixed", "summary"],
+        additionalProperties: false,
+      },
+    })
+    return verdict
+  }
+  return { fixed: true, summary: "Tests passed on first try" }
+} finally {
+  await worker.close()
+}
 ```
 
 --------------------------------
@@ -1719,60 +1618,14 @@ export default Plugin.define({
 
 --------------------------------
 
-### Stop and start service explicitly with opencode service stop and start
+### Install dependencies with bun install in sdks/vscode
 
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/troubleshooting.mdx
+Source: https://github.com/anomalyco/opencode/blob/dev/sdks/vscode/README.md
 
-Use to explicitly stop and then start the background service. Run both commands in sequence.
+Run inside the sdks/vscode directory to install the extension's dependencies before debugging.
 
-```bash
-opencode service stop
-opencode service start
-```
-
---------------------------------
-
-### Plugin.define({ id, setup })
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/server.mdx
-
-Defines a V2 plugin with an id and a setup function that receives a context. The setup function can register hooks such as ctx.tool.hook.
-
-```APIDOC
-## Plugin.define({ id, setup })
-
-### Description
-Defines a V2 plugin with an id and a setup function that receives a context. The setup function can register hooks such as ctx.tool.hook.
-
-### Method
-Plugin.define
-
-### Parameters
-- **id** (string) - Required - Unique identifier for the plugin.
-- **setup** (function) - Required - A function that receives the plugin context and can register hooks.
-
-### Request Example
-```ts
-import { Plugin } from "@opencode/plugin"
-
-export default {
-  ...Plugin.define({
-    id: "example",
-    async setup(ctx) {
-      await ctx.tool.hook("execute.before", () => {
-        console.log("A tool is about to run")
-      })
-    },
-  }),
-  async server() {
-    return {
-      "tool.execute.before": async () => {
-        console.log("A tool is about to run")
-      },
-    }
-  },
-}
-```
+```shell
+bun install
 ```
 
 --------------------------------
@@ -1785,6 +1638,31 @@ Use `opencode mini` to start OpenCode's minimal interactive interface instead of
 
 ```bash
 opencode mini
+```
+
+--------------------------------
+
+### Install OpenCode Desktop on macOS via Homebrew
+
+Source: https://github.com/anomalyco/opencode/blob/dev/README.md
+
+Install the OpenCode desktop application (BETA) on macOS using Homebrew cask.
+
+```bash
+brew install --cask opencode-desktop
+```
+
+--------------------------------
+
+### Stop and start service explicitly with opencode service stop and start
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/troubleshooting.mdx
+
+Use to explicitly stop and then start the background service. Run both commands in sequence.
+
+```bash
+opencode service stop
+opencode service start
 ```
 
 --------------------------------
@@ -1824,26 +1702,15 @@ PluginBoot background fiber
 
 --------------------------------
 
-### GET /api/vcs
+### List websearch providers and run a query with ctx.websearch
 
-Source: https://github.com/anomalyco/opencode/blob/dev/packages/core/src/plugin/skill/opencode/api/vcs.md
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/server.mdx
 
-Get current and default branch information for the requested location.
+Use `ctx.websearch.providers()` to list available providers and `ctx.websearch.query()` to run a query through a selected provider. The example passes `providerID: "internal"` and a query string.
 
-```APIDOC
-## GET /api/vcs
-
-### Description
-Get current and default branch information for the requested location.
-
-### Method
-GET
-
-### Endpoint
-/api/vcs
-
-### Response
-Returns: `{ location: Location.PublicRef; data: Vcs.Info }`
+```ts
+const providers = await ctx.websearch.providers()
+const results = await ctx.websearch.query({ query: "OpenCode plugins", providerID: "internal" })
 ```
 
 --------------------------------
@@ -1858,18 +1725,6 @@ Use `main` to receive a `MainContext`; unlike window `setup`, it may be async an
 main(ctx) {
   ctx.log.write("info", "acme started", { version: ctx.app.version })
 }
-```
-
---------------------------------
-
-### Start OpenCode in another project directory
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/tui.mdx
-
-Pass a directory to start OpenCode in another project. The directory you start in determines where OpenCode searches files and runs shell commands.
-
-```bash
-opencode ~/code/another-project
 ```
 
 --------------------------------
@@ -1894,20 +1749,98 @@ An HTTP catalog is a base URL with an `index.json` file. For each entry, OpenCod
 
 --------------------------------
 
-### Call keymap.layer from async setup after await
+### Manage image jobs manually with start, status, and result
 
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/cli.mdx
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/ai/README.md
 
-Call `layer` from `setup`, including after an `await`, or from a component. Each layer is removed when the plugin is disabled, reloaded, or fails setup, or when the component or reactive computation that created it is disposed.
+Use ai.image.start to submit a queued image job and get its id, then poll with ai.image.status and retrieve with ai.image.result. status returns { status, progress? }; result fails with InvalidRequest while the job is running. No shipped image route is queued yet, so all four job calls currently fail with UnsupportedOperation before sending anything.
 
-```ts
-async setup(context) {
-  const settings = await loadSettings()
-  context.keymap.layer(() => ({
-    mode: "global",
-    commands: [{ id: "acme.sync", title: "Sync Acme", palette: true, run: () => sync(settings) }],
-  }))
-}
+```typescript
+const program = Effect.gen(function* () {
+  const job = yield* ai.image.start({ model, prompt: "A lighthouse" })
+  const status = yield* ai.image.status(model, job.id) // { status, progress? }
+  if (status.status === "completed") return yield* ai.image.result(model, job.id)
+})
+```
+
+--------------------------------
+
+### Set up UI iframe and postMessage communication in ui.html
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/plugins/figma/skills/figma-generative-plugins/references/authoring.md
+
+Defines the DOM structure, provides a localStorage fallback shim, listens for UI actions to post messages to the sandbox, and automatically communicates height changes using ResizeObserver.
+
+```html
+<!doctype html>
+<html>
+<head>
+  <script>
+    try {
+      window.localStorage.getItem('x')
+    } catch (e) {
+      const store = new Map()
+      const shim = {
+        getItem: (key) => store.has(key) ? store.get(key) : null,
+        setItem: (key, value) => { store.set(key, String(value)) },
+        removeItem: (key) => { store.delete(key) },
+        clear: () => { store.clear() },
+        key: (index) => Array.from(store.keys())[index] ?? null,
+        get length() { return store.size },
+      }
+      Object.defineProperty(window, 'localStorage', { value: shim, configurable: true })
+    }
+  </script>
+</head>
+<body>
+  <div id="plugin-root">
+    <fig-content>
+      <fig-field>
+        <label>Count</label>
+        <fig-input-number id="count" value="3" min="1" max="100"></fig-input-number>
+      </fig-field>
+    </fig-content>
+    <fig-footer>
+      <label id="status">Ready</label>
+      <fig-button id="run" type="submit">Create layers</fig-button>
+    </fig-footer>
+  </div>
+  <script>
+    const post = (message) => parent.postMessage({ pluginMessage: message }, '*')
+    document.getElementById('run').addEventListener('click', () => {
+      post({ type: 'run', count: Number(document.getElementById('count').value) })
+    })
+    const root = document.getElementById('plugin-root')
+    new ResizeObserver(() => {
+      post({ type: 'resize', height: Math.ceil(root.getBoundingClientRect().height) })
+    }).observe(root)
+  </script>
+</body>
+</html>
+```
+
+--------------------------------
+
+### GET /api/vcs
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/core/src/plugin/skill/opencode/api/vcs.md
+
+Get current and default branch information for the requested location.
+
+```APIDOC
+## GET /api/vcs
+
+### Description
+Get current and default branch information for the requested location.
+
+### Method
+GET
+
+### Endpoint
+/api/vcs
+
+### Response
+Returns: `{ location: Location.PublicRef; data: Vcs.Info }`
 ```
 
 --------------------------------
@@ -1920,4 +1853,56 @@ Run the Vite build to produce the prebuilt CommonJS file for ./gui-experimental.
 
 ```bash
 vite build
+```
+
+--------------------------------
+
+### Run all parameters in review.bench.ts with strobe bench --params all
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/app/perf/README.md
+
+Runs the review benchmark with all parameter values. Use --base and --head to compare revisions.
+
+```sh
+strobe bench packages/app/perf/review.bench.ts --base origin/dev --head . --params all
+```
+
+--------------------------------
+
+### Start OpenCode in another project directory
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/tui.mdx
+
+Pass a directory to start OpenCode in another project. The directory you start in determines where OpenCode searches files and runs shell commands.
+
+```bash
+opencode ~/code/another-project
+```
+
+--------------------------------
+
+### GET /api/vcs/branch
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/core/src/plugin/skill/opencode/api.md
+
+Lists VCS branches. Use this endpoint to get all branches in the repository.
+
+```APIDOC
+## GET /api/vcs/branch
+
+### Description
+Lists VCS branches.
+
+### Method
+GET
+
+### Endpoint
+/api/vcs/branch
+
+### Parameters
+None
+
+### Response
+#### Success Response (200)
+- **branches** (array) - List of branches
 ```
