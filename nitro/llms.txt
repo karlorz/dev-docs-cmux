@@ -46,11 +46,11 @@ export default defineConfig({ plugins: [nitro()] });
 
 --------------------------------
 
-### package.json for TanStack Start SSR example
+### package.json for TanStack Start SSR
 
 Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/vite-ssr-tss-react.md
 
-Defines the project's scripts (build, dev, start) and dependencies for the TanStack Start SSR example. The start script runs the built Nitro server.
+Defines the project dependencies and scripts for the TanStack Start SSR example. Includes build, dev, and start scripts using Vite and Nitro.
 
 ```json
 {
@@ -62,8 +62,8 @@ Defines the project's scripts (build, dev, start) and dependencies for the TanSt
   },
   "dependencies": {
     "@tanstack/react-router": "^1.170.46",
-    "@tanstack/react-router-devtools": "^1.167.2",
-    "@tanstack/react-start": "^1.169.4",
+    "@tanstack/react-router-devtools": "^1.167.3",
+    "@tanstack/react-start": "^1.169.5",
     "nitro": "latest",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -71,12 +71,12 @@ Defines the project's scripts (build, dev, start) and dependencies for the TanSt
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.3",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "latest",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.2.1",
-    "tailwindcss": "^4.3.3",
+    "@vitejs/plugin-react": "^6.3.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "latest"
   }
@@ -96,6 +96,21 @@ npm run dev
 # then, in another terminal:
 curl http://localhost:3000/
 curl http://localhost:3000/users/42
+```
+
+--------------------------------
+
+### Add start and build scripts to package.json
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/heroku.md
+
+Defines the required 'build' and 'start' scripts in package.json for Heroku deployment.
+
+```json5
+"scripts": {
+  "build": "nitro build", // or `nuxt build` if using nuxt
+  "start": "node .output/server/index.mjs"
+}
 ```
 
 --------------------------------
@@ -131,22 +146,6 @@ html {
 .font-bold {
   font-weight: 700;
 }
-
-```
-
---------------------------------
-
-### Add start and build scripts to package.json
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/heroku.md
-
-Defines the required 'build' and 'start' scripts in package.json for Heroku deployment.
-
-```json5
-"scripts": {
-  "build": "nitro build", // or `nuxt build` if using nuxt
-  "start": "node .output/server/index.mjs"
-}
 ```
 
 --------------------------------
@@ -167,54 +166,11 @@ Add a start script to your package.json so DigitalOcean knows what command to ru
 
 --------------------------------
 
-### Upsun deployment output
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/upsun.md
-
-Example output from the Upsun pipeline showing the build and deployment process.
-
-```bash
-Building application 'nitro' (runtime type: nodejs:24)
-  Executing build hook...
-    W: + pnpm install
-    W: + pnpm build
-    [info] [nitro] Building Nitro Server (preset: `upsun`)
-    [success] [nitro] Nitro Server built
-
-Redeploying environment main
-  Environment routes
-    https://example.org/ is served by application `nitro`
-```
-
---------------------------------
-
-### render.yaml for Render.com deployment
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/render.md
-
-Defines a Render web service for a Nitro app. Set the name to your project name and adjust the branch as needed. The start command runs the built server, and the build command installs dependencies and builds the project. The NITRO_PRESET environment variable is set to render_com.
-
-```yaml
-services:
-  - type: web
-    name: <PROJECTNAME>
-    env: node
-    branch: main
-    startCommand: node .output/server/index.mjs
-    buildCommand: npx nypm install && npm run build
-    envVars:
-    - key: NITRO_PRESET
-      value: render_com
-
-```
-
---------------------------------
-
-### index.html - tRPC Counter with SSR and client-side updates
+### index.html: tRPC Counter Page with Server and Client Scripts
 
 Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/vite-trpc.md
 
-HTML page for the counter example. Uses a <script server> block for server-side rendering of the initial value via serverFetch('/trpc/get') and a <script setup> block for client-side fetch calls to /trpc/get and /trpc/inc. The button triggers the inc mutation and refreshes the displayed value.
+HTML page for a tRPC counter example. The `<script server>` block runs on the server before sending the response, fetching the initial counter value via `serverFetch`. The `<script setup>` block runs in the browser and handles the increment button click.
 
 ```html
 <!doctype html>
@@ -308,136 +264,45 @@ HTML page for the counter example. Uses a <script server> block for server-side 
 
 --------------------------------
 
-### Build and Start Nitro with Deno Preset
+### render.yaml for Render.com deployment
 
-Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/10.runtimes/deno.md
+Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/render.md
 
-Build the Nitro app using the deno_server preset and start the production server with Deno. Requires the Deno runtime and appropriate permissions for network, file read, and environment access.
+Defines a Render web service for a Nitro app. Set the name to your project name and adjust the branch as needed. The start command runs the built server, and the build command installs dependencies and builds the project. The NITRO_PRESET environment variable is set to render_com.
+
+```yaml
+services:
+  - type: web
+    name: <PROJECTNAME>
+    env: node
+    branch: main
+    startCommand: node .output/server/index.mjs
+    buildCommand: npx nypm install && npm run build
+    envVars:
+    - key: NITRO_PRESET
+      value: render_com
+
+```
+
+--------------------------------
+
+### Upsun deployment output
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/upsun.md
+
+Example output from the Upsun pipeline showing the build and deployment process.
 
 ```bash
-# Build with the Deno preset
-NITRO_PRESET=deno_server npm run build
+Building application 'nitro' (runtime type: nodejs:24)
+  Executing build hook...
+    W: + pnpm install
+    W: + pnpm build
+    [info] [nitro] Building Nitro Server (preset: `upsun`)
+    [success] [nitro] Nitro Server built
 
-# Start production server
-deno run --allow-net --allow-read --allow-env .output/server/index.mjs
-```
-
---------------------------------
-
-### Bring your own framework with server.ts entry (Hono)
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/9.blog/1.v3-beta.md
-
-Use a server.ts entry file to take full control of the HTTP layer and bring any framework. This example uses Hono and exports the app as default.
-
-```ts
-import { Hono } from "hono";
-
-const app = new Hono();
-app.get("/", (c) => c.text("Hello from Hono!"));
-
-export default app;
-```
-
---------------------------------
-
-### package.json - Nitro scripts and dependencies
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/hello-world.md
-
-Package manifest with type module, build/dev/preview scripts, and devDependencies for nitro and rolldown.
-
-```json
-{
-  "type": "module",
-  "scripts": {
-    "build": "nitro build",
-    "dev": "nitro dev",
-    "preview": "node .output/server/index.mjs"
-  },
-  "devDependencies": {
-    "nitro": "latest",
-    "rolldown": "latest"
-  }
-}
-```
-
---------------------------------
-
-### Run command for Koyeb control panel
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/koyeb.md
-
-Enter this command in the Run command field when deploying via the Koyeb control panel, if you did not add a start command to your package.json.
-
-```bash
-node .output/server/index.mjs
-```
-
---------------------------------
-
-### Example console output of span timeline
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/tracing.md
-
-Shows the per-request timeline printed by the tracing logger. The header line (`▶`) is the request itself; rows below are spans. Note the dynamic route is named by its matched template (`GET /users/:id`, not `/users/42`).
-
-```text
-▶ GET /  4.10ms  (4 spans)
-  middleware GET /             █·······················   0.12ms h3.handler_type=middleware http.route=/
-  GET /                        ·███████████████████·····   2.49ms h3.handler_type=route http.route=/
-  getItem                      ···██····················   0.18ms db.operation=getItem db.system=memory unstorage.keys_count=1
-  setItem                      ·····██··················   0.16ms db.operation=setItem db.system=memory unstorage.keys_count=1
-```
-
---------------------------------
-
-### Start production server with Bun preset
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/10.runtimes/bun.md
-
-Run the built Nitro server using the Bun runtime. Requires building with the `bun` preset first.
-
-```bash
-bun run ./.output/server/index.mjs
-```
-
---------------------------------
-
-### Create Procfile for Heroku nginx
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/heroku.md
-
-Defines the web process to start nginx and the custom app runner.
-
-```txt
-web: bin/start-nginx node apprunner.mjs
-```
-
---------------------------------
-
-### package.json for tracing example
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/tracing.md
-
-Defines the project's module type, scripts for build/dev/preview, and dependencies including `unstorage` and dev dependencies `nitro` and `rolldown`.
-
-```json
-{
-  "type": "module",
-  "scripts": {
-    "build": "nitro build",
-    "dev": "nitro dev",
-    "preview": "node .output/server/index.mjs"
-  },
-  "dependencies": {
-    "unstorage": "^2.0.0-beta.0"
-  },
-  "devDependencies": {
-    "nitro": "latest",
-    "rolldown": "latest"
-  }
-}
+Redeploying environment main
+  Environment routes
+    https://example.org/ is served by application `nitro`
 ```
 
 --------------------------------
@@ -446,7 +311,7 @@ Defines the project's module type, scripts for build/dev/preview, and dependenci
 
 Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/vite-rsc.md
 
-Provides base styling for the example, including color scheme, typography, button styles, and logo animations. Includes a light-mode media query and reduced-motion handling.
+Provides global CSS for the example, including dark/light theme support, button styling, and logo animations.
 
 ```css
 :root {
@@ -565,6 +430,176 @@ button:focus-visible {
 
 --------------------------------
 
+### Build and Start Nitro with Deno Preset
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/10.runtimes/deno.md
+
+Build the Nitro app using the deno_server preset and start the production server with Deno. Requires the Deno runtime and appropriate permissions for network, file read, and environment access.
+
+```bash
+# Build with the Deno preset
+NITRO_PRESET=deno_server npm run build
+
+# Start production server
+deno run --allow-net --allow-read --allow-env .output/server/index.mjs
+```
+
+--------------------------------
+
+### Bring your own framework with server.ts entry (Hono)
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/9.blog/1.v3-beta.md
+
+Use a server.ts entry file to take full control of the HTTP layer and bring any framework. This example uses Hono and exports the app as default.
+
+```ts
+import { Hono } from "hono";
+
+const app = new Hono();
+app.get("/", (c) => c.text("Hello from Hono!"));
+
+export default app;
+```
+
+--------------------------------
+
+### Create Procfile for Heroku nginx
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/heroku.md
+
+Defines the web process to start nginx and the custom app runner.
+
+```txt
+web: bin/start-nginx node apprunner.mjs
+```
+
+--------------------------------
+
+### package.json - Nitro scripts and dependencies
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/hello-world.md
+
+Package manifest with type module, build/dev/preview scripts, and devDependencies for nitro and rolldown.
+
+```json
+{
+  "type": "module",
+  "scripts": {
+    "build": "nitro build",
+    "dev": "nitro dev",
+    "preview": "node .output/server/index.mjs"
+  },
+  "devDependencies": {
+    "nitro": "latest",
+    "rolldown": "latest"
+  }
+}
+```
+
+--------------------------------
+
+### Run command for Koyeb control panel
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/koyeb.md
+
+Enter this command in the Run command field when deploying via the Koyeb control panel, if you did not add a start command to your package.json.
+
+```bash
+node .output/server/index.mjs
+```
+
+--------------------------------
+
+### Example console output of span timeline
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/tracing.md
+
+Shows the per-request timeline printed by the tracing logger. The header line (`▶`) is the request itself; rows below are spans. Note the dynamic route is named by its matched template (`GET /users/:id`, not `/users/42`).
+
+```text
+▶ GET /  4.10ms  (4 spans)
+  middleware GET /             █·······················   0.12ms h3.handler_type=middleware http.route=/
+  GET /                        ·███████████████████·····   2.49ms h3.handler_type=route http.route=/
+  getItem                      ···██····················   0.18ms db.operation=getItem db.system=memory unstorage.keys_count=1
+  setItem                      ·····██··················   0.16ms db.operation=setItem db.system=memory unstorage.keys_count=1
+```
+
+--------------------------------
+
+### package.json for tracing example
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/tracing.md
+
+Defines the project's module type, scripts for build/dev/preview, and dependencies including `unstorage` and dev dependencies `nitro` and `rolldown`.
+
+```json
+{
+  "type": "module",
+  "scripts": {
+    "build": "nitro build",
+    "dev": "nitro dev",
+    "preview": "node .output/server/index.mjs"
+  },
+  "dependencies": {
+    "unstorage": "^2.0.0-beta.0"
+  },
+  "devDependencies": {
+    "nitro": "latest",
+    "rolldown": "latest"
+  }
+}
+```
+
+--------------------------------
+
+### package.json for Vite RSC starter
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/vite-rsc.md
+
+Defines the project dependencies and scripts for the Vite RSC example. Includes React 19, @vitejs/plugin-rsc, and Nitro as dev dependencies.
+
+```json
+{
+  "name": "@vitejs/plugin-rsc-examples-starter",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-rsc": "^0.5.39",
+    "nitro": "latest",
+    "rsc-html-stream": "^0.0.8",
+    "vite": "latest"
+  }
+}
+```
+
+--------------------------------
+
+### Start production server with Bun preset
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/10.runtimes/bun.md
+
+Run the built Nitro server using the Bun runtime. Requires building with the `bun` preset first.
+
+```bash
+bun run ./.output/server/index.mjs
+```
+
+--------------------------------
+
 ### server.ts - fetch handler
 
 Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/hello-world.md
@@ -661,73 +696,50 @@ button:hover {
 
 --------------------------------
 
-### routes/api/hello.ts - API route returning JSON
+### Global styles for the example
 
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/rsbuild-ssr-html.md
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/rsbuild-ssr-react.md
 
-API route using `defineHandler` that returns a JSON object with a greeting message.
+Styles the hero heading and the counter button.
 
-```ts
-import { defineHandler } from "nitro";
+```css
+.hero {
+  color: orange;
+}
 
-export default defineHandler(() => ({ message: "Hello from Nitro and Rsbuild!" }));
-```
-
---------------------------------
-
-### Define package.json scripts and dependencies for Takumi example
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/takumi.md
-
-Declares module type, dev/build/preview scripts, and devDependencies including nitro, takumi-js, and vite. The preview script runs the built server from .output/server/index.mjs.
-
-```json
-{
-  "type": "module",
-  "scripts": {
-    "dev": "vite dev",
-    "build": "vite build",
-    "preview": "node .output/server/index.mjs"
-  },
-  "devDependencies": {
-    "nitro": "latest",
-    "takumi-js": "^2.19.0",
-    "vite": "latest"
-  }
+button {
+  background-color: lightskyblue;
 }
 ```
 
 --------------------------------
 
-### package.json for Rsbuild SSR with TanStack Start
+### API route with middleware (src/routes/api/test.ts)
 
 Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/rsbuild-ssr-tss-react.md
 
-Defines the project's scripts and dependencies for building, developing, and previewing with Rsbuild. Includes TanStack Start, React, Nitro, and Rsbuild packages.
+Defines the /api/test route with a server middleware that sets an 'x-test' header on the response. The GET handler returns JSON { api: "works!" }.
 
-```json
-{
-  "type": "module",
-  "scripts": {
-    "build": "rsbuild build",
-    "dev": "rsbuild dev",
-    "preview": "rsbuild preview"
+```ts
+import { createFileRoute } from "@tanstack/react-router";
+import { createMiddleware, json } from "@tanstack/react-start";
+
+const testMiddleware = createMiddleware().server(async ({ next }) => {
+  const result = await next();
+  result.response.headers.set("x-test", "true");
+  return result;
+});
+
+export const Route = createFileRoute("/api/test")({
+  server: {
+    middleware: [testMiddleware],
+    handlers: {
+      GET: async () => {
+        return json({ api: "works!" });
+      },
+    },
   },
-  "dependencies": {
-    "@tanstack/react-router": "^1.170.46",
-    "@tanstack/react-router-devtools": "^1.167.2",
-    "@tanstack/react-start": "^1.169.4",
-    "nitro": "latest",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  },
-  "devDependencies": {
-    "@rsbuild/core": "^2.3.0",
-    "@rsbuild/plugin-react": "^2.1.1",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0"
-  }
-}
+});
 ```
 
 --------------------------------
@@ -757,21 +769,200 @@ Defines the project as ESM, scripts for dev and build, and dependencies includin
 
 --------------------------------
 
-### package.json for Elysia example
+### index.html - tRPC Counter with SSR and client-side updates
 
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/elysia.md
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/vite-trpc.md
 
-Defines module type, scripts for build and dev, and devDependencies including elysia, nitro, and rolldown.
+HTML page for the counter example. Includes a server-side script block that fetches the initial value from /trpc/get and a client-side script that calls /trpc/get and /trpc/inc to update the displayed value.
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>tRPC Counter</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        background: #0f1115;
+        color: #e5e7eb;
+        display: grid;
+        place-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+
+      .box {
+        background: #181b22;
+        padding: 24px 32px;
+        border-radius: 10px;
+        text-align: center;
+        min-width: 200px;
+      }
+
+      button {
+        background: #2563eb;
+        border: none;
+        color: white;
+        padding: 8px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-top: 12px;
+        font-size: 14px;
+      }
+
+      button:hover {
+        background: #1d4ed8;
+      }
+
+      .value {
+        font-size: 36px;
+        margin: 12px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="box">
+      <div>Counter</div>
+      <div class="value" id="value">
+        <script server>
+          // Server-side Rendering
+          const { result } = await serverFetch("/trpc/get").then((r) => r.json());
+          echo(result?.data?.value);
+        </script>
+      </div>
+      <button id="inc">Increment</button>
+    </div>
+
+    <script setup>
+      const valueEl = document.getElementById("value");
+      const incBtn = document.getElementById("inc");
+
+      async function call(path, body) {
+        const res = await fetch(`/trpc/${path}`, {
+          method: body ? "POST" : "GET",
+          headers: { "content-type": "application/json" },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+
+        const json = await res.json();
+        return json.result.data;
+      }
+
+      async function refresh() {
+        const data = await call("get");
+        valueEl.textContent = data.value;
+      }
+
+      incBtn.onclick = async () => {
+        const data = await call("inc", {});
+        valueEl.textContent = data.value;
+      };
+
+      refresh();
+    </script>
+  </body>
+</html>
+```
+
+--------------------------------
+
+### vite.config.mjs for TanStack Start
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/vite-ssr-tss-react.md
+
+Configures Vite with the TanStack Start plugin, React plugin, Tailwind CSS plugin, and Nitro plugin. Sets the SSR input to server.ts.
+
+```js
+import { defineConfig } from "vite";
+import { nitro } from "nitro/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+
+export default defineConfig({
+  plugins: [tanstackStart(), viteReact(), tailwindcss(), nitro()],
+  resolve: { tsconfigPaths: true },
+  environments: {
+    ssr: { build: { rollupOptions: { input: "./server.ts" } } },
+  },
+});
+```
+
+--------------------------------
+
+### package.json for Rsbuild SSR with TanStack Start
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/rsbuild-ssr-tss-react.md
+
+Defines the project's module type, scripts, and dependencies for building, developing, and previewing the Rsbuild SSR application with TanStack Start and Nitro.
 
 ```json
 {
   "type": "module",
   "scripts": {
-    "build": "nitro build",
-    "dev": "nitro dev"
+    "build": "rsbuild build",
+    "dev": "rsbuild dev",
+    "preview": "rsbuild preview"
+  },
+  "dependencies": {
+    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-router-devtools": "^1.167.3",
+    "@tanstack/react-start": "^1.169.5",
+    "nitro": "latest",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "elysia": "^1.4.30",
+    "@rsbuild/core": "^2.3.1",
+    "@rsbuild/plugin-react": "^2.1.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0"
+  }
+}
+```
+
+--------------------------------
+
+### Server entry rendering HTML
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/rsbuild-ssr-html.md
+
+Exports a `fetch` method that calls the `/api/hello` route via Nitro's internal fetch and returns the HTML for the page.
+
+```ts
+import { fetch } from "nitro";
+
+export default {
+  async fetch(req: Request) {
+    const { message } = (await fetch("/api/hello").then((res) => res.json())) as {
+      message: string;
+    };
+    return /* html */ `
+      <h1>${message}</h1>
+      <p>Rendered on the server for <code>${new URL(req.url).pathname}</code>.</p>
+      <button id="counter" disabled>Count: 0</button>
+    `;
+  },
+};
+```
+
+--------------------------------
+
+### package.json with Nitro scripts
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/cached-handler.md
+
+Package manifest with type module, dev and build scripts, and devDependencies for nitro and rolldown.
+
+```JSON
+{
+  "type": "module",
+  "scripts": {
+    "dev": "nitro dev",
+    "build": "nitro build"
+  },
+  "devDependencies": {
     "nitro": "latest",
     "rolldown": "latest"
   }
@@ -802,35 +993,13 @@ export default defineConfig({
 
 --------------------------------
 
-### package.json with Nitro scripts
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/cached-handler.md
-
-Package manifest with type module, dev and build scripts, and devDependencies for nitro and rolldown.
-
-```JSON
-{
-  "type": "module",
-  "scripts": {
-    "dev": "nitro dev",
-    "build": "nitro build"
-  },
-  "devDependencies": {
-    "nitro": "latest",
-    "rolldown": "latest"
-  }
-}
-```
-
---------------------------------
-
-### Server entry (src/server.ts)
+### Create server entry with TanStack Start server handler
 
 Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/rsbuild-ssr-tss-react.md
 
-Creates the server entry using createServerEntry from @tanstack/react-start/server-entry. The fetch handler delegates to the TanStack Start handler, enabling SSR with Rsbuild.
+Defines src/server.ts as the entry for the ssr environment. Its fetch handler renders pages and handles server functions and API routes.
 
-```ts
+```TypeScript
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 
 export default createServerEntry({
@@ -842,29 +1011,11 @@ export default createServerEntry({
 
 --------------------------------
 
-### app/entry-client.ts - Client-side interactivity
+### package.json with Rsbuild and Nitro scripts
 
 Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/rsbuild-ssr-html.md
 
-Client entry that enables a counter button. Initially disabled, it becomes enabled and increments on click.
-
-```ts
-const button = document.querySelector<HTMLButtonElement>("#counter")!;
-
-let count = 0;
-button.disabled = false;
-button.addEventListener("click", () => {
-  button.textContent = `Count: ${++count}`;
-});
-```
-
---------------------------------
-
-### package.json - Rsbuild and Nitro dependencies
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/rsbuild-ssr-html.md
-
-Defines scripts for build, dev, and preview using Rsbuild. Requires `@rsbuild/core` and `nitro` as devDependencies.
+Defines the project scripts (`build`, `dev`, `preview`) and dev dependencies `@rsbuild/core` and `nitro`.
 
 ```json
 {
@@ -875,7 +1026,7 @@ Defines scripts for build, dev, and preview using Rsbuild. Requires `@rsbuild/co
     "preview": "rsbuild preview"
   },
   "devDependencies": {
-    "@rsbuild/core": "^2.3.0",
+    "@rsbuild/core": "^2.3.1",
     "nitro": "latest"
   }
 }
@@ -883,58 +1034,34 @@ Defines scripts for build, dev, and preview using Rsbuild. Requires `@rsbuild/co
 
 --------------------------------
 
-### Configure Bun-specific listener options in server entry
+### Package.json for Elysia example
 
-Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/10.runtimes/bun.md
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/elysia.md
 
-Example server entry file (server.ts) that sets Bun-specific options, here to listen on a UNIX socket. The `fetch` handler is required.
+Defines module type, scripts for build and dev, and devDependencies including elysia, nitro, and rolldown.
 
-```ts
-export default {
-  bun: { unix: "./app.sock" },
-  fetch() {},
-};
+```JSON
+{
+  "type": "module",
+  "scripts": {
+    "build": "nitro build",
+    "dev": "nitro dev"
+  },
+  "devDependencies": {
+    "elysia": "^1.4.31",
+    "nitro": "latest",
+    "rolldown": "latest"
+  }
+}
 ```
 
 --------------------------------
 
-### Run database migrations with defineTask
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/database.md
-
-Task that runs database migrations, creating the users table. Run via the CLI to keep schema changes separate from application code.
-
-```ts
-import { defineTask } from "nitro/task";
-import { useDatabase } from "nitro/database";
-
-export default defineTask({
-  meta: {
-    description: "Run database migrations",
-  },
-  async run() {
-    const db = useDatabase();
-
-    console.log("Running database migrations...");
-
-    // Create users table
-    await db.sql`DROP TABLE IF EXISTS users`;
-    await db.sql`CREATE TABLE IF NOT EXISTS users ("id" TEXT PRIMARY KEY, "firstName" TEXT, "lastName" TEXT, "email" TEXT)`;
-
-    return {
-      result: "Database migrations complete!",
-    };
-  },
-});
-```
-
---------------------------------
-
-### index.html - Vite SSR HTML with inline script
+### index.html - Vite SSR HTML with Tailwind and client-side fetch
 
 Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/vite-ssr-html.md
 
-The main HTML file for the Vite SSR example. It includes a placeholder comment `<!--ssr-outlet-->` where Nitro injects server-rendered content, and an inline script that fetches a quote from `/quote` and updates the DOM. The script handles loading, success, and error states, and hides the refresh button during fetch.
+Main HTML file for the Vite SSR example. Contains the SSR outlet placeholder, a button that triggers fetchQuote(), and inline JavaScript for fetching quotes from /quote. Uses Tailwind CSS classes and includes a loading/error state for the quote display.
 
 ```html
 <!doctype html>
@@ -1035,123 +1162,177 @@ The main HTML file for the Vite SSR example. It includes a placeholder comment `
 
 --------------------------------
 
-### Global styles for TanStack Router SSR example (src/assets/main.css)
+### Configure Bun-specific listener options in server entry
 
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/vite-ssr-tsr-react.md
+Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/10.runtimes/bun.md
 
-Base CSS for the Vite + TanStack Router + Nitro SSR example. Defines fonts, colors, layout, button styles, and a light color scheme override. Used by the root layout and pages.
+Example server entry file (server.ts) that sets Bun-specific options, here to listen on a UNIX socket. The `fetch` handler is required.
 
-```css
-:root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+```ts
+export default {
+  bun: { unix: "./app.sock" },
+  fetch() {},
+};
+```
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+--------------------------------
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+### package.json - Dependencies and scripts
 
-a {
-  font-weight: 500;
-  color: #ff2056;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #ff637e;
-}
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/vite-trpc.md
 
-body {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  place-items: center;
-  justify-content: center;
-  min-width: 320px;
-  min-height: 100vh;
-}
+Defines the project as an ES module with Vite scripts and devDependencies including @trpc/client, @trpc/server, nitro, vite, and zod.
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-}
-
-#app {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
-}
-
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-  transition: transform 300ms;
-}
-.logo:hover {
-  transform: scale(1.1);
-}
-
-.card {
-  padding: 2em;
-}
-
-.read-the-docs {
-  color: #888;
-}
-
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
+```json
+{
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@trpc/client": "^11.25.2",
+    "@trpc/server": "^11.25.2",
+    "nitro": "latest",
+    "vite": "latest",
+    "zod": "^4.6.7"
   }
 }
 ```
 
 --------------------------------
 
-### replace: build-time string replacements
+### Root Server Component (app/root.tsx)
 
-Source: https://github.com/nitrojs/nitro/blob/main/docs/3.config/8.build.md
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/vite-rsc.md
 
-Performs build-time string replacements. The example replaces process.env.APP_VERSION with the string "1.0.0".
+Defines the root server component for the Nitro + Vite + RSC example. It imports CSS and assets, renders the HTML shell, and includes a client counter and a server counter form that calls updateServerCounter. The component receives a URL prop and displays it. Note the comments about editing src/client.tsx and src/root.tsx for HMR, and visiting _.rsc and ?__nojs for testing.
+
+```tsx
+import "./index.css"; // css import is automatically injected in exported server components
+import viteLogo from "./assets/vite.svg";
+import { getServerCounter, updateServerCounter } from "./action.tsx";
+import reactLogo from "./assets/react.svg";
+import nitroLogo from "./assets/nitro.svg";
+import { ClientCounter } from "./client.tsx";
+
+export function Root(props: { url: URL }) {
+  return (
+    <html lang="en">
+      <head>
+        {/* eslint-disable-next-line unicorn/text-encoding-identifier-case */}
+        <meta charSet="UTF-8" />
+        <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Nitro + Vite + RSC</title>
+      </head>
+      <body>
+        <App {...props} />
+      </body>
+    </html>
+  );
+}
+
+function App(props: { url: URL }) {
+  return (
+    <div id="root">
+      <div>
+        <a href="https://vite.dev" target="_blank">
+          <img src={viteLogo} className="logo" alt="Vite logo" />
+        </a>
+        <a href="https://react.dev/reference/rsc/server-components" target="_blank">
+          <img src={reactLogo} className="logo react" alt="React logo" />
+        </a>
+
+        <a href="https://nitro.build" target="_blank">
+          <img src={nitroLogo} className="logo" alt="Nitro logo" />
+        </a>
+      </div>
+      <h1>Vite + RSC + Nitro</h1>
+      <div className="card">
+        <ClientCounter />
+      </div>
+      <div className="card">
+        <form action={updateServerCounter.bind(null, 1)}>
+          <button>Server Counter: {getServerCounter()}</button>
+        </form>
+      </div>
+      <div className="card">Request URL: {props.url?.href}</div>
+      <ul className="read-the-docs">
+        <li>
+          Edit <code>src/client.tsx</code> to test client HMR.
+        </li>
+        <li>
+          Edit <code>src/root.tsx</code> to test server HMR.
+        </li>
+        <li>
+          Visit{" "}
+          <a href="./_.rsc" target="_blank">
+            <code>_.rsc</code>
+          </a>{" "}
+          to view RSC stream payload.
+        </li>
+        <li>
+          Visit{" "}
+          <a href="?__nojs" target="_blank">
+            <code>?__nojs</code>
+          </a>{" "}
+          to test server action without js enabled.
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+```
+
+--------------------------------
+
+### Client entry for interactivity
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/rsbuild-ssr-html.md
+
+Adds a click event listener to the counter button, enabling it and updating the count.
 
 ```ts
-export default defineConfig({
-  replace: {
-    "process.env.APP_VERSION": JSON.stringify("1.0.0"),
+const button = document.querySelector<HTMLButtonElement>("#counter")!;
+
+let count = 0;
+button.disabled = false;
+button.addEventListener("click", () => {
+  button.textContent = `Count: ${++count}`;
+});
+```
+
+--------------------------------
+
+### Run database migrations with defineTask
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/database.md
+
+Task that runs database migrations, creating the users table. Run via the CLI to keep schema changes separate from application code.
+
+```ts
+import { defineTask } from "nitro/task";
+import { useDatabase } from "nitro/database";
+
+export default defineTask({
+  meta: {
+    description: "Run database migrations",
+  },
+  async run() {
+    const db = useDatabase();
+
+    console.log("Running database migrations...");
+
+    // Create users table
+    await db.sql`DROP TABLE IF EXISTS users`;
+    await db.sql`CREATE TABLE IF NOT EXISTS users ("id" TEXT PRIMARY KEY, "firstName" TEXT, "lastName" TEXT, "email" TEXT)`;
+
+    return {
+      result: "Database migrations complete!",
+    };
   },
 });
 ```
@@ -1181,118 +1362,41 @@ Defines the project as an ES module with dev and build scripts. Requires nano-js
 
 --------------------------------
 
-### package.json for SolidStart SSR with Nitro
+### replace: build-time string replacements
 
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/vite-ssr-solidstart.md
+Source: https://github.com/nitrojs/nitro/blob/main/docs/3.config/8.build.md
 
-Defines the project scripts and dependencies for a SolidStart SSR setup with Nitro. Requires Node.js >=22 and uses Vite for dev and build.
+Performs build-time string replacements. The example replaces process.env.APP_VERSION with the string "1.0.0".
 
-```json
-{
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "vite dev",
-    "build": "vite build"
+```ts
+export default defineConfig({
+  replace: {
+    "process.env.APP_VERSION": JSON.stringify("1.0.0"),
   },
-  "dependencies": {
-    "@solidjs/meta": "^0.29.4",
-    "@solidjs/router": "^1.0.1",
-    "@solidjs/start": "^2.2.0",
-    "nitro": "latest",
-    "solid-js": "^1.9.18",
-    "vite": "latest"
-  },
-  "engines": {
-    "node": ">=22"
-  }
-}
+});
 ```
 
 --------------------------------
 
-### package.json - Dependencies and scripts for Vite + tRPC
+### Rsbuild config with Nitro plugin
 
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/vite-trpc.md
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/rsbuild-ssr-html.md
 
-Defines the project as an ES module with scripts for dev, build, and preview using Vite. Includes @trpc/client, @trpc/server, nitro, vite, and zod as devDependencies.
+Configures Rsbuild to use the `nitro/rsbuild` plugin, sets the client entry, and uses `index.html` as the HTML template.
 
-```json
-{
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+```ts
+import { defineConfig } from "@rsbuild/core";
+import { nitro } from "nitro/rsbuild";
+
+export default defineConfig({
+  source: {
+    entry: { index: "./app/entry-client.ts" },
   },
-  "devDependencies": {
-    "@trpc/client": "^11.22.1",
-    "@trpc/server": "^11.22.1",
-    "nitro": "latest",
-    "vite": "latest",
-    "zod": "^4.6.7"
-  }
-}
-```
-
---------------------------------
-
-### Package.json for Express example
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/express.md
-
-Defines scripts for building and dev with Nitro, and includes dependencies: @types/express, express, nitro, and rolldown.
-
-```json
-{
-  "type": "module",
-  "scripts": {
-    "build": "nitro build",
-    "dev": "nitro dev"
+  html: {
+    template: "./index.html",
   },
-  "devDependencies": {
-    "@types/express": "^5.0.6",
-    "express": "^5.3.0",
-    "nitro": "latest",
-    "rolldown": "latest"
-  }
-}
-```
-
---------------------------------
-
-### package.json for Vite RSC starter
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/vite-rsc.md
-
-Defines the project as a private module with scripts for dev, build, and preview. Dependencies include React 19 and devDependencies for Vite plugins, Nitro, and rsc-html-stream.
-
-```json
-{
-  "name": "@vitejs/plugin-rsc-examples-starter",
-  "version": "0.0.0",
-  "private": true,
-  "license": "MIT",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  },
-  "devDependencies": {
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.2.1",
-    "@vitejs/plugin-rsc": "^0.5.38",
-    "nitro": "latest",
-    "rsc-html-stream": "^0.0.8",
-    "vite": "latest"
-  }
-}
+  plugins: [nitro({ serverDir: "./" })],
+});
 ```
 
 --------------------------------
@@ -1309,19 +1413,15 @@ genezio deploy
 
 --------------------------------
 
-### Create custom app runner for nginx
+### Server-side Rendering with serverFetch
 
-Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/heroku.md
+Source: https://github.com/nitrojs/nitro/blob/main/examples/vite-trpc/index.html
 
-Creates a custom app runner (apprunner.mjs) that starts a server using the node_middleware middleware and listens on the nginx socket.
+Fetches the tRPC 'get' endpoint during SSR using serverFetch and echoes the result value.
 
-```ts
-import { createServer } from 'node:http'
-import { middleware } from './.output/server/index.mjs'
-
-const server = createServer(middleware)
-
-server.listen('/tmp/nginx.socket') //following the buildpack doc
+```javascript
+const { result } = await serverFetch("/trpc/get").then((r) => r.json());
+echo(result?.data?.value);
 ```
 
 --------------------------------
@@ -1355,34 +1455,140 @@ jobs:
 
 --------------------------------
 
-### nitro.config.ts: configure serverFetch hook
+### Package.json for Express example
 
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/server-fetch.md
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/express.md
 
-Configures a dev:start hook that uses serverFetch to call /hello and logs the status and text. Requires the serverDir set to './'.
+Defines scripts for building and dev with Nitro, and includes dependencies: @types/express, express, nitro, and rolldown.
 
-```ts
-import { defineConfig, serverFetch } from "nitro";
-
-export default defineConfig({
-  serverDir: "./",
-  hooks: {
-    "dev:start": async () => {
-      const res = await serverFetch("/hello");
-      const text = await res.text();
-      console.log("Fetched /hello in nitro module:", res.status, text);
-    },
+```json
+{
+  "type": "module",
+  "scripts": {
+    "build": "nitro build",
+    "dev": "nitro dev"
   },
-});
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "express": "^5.3.0",
+    "nitro": "latest",
+    "rolldown": "latest"
+  }
+}
 ```
 
 --------------------------------
 
-### server/trpc.ts - tRPC router with get and inc procedures
+### Server actions in app/action.tsx
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/vite-rsc.md
+
+Defines server actions using the 'use server' directive. Maintains a server-side counter and exposes functions to get and update it.
+
+```tsx
+"use server";
+
+let serverCounter = 0;
+
+export async function getServerCounter() {
+  return serverCounter;
+}
+
+export async function updateServerCounter(change: number) {
+  serverCounter += change;
+}
+```
+
+--------------------------------
+
+### package.json for SolidStart SSR with Nitro
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/vite-ssr-solidstart.md
+
+Defines the project dependencies and scripts for a SolidStart SSR setup with Nitro. Requires Node.js >=22.
+
+```json
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@solidjs/meta": "^0.29.8",
+    "@solidjs/router": "^1.0.1",
+    "@solidjs/start": "^2.2.2",
+    "nitro": "latest",
+    "solid-js": "^1.9.18",
+    "vite": "latest"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
+```
+
+--------------------------------
+
+### Create custom app runner for nginx
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/heroku.md
+
+Creates a custom app runner (apprunner.mjs) that starts a server using the node_middleware middleware and listens on the nginx socket.
+
+```ts
+import { createServer } from 'node:http'
+import { middleware } from './.output/server/index.mjs'
+
+const server = createServer(middleware)
+
+server.listen('/tmp/nginx.socket') //following the buildpack doc
+```
+
+--------------------------------
+
+### index.html - HTML entry point
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/vite-ssr-tsr-react.md
+
+HTML file with a root div and module script pointing to /src/main.tsx. Required for the Vite SSR setup.
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nitro + TanStack Router + React</title>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+```
+
+--------------------------------
+
+### Start server with UNIX socket via environment variable
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/10.runtimes/bun.md
+
+Sets NITRO_UNIX_SOCKET to make the server listen on a socket file instead of a TCP port, ignoring NITRO_PORT/PORT and NITRO_HOST/HOST.
+
+```bash
+NITRO_UNIX_SOCKET=./app.sock bun run ./.output/server/index.mjs
+```
+
+--------------------------------
+
+### server/trpc.ts - tRPC router and fetch handler
 
 Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/vite-trpc.md
 
-Defines the tRPC router with a 'get' query and an 'inc' mutation, both returning the current counter value. Exports the AppRouter type and a default fetch handler using fetchRequestHandler with endpoint '/trpc'.
+Defines the tRPC router with get and inc procedures and exports a default fetch handler using fetchRequestHandler. The counter state is module-level.
 
 ```ts
 import { initTRPC } from "@trpc/server";
@@ -1418,14 +1624,49 @@ export default {
 
 --------------------------------
 
-### Start server with UNIX socket via environment variable
+### nitro.config.ts: configure serverFetch hook
 
-Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/10.runtimes/bun.md
+Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/server-fetch.md
 
-Sets NITRO_UNIX_SOCKET to make the server listen on a socket file instead of a TCP port, ignoring NITRO_PORT/PORT and NITRO_HOST/HOST.
+Configures a dev:start hook that uses serverFetch to call /hello and logs the status and text. Requires the serverDir set to './'.
+
+```ts
+import { defineConfig, serverFetch } from "nitro";
+
+export default defineConfig({
+  serverDir: "./",
+  hooks: {
+    "dev:start": async () => {
+      const res = await serverFetch("/hello");
+      const text = await res.text();
+      console.log("Fetched /hello in nitro module:", res.status, text);
+    },
+  },
+});
+```
+
+--------------------------------
+
+### Create a new Upsun project
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/upsun.md
+
+Run this command to create a new project on Upsun.
 
 ```bash
-NITRO_UNIX_SOCKET=./app.sock bun run ./.output/server/index.mjs
+upsun project:create
+```
+
+--------------------------------
+
+### Koyeb CLI login
+
+Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/koyeb.md
+
+Log into your account with the Koyeb CLI. Paste your API credentials when prompted.
+
+```bash
+koyeb login
 ```
 
 --------------------------------
@@ -1452,229 +1693,6 @@ export default defineConfig({
 
 --------------------------------
 
-### index.html - HTML template with SSR outlet
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/rsbuild-ssr-html.md
-
-HTML template for the Rsbuild client. Contains a `<!--ssr-outlet-->` comment where Nitro injects server-rendered content.
-
-```html
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rsbuild + Nitro</title>
-  </head>
-  <body>
-    <main id="app">
-      <!--ssr-outlet-->
-    </main>
-  </body>
-</html>
-```
-
---------------------------------
-
-### src/router.tsx creating TanStack Router
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/rsbuild-ssr-tss-react.md
-
-Creates and returns a TanStack Router instance with preloading, error components, and scroll restoration. Used for client-side routing in the SSR setup.
-
-```tsx
-import { createRouter } from "@tanstack/react-router";
-import { routeTree } from "./routeTree.gen.ts";
-
-export function getRouter() {
-  const router = createRouter({
-    routeTree,
-    defaultPreload: "intent",
-    defaultErrorComponent: () => <div>Internal Server Error</div>,
-    defaultNotFoundComponent: () => <div>Not Found</div>,
-    scrollRestoration: true,
-  });
-  return router;
-}
-```
-
---------------------------------
-
-### Build command output from Zephyr deployment
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/zephyr.md
-
-Example output after a build with deployOnBuild enabled: shows upload and deployment timings and the deployment URL.
-
-```txt
-◐ Building [Nitro] (preset: zephyr, compatibility: YYYY-MM-DD)
-...
-ZEPHYR   Uploaded local snapshot in 110ms
-ZEPHYR   Deployed to Zephyr's edge in 700ms.
-ZEPHYR
-ZEPHYR   https://my-app.zephyrcloud.app
-```
-
---------------------------------
-
-### API route with middleware (src/routes/api/test.ts)
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/rsbuild-ssr-tss-react.md
-
-Defines the /api/test route with a server middleware that sets the x-test header on the response. The GET handler returns JSON { api: "works!" }.
-
-```ts
-import { createFileRoute } from "@tanstack/react-router";
-import { createMiddleware, json } from "@tanstack/react-start";
-
-const testMiddleware = createMiddleware().server(async ({ next }) => {
-  const result = await next();
-  result.response.headers.set("x-test", "true");
-  return result;
-});
-
-export const Route = createFileRoute("/api/test")({
-  server: {
-    middleware: [testMiddleware],
-    handlers: {
-      GET: async () => {
-        return json({ api: "works!" });
-      },
-    },
-  },
-});
-
-```
-
---------------------------------
-
-### Create a new Upsun project
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/upsun.md
-
-Run this command to create a new project on Upsun.
-
-```bash
-upsun project:create
-```
-
---------------------------------
-
-### package.json for vite-ssr-react-router
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/vite-ssr-react-router.md
-
-Defines the project dependencies and scripts for the SSR React Router example. Includes Nitro and Vite as dev dependencies, with build, dev, start, and typegen scripts.
-
-```json
-{
-  "name": "vite-ssr-react-router",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "build": "vite build",
-    "dev": "vite dev",
-    "start": "node ./build/server/index.mjs",
-    "typegen": "react-router typegen"
-  },
-  "dependencies": {
-    "@react-router/node": "^8.5.1",
-    "isbot": "^5.2.2",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-router": "^8.5.1"
-  },
-  "devDependencies": {
-    "@react-router/dev": "^8.5.1",
-    "@tailwindcss/vite": "^4.3.3",
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "nitro": "latest",
-    "tailwindcss": "^4.3.3",
-    "typescript": "^7.0.2",
-    "vite": "latest"
-  }
-}
-```
-
---------------------------------
-
-### Dynamic route handler in server/routes/users/[id].ts
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/tracing.md
-
-A dynamic route handler that returns the user ID from the request params. Spans are named by the matched route template (`GET /users/:id`), not the concrete path, to keep cardinality low.
-
-```ts
-import { defineHandler } from "nitro";
-
-// A dynamic route — spans are named by the matched route template
-// (`GET /users/:id`), not the concrete path, to keep cardinality low.
-export default defineHandler((event) => ({
-  user: { id: event.context.params!.id },
-}));
-```
-
---------------------------------
-
-### Koyeb CLI login
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/koyeb.md
-
-Log into your account with the Koyeb CLI. Paste your API credentials when prompted.
-
-```bash
-koyeb login
-```
-
---------------------------------
-
-### Custom amplify.yml templates for AWS Amplify
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/aws-amplify.md
-
-Two template `amplify.yml` files for advanced configuration. The first is for a standard app, the second for a monorepo setup with `appRoot` and `buildPath`. Both use Node.js 24, install dependencies with `nypm`, and build with `pnpm`.
-
-```YAML
-version: 1
-frontend:
-  phases:
-    preBuild:
-      commands:
-        - nvm use 24 && node --version
-        - corepack enable && npx --yes nypm install
-    build:
-      commands:
-        - pnpm build
-  artifacts:
-    baseDirectory: .amplify-hosting
-    files:
-      - "**/*"
-```
-
-```YAML
-version: 1
-applications:
-  - frontend:
-      phases:
-        preBuild:
-          commands:
-          - nvm use 24 && node --version
-          - corepack enable && npx --yes nypm install
-        build:
-          commands:
-            - pnpm --filter website1 build
-      artifacts:
-        baseDirectory: apps/website1/.amplify-hosting
-        files:
-          - '**/*'
-      buildPath: /
-    appRoot: apps/website1
-```
-
---------------------------------
-
 ### Deploy to Upsun with CLI
 
 Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/upsun.md
@@ -1683,42 +1701,4 @@ Deploy the project using the Upsun CLI client.
 
 ```bash
 upsun deploy
-```
-
---------------------------------
-
-### api/test.get.ts - GET handler
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/4.examples/api-routes.md
-
-Defines a GET /api/test endpoint returning 'Test get handler'.
-
-```ts
-import { defineHandler } from "nitro";
-
-export default defineHandler(() => "Test get handler");
-```
-
---------------------------------
-
-### Link an existing Upsun project
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/upsun.md
-
-Run this command to link an existing project to the current repository.
-
-```bash
-upsun project:set <project_id>
-```
-
---------------------------------
-
-### Create a new Heroku app
-
-Source: https://github.com/nitrojs/nitro/blob/main/docs/2.deploy/20.providers/heroku.md
-
-Creates a new Heroku application named 'myapp'.
-
-```bash
-heroku create myapp
 ```
