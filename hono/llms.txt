@@ -1,39 +1,53 @@
-### Install the Stripe SDK
+### Navigate into the project directory
 
-Source: https://github.com/honojs/website/blob/main/examples/stripe-webhook.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
 
-Install the official Stripe Node.js library.
+After creating the project, move into the `my-app` directory. For Deno, you don't have to install Hono explicitly.
 
-```bash
-npm install stripe
+```sh
+cd my-app
 ```
 
 --------------------------------
 
-### Install project dependencies
+### Add the @hono/deno package for static file serving
 
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/cloudflare-workers-vite.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
 
-Navigate into the project directory and install required dependencies.
+Install the `@hono/deno` package using `deno add` to enable static file serving with `serveStatic`.
 
-```npm
-cd my-app
-npm i
+```sh
+deno add jsr:@hono/deno
 ```
 
-```yarn
-cd my-app
-yarn
+--------------------------------
+
+### Create a Hello World Hono app in main.ts
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
+
+Edit `main.ts` to create a basic Hono application that responds with 'Hello Deno!' at the root path. The app uses `Deno.serve` to start the server.
+
+```ts
+import { Hono } from 'hono'
+
+const app = new Hono()
+
+app.get('/', (c) => c.text('Hello Deno!'))
+
+Deno.serve(app.fetch)
 ```
 
-```pnpm
-cd my-app
-pnpm i
-```
+--------------------------------
 
-```bun
-cd my-app
-bun i
+### Initialize a Hono project with deno init
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
+
+Use the `deno init` command with the `--npm hono` and `--template=deno` flags to scaffold a new Hono project. This creates a starter project in the specified directory.
+
+```sh
+deno init --npm hono --template=deno my-app
 ```
 
 --------------------------------
@@ -68,13 +82,52 @@ bun i
 
 ### Install project dependencies
 
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/google-cloud-run.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/cloudflare-workers-vite.md
 
-Navigates to the application directory and installs npm dependencies.
+Navigate into the project directory and install required dependencies.
 
-```sh
+```npm
 cd my-app
 npm i
+```
+
+```yarn
+cd my-app
+yarn
+```
+
+```pnpm
+cd my-app
+pnpm i
+```
+
+```bun
+cd my-app
+bun i
+```
+
+--------------------------------
+
+### Install the Stripe SDK
+
+Source: https://github.com/honojs/website/blob/main/examples/stripe-webhook.md
+
+Install the official Stripe Node.js library.
+
+```bash
+npm install stripe
+```
+
+--------------------------------
+
+### Run the development server with deno task start
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
+
+Run the development server locally using `deno task start`. Then access `http://localhost:8000` in your web browser.
+
+```sh
+deno task start
 ```
 
 --------------------------------
@@ -91,50 +144,36 @@ npm run dev
 
 --------------------------------
 
-### Install dependencies with Bun
+### Serve static files with serveStatic from @hono/deno
 
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/service-worker.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
 
-Install hono, @hono/service-worker, and vite using Bun.
+Use `serveStatic` from `@hono/deno` to serve static files. The example sets up routes for `/static/*`, `/favicon.ico`, and a fallback for all other paths.
 
-```sh
-bun add hono @hono/service-worker
-bun add -D vite
+```ts
+import { Hono } from 'hono'
+import { serveStatic } from '@hono/deno'
+
+const app = new Hono()
+
+app.use('/static/*', serveStatic({ root: './' }))
+app.use('/favicon.ico', serveStatic({ path: './favicon.ico' }))
+app.get('/', (c) => c.text('You can access: /static/hello.txt'))
+app.get('*', serveStatic({ path: './static/fallback.txt' }))
+
+Deno.serve(app.fetch)
 ```
 
 --------------------------------
 
-### Install dependencies in the new Bun project
+### Run Deno tests
 
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/bun.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
 
-Move into the created project directory and install dependencies with `bun install`.
+Execute the test file using the deno test command.
 
 ```sh
-cd my-app
-bun install
-```
-
---------------------------------
-
-### Install Apitally SDK
-
-Source: https://github.com/honojs/website/blob/main/examples/apitally.md
-
-Install the Apitally SDK package using npm, yarn, pnpm, or bun.
-
-```bash
-# npm
-npm install apitally
-
-# yarn
-yarn add apitally
-
-# pnpm
-pnpm add apitally
-
-# bun
-bun add apitally
+deno test hello.ts
 ```
 
 --------------------------------
@@ -183,14 +222,57 @@ touch src/index.ts
 
 --------------------------------
 
-### Install @scalar/hono-api-reference
+### Install Apitally SDK
 
-Source: https://github.com/honojs/website/blob/main/examples/scalar.md
+Source: https://github.com/honojs/website/blob/main/examples/apitally.md
 
-Install the Scalar API reference middleware package for Hono.
+Install the Apitally SDK package using npm, yarn, pnpm, or bun.
 
 ```bash
-npm install @scalar/hono-api-reference
+# npm
+npm install apitally
+
+# yarn
+yarn add apitally
+
+# pnpm
+pnpm add apitally
+
+# bun
+bun add apitally
+```
+
+--------------------------------
+
+### Handle found files with onFound
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
+
+Use the `onFound` option to specify handling when the requested file is found. This example sets a Cache-Control header.
+
+```ts
+app.get(
+  '/static/*',
+  serveStatic({
+    // ...
+    onFound: (_path, c) => {
+      c.header('Cache-Control', `public, immutable, max-age=31536000`)
+    },
+  })
+)
+```
+
+--------------------------------
+
+### Install project dependencies
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/google-cloud-run.md
+
+Navigates to the application directory and installs npm dependencies.
+
+```sh
+cd my-app
+npm i
 ```
 
 --------------------------------
@@ -219,29 +301,40 @@ bun run dev
 
 --------------------------------
 
-### Initialize a Hono app with the CLI
+### Install dependencies with Bun
 
-Source: https://github.com/honojs/website/blob/main/docs/agents/cli.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/service-worker.md
 
-Use `hono init` to add a Hono app from a create-hono template to an existing project where `npm create hono` cannot be used. The `--template` flag selects the template and `--install` installs dependencies using the package manager from the lockfile or the command that started `hono`. Without `--template`, the template is detected from files in the directory; without a terminal, the error lists the templates.
+Install hono, @hono/service-worker, and vite using Bun.
 
 ```sh
-npm install -D @hono/cli
-npx hono init --template cloudflare-workers --install
-npx hono request /
+bun add hono @hono/service-worker
+bun add -D vite
 ```
 
 --------------------------------
 
-### Install dependencies with npm
+### Install dependencies in the new Bun project
 
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/service-worker.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/bun.md
 
-Install hono, @hono/service-worker, and vite using npm.
+Move into the created project directory and install dependencies with `bun install`.
 
 ```sh
-npm i hono @hono/service-worker
-npm i -D vite
+cd my-app
+bun install
+```
+
+--------------------------------
+
+### Run local development server
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/cloudbase.md
+
+Start the local development server listening on port 9000.
+
+```sh
+npm run dev
 ```
 
 --------------------------------
@@ -258,68 +351,14 @@ pnpm run dev
 
 --------------------------------
 
-### Install dependencies with pnpm
+### Install @scalar/hono-api-reference
 
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/service-worker.md
+Source: https://github.com/honojs/website/blob/main/examples/scalar.md
 
-Install hono, @hono/service-worker, and vite using pnpm.
-
-```sh
-pnpm add hono @hono/service-worker
-pnpm add -D vite
-```
-
---------------------------------
-
-### Install dependencies with Yarn
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/service-worker.md
-
-Install hono, @hono/service-worker, and vite using Yarn.
-
-```sh
-yarn add hono @hono/service-worker
-yarn add -D vite
-```
-
---------------------------------
-
-### Install Stytch dependencies with bun
-
-Source: https://github.com/honojs/website/blob/main/examples/stytch-auth.md
-
-Install backend and frontend Stytch dependencies using bun.
-
-```sh
-# Backend
-bun add @hono/stytch-auth stytch
-
-# Frontend
-bun add @stytch/react @stytch/vanilla-js
-```
-
---------------------------------
-
-### Start development server with Yarn
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/service-worker.md
-
-Start the local Vite development server using Yarn.
-
-```sh
-yarn dev
-```
-
---------------------------------
-
-### Install hono-openapi and standard validator
-
-Source: https://github.com/honojs/website/blob/main/examples/hono-openapi.md
-
-Installs the hono-openapi middleware and the @hono/standard-validator package.
+Install the Scalar API reference middleware package for Hono.
 
 ```bash
-npm install hono-openapi @hono/standard-validator
+npm install @scalar/hono-api-reference
 ```
 
 --------------------------------
@@ -346,55 +385,14 @@ yarn add better-auth
 
 --------------------------------
 
-### Install @scalar/openapi-to-markdown
+### Start development server with Yarn
 
-Source: https://github.com/honojs/website/blob/main/examples/scalar.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/service-worker.md
 
-Install the package used to convert OpenAPI documents into Markdown format.
-
-```bash
-npm install @scalar/openapi-to-markdown
-```
-
---------------------------------
-
-### Install dependencies with bun
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/nodejs.md
-
-Move into the project directory and install dependencies using bun.
+Start the local Vite development server using Yarn.
 
 ```sh
-cd my-app
-bun i
-```
-
---------------------------------
-
-### Run local development server
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/cloudbase.md
-
-Start the local development server listening on port 9000.
-
-```sh
-npm run dev
-```
-
---------------------------------
-
-### Install Stytch dependencies with npm
-
-Source: https://github.com/honojs/website/blob/main/examples/stytch-auth.md
-
-Install backend (@hono/stytch-auth, stytch) and frontend (@stytch/react, @stytch/vanilla-js) dependencies using npm.
-
-```sh
-# Backend
-npm install @hono/stytch-auth stytch
-
-# Frontend
-npm install @stytch/react @stytch/vanilla-js
+yarn dev
 ```
 
 --------------------------------
@@ -423,6 +421,153 @@ bun run dev
 
 --------------------------------
 
+### Install dependencies with npm
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/service-worker.md
+
+Install hono, @hono/service-worker, and vite using npm.
+
+```sh
+npm i hono @hono/service-worker
+npm i -D vite
+```
+
+--------------------------------
+
+### Install Stytch dependencies with bun
+
+Source: https://github.com/honojs/website/blob/main/examples/stytch-auth.md
+
+Install backend and frontend Stytch dependencies using bun.
+
+```sh
+# Backend
+bun add @hono/stytch-auth stytch
+
+# Frontend
+bun add @stytch/react @stytch/vanilla-js
+```
+
+--------------------------------
+
+### Install dependencies with bun
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/nodejs.md
+
+Move into the project directory and install dependencies using bun.
+
+```sh
+cd my-app
+bun i
+```
+
+--------------------------------
+
+### Install dependencies (bun)
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/fastly.md
+
+Move into the project directory and install dependencies using bun.
+
+```sh
+cd my-app
+bun i
+```
+
+--------------------------------
+
+### Install dependencies with Yarn
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/service-worker.md
+
+Install hono, @hono/service-worker, and vite using Yarn.
+
+```sh
+yarn add hono @hono/service-worker
+yarn add -D vite
+```
+
+--------------------------------
+
+### Install dependencies with pnpm
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/service-worker.md
+
+Install hono, @hono/service-worker, and vite using pnpm.
+
+```sh
+pnpm add hono @hono/service-worker
+pnpm add -D vite
+```
+
+--------------------------------
+
+### Install Stytch dependencies with npm
+
+Source: https://github.com/honojs/website/blob/main/examples/stytch-auth.md
+
+Install backend (@hono/stytch-auth, stytch) and frontend (@stytch/react, @stytch/vanilla-js) dependencies using npm.
+
+```sh
+# Backend
+npm install @hono/stytch-auth stytch
+
+# Frontend
+npm install @stytch/react @stytch/vanilla-js
+```
+
+--------------------------------
+
+### Initialize a Hono app with the CLI
+
+Source: https://github.com/honojs/website/blob/main/docs/agents/cli.md
+
+Use `hono init` to add a Hono app from a create-hono template to an existing project where `npm create hono` cannot be used. The `--template` flag selects the template and `--install` installs dependencies using the package manager from the lockfile or the command that started `hono`. Without `--template`, the template is detected from files in the directory; without a terminal, the error lists the templates.
+
+```sh
+npm install -D @hono/cli
+npx hono init --template cloudflare-workers --install
+npx hono request /
+```
+
+--------------------------------
+
+### Install @scalar/openapi-to-markdown
+
+Source: https://github.com/honojs/website/blob/main/examples/scalar.md
+
+Install the package used to convert OpenAPI documents into Markdown format.
+
+```bash
+npm install @scalar/openapi-to-markdown
+```
+
+--------------------------------
+
+### Run the development server (bun)
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/fastly.md
+
+Start the local development server using bun. Access http://localhost:7676 in your browser.
+
+```sh
+bun run start
+```
+
+--------------------------------
+
+### Install hono-openapi and standard validator
+
+Source: https://github.com/honojs/website/blob/main/examples/hono-openapi.md
+
+Installs the hono-openapi middleware and the @hono/standard-validator package.
+
+```bash
+npm install hono-openapi @hono/standard-validator
+```
+
+--------------------------------
+
 ### Initialize Prisma ORM for Postgres
 
 Source: https://github.com/honojs/website/blob/main/examples/prisma.md
@@ -435,62 +580,14 @@ npx prisma@latest orm init --yes --target postgres --authoring psl
 
 --------------------------------
 
-### Create a basic Hono server in main.ts
+### Run the development server (npm)
 
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/fastly.md
 
-Define a root route handler returning text and start the HTTP server using Deno.serve with app.fetch.
-
-```ts
-import { Hono } from 'hono'
-
-const app = new Hono()
-
-app.get('/', (c) => c.text('Hello Deno!'))
-
-Deno.serve(app.fetch)
-```
-
---------------------------------
-
-### Install Stytch dependencies with pnpm
-
-Source: https://github.com/honojs/website/blob/main/examples/stytch-auth.md
-
-Install backend and frontend Stytch dependencies using pnpm.
+Start the local development server using npm. Access http://localhost:7676 in your browser.
 
 ```sh
-# Backend
-pnpm add @hono/stytch-auth stytch
-
-# Frontend
-pnpm add @stytch/react @stytch/vanilla-js
-```
-
---------------------------------
-
-### Install dependencies with npm
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/nodejs.md
-
-Move into the project directory and install dependencies using npm.
-
-```sh
-cd my-app
-npm i
-```
-
---------------------------------
-
-### Install dependencies with pnpm
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/nodejs.md
-
-Move into the project directory and install dependencies using pnpm.
-
-```sh
-cd my-app
-pnpm i
+npm run start
 ```
 
 --------------------------------
@@ -508,26 +605,22 @@ npm run dev
 
 --------------------------------
 
-### Install InferDI and Hono middleware
+### Create a basic Hello World Hono application
 
-Source: https://github.com/honojs/website/blob/main/examples/inferdi.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/basic.md
 
-Install the core InferDI library alongside the Hono middleware adapter using npm.
+Define a starter Hono application in src/index.ts with a GET endpoint returning plain text.
 
-```bash
-npm install @inferdi/inferdi @inferdi/hono
-```
+```ts
+import { Hono } from 'hono'
 
---------------------------------
+const app = new Hono()
 
-### Install Zod with bun
+app.get('/', (c) => {
+  return c.text('Hello Hono!')
+})
 
-Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
-
-Install the Zod validation library using bun.
-
-```sh
-bun add zod
+export default app
 ```
 
 --------------------------------
@@ -575,67 +668,74 @@ bun add -D @bytecodealliance/jco @bytecodealliance/componentize-js @bytecodealli
 
 --------------------------------
 
-### Initialize a Hono project with deno init
+### Install dependencies (npm)
 
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/fastly.md
 
-Create a new Hono project using the official Deno starter template and switch into the project directory. Deno automatically manages Hono dependencies without explicit installation.
-
-```sh
-deno init --npm hono --template=deno my-app
-```
+Move into the project directory and install dependencies using npm.
 
 ```sh
 cd my-app
+npm i
 ```
 
 --------------------------------
 
-### Install Stytch dependencies with yarn
+### Install InferDI and Hono middleware
 
-Source: https://github.com/honojs/website/blob/main/examples/stytch-auth.md
+Source: https://github.com/honojs/website/blob/main/examples/inferdi.md
 
-Install backend and frontend Stytch dependencies using yarn.
+Install the core InferDI library alongside the Hono middleware adapter using npm.
 
-```sh
-# Backend
-yarn add @hono/stytch-auth stytch
-
-# Frontend
-yarn add @stytch/react @stytch/vanilla-js
+```bash
+npm install @inferdi/inferdi @inferdi/hono
 ```
 
 --------------------------------
 
-### Create a basic Hello World Hono application
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/basic.md
-
-Define a starter Hono application in src/index.ts with a GET endpoint returning plain text.
-
-```ts
-import { Hono } from 'hono'
-
-const app = new Hono()
-
-app.get('/', (c) => {
-  return c.text('Hello Hono!')
-})
-
-export default app
-```
-
---------------------------------
-
-### Install dependencies with yarn
+### Install dependencies with npm
 
 Source: https://github.com/honojs/website/blob/main/docs/getting-started/nodejs.md
 
-Move into the project directory and install dependencies using yarn.
+Move into the project directory and install dependencies using npm.
 
 ```sh
 cd my-app
-yarn
+npm i
+```
+
+--------------------------------
+
+### Write a Deno test for a Hono app
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
+
+Create a test file that imports Hono and assertEquals, then defines a Deno.test block to verify the app's response status.
+
+```ts
+import { Hono } from 'hono'
+import { assertEquals } from '@std/assert'
+
+Deno.test('Hello World', async () => {
+  const app = new Hono()
+  app.get('/', (c) => c.text('Please test me'))
+
+  const res = await app.request('http://localhost/')
+  assertEquals(res.status, 200)
+})
+```
+
+--------------------------------
+
+### Install dependencies with pnpm
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/nodejs.md
+
+Move into the project directory and install dependencies using pnpm.
+
+```sh
+cd my-app
+pnpm i
 ```
 
 --------------------------------
@@ -656,6 +756,22 @@ yarn dev
 
 ```sh
 pnpm dev
+```
+
+--------------------------------
+
+### Install Stytch dependencies with pnpm
+
+Source: https://github.com/honojs/website/blob/main/examples/stytch-auth.md
+
+Install backend and frontend Stytch dependencies using pnpm.
+
+```sh
+# Backend
+pnpm add @hono/stytch-auth stytch
+
+# Frontend
+pnpm add @stytch/react @stytch/vanilla-js
 ```
 
 --------------------------------
@@ -686,6 +802,99 @@ npm create hono@latest my-app -- --template vercel --pm npm --install
 
 --------------------------------
 
+### Map request paths with rewriteRequestPath
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
+
+Use the `rewriteRequestPath` option to map `http://localhost:8000/static/*` to `./statics`. This example replaces the `/static` prefix with `/statics`.
+
+```ts
+app.get(
+  '/static/*',
+  serveStatic({
+    root: './',
+    rewriteRequestPath: (path) =>
+      path.replace(/^\/static/, '/statics'),
+  })
+)
+```
+
+--------------------------------
+
+### Install Stytch dependencies with yarn
+
+Source: https://github.com/honojs/website/blob/main/examples/stytch-auth.md
+
+Install backend and frontend Stytch dependencies using yarn.
+
+```sh
+# Backend
+yarn add @hono/stytch-auth stytch
+
+# Frontend
+yarn add @stytch/react @stytch/vanilla-js
+```
+
+--------------------------------
+
+### Select a platform template during initialization
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/basic.md
+
+Interactive prompt presented by create-hono to choose your deployment target runtime.
+
+```text
+? Which template do you want to use?
+    aws-lambda
+    bun
+    cloudflare-pages
+❯   cloudflare-workers
+    deno
+    fastly
+    nextjs
+    nodejs
+    vercel
+```
+
+--------------------------------
+
+### Install dependencies with yarn
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/nodejs.md
+
+Move into the project directory and install dependencies using yarn.
+
+```sh
+cd my-app
+yarn
+```
+
+--------------------------------
+
+### Install Zod with bun
+
+Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
+
+Install the Zod validation library using bun.
+
+```sh
+bun add zod
+```
+
+--------------------------------
+
+### Start local development server with Netlify CLI
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/netlify.md
+
+Run the local Netlify development server to test edge functions locally at `http://localhost:8888`.
+
+```sh
+netlify dev
+```
+
+--------------------------------
+
 ### Install @hono/bun for static file serving
 
 Source: https://github.com/honojs/website/blob/main/docs/getting-started/bun.md
@@ -698,6 +907,80 @@ bun add @hono/bun
 
 --------------------------------
 
+### Serve precompressed files with precompressed option
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
+
+Use the `precompressed` option to serve precompressed files with extensions like `.br` or `.gz` based on the `Accept-Encoding` header. It prioritizes Brotli, then Zstd, and Gzip.
+
+```ts
+app.get(
+  '/static/*',
+  serveStatic({
+    precompressed: true,
+  })
+)
+```
+
+--------------------------------
+
+### Change the port number in Deno.serve
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
+
+Specify a custom port by updating the arguments of `Deno.serve` in `main.ts`. The example shows changing from the default to port 8787.
+
+```ts
+Deno.serve(app.fetch) // [!code --]
+Deno.serve({ port: 8787 }, app.fetch) // [!code ++]
+```
+
+--------------------------------
+
+### Install dependencies (yarn)
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/fastly.md
+
+Move into the project directory and install dependencies using yarn.
+
+```sh
+cd my-app
+yarn
+```
+
+--------------------------------
+
+### Run the Bun development server
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/bun.md
+
+Start the development server with `bun run dev`. Then access `http://localhost:3000` in your browser.
+
+```sh
+bun run dev
+```
+
+--------------------------------
+
+### Handle not found files with onNotFound
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
+
+Use the `onNotFound` option to specify handling when the requested file is not found. This example logs a message with the path and request path.
+
+```ts
+app.get(
+  '/static/*',
+  serveStatic({
+    onNotFound: (path, c) => {
+      console.log(`${path} is not found, you access ${c.req.path}`)
+    },
+  })
+)
+```
+
+--------------------------------
+
 ### Install Valibot schema library
 
 Source: https://github.com/honojs/website/blob/main/examples/hono-openapi.md
@@ -706,6 +989,31 @@ Installs Valibot and its JSON schema converter for schema definition and OpenAPI
 
 ```bash
 npm install valibot @valibot/to-json-schema
+```
+
+--------------------------------
+
+### Install Hono and Auth.js dependencies
+
+Source: https://github.com/honojs/website/blob/main/examples/hono-authjs.md
+
+Install the required packages for Hono, Auth.js core, the Hono Auth.js integration, and the Drizzle adapter.
+
+```bash
+npm install hono @hono/auth-js @auth/core @auth/drizzle-adapter
+```
+
+--------------------------------
+
+### Install dependencies (pnpm)
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/fastly.md
+
+Move into the project directory and install dependencies using pnpm.
+
+```sh
+cd my-app
+pnpm i
 ```
 
 --------------------------------
@@ -735,117 +1043,34 @@ brew install --cask gcloud-cli
 
 --------------------------------
 
-### Install Hono and Auth.js dependencies
+### Run local development server
 
-Source: https://github.com/honojs/website/blob/main/examples/hono-authjs.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/vercel.md
 
-Install the required packages for Hono, Auth.js core, the Hono Auth.js integration, and the Drizzle adapter.
+Start the local development server using the Vercel CLI. The app will be accessible at localhost:3000.
 
-```bash
-npm install hono @hono/auth-js @auth/core @auth/drizzle-adapter
+```sh
+vercel dev
 ```
 
 --------------------------------
 
-### Start local development server with Netlify CLI
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/netlify.md
-
-Run the local Netlify development server to test edge functions locally at `http://localhost:8888`.
-
-```sh
-netlify dev
-```
-
---------------------------------
-
-### Install Hono and Azure Functions Adapter
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/azure-functions.md
-
-Installs @marplex/hono-azurefunc-adapter and hono dependencies using your preferred package manager.
-
-```sh
-npm i @marplex/hono-azurefunc-adapter hono
-```
-
-```sh
-yarn add @marplex/hono-azurefunc-adapter hono
-```
-
-```sh
-pnpm add @marplex/hono-azurefunc-adapter hono
-```
-
-```sh
-bun add @marplex/hono-azurefunc-adapter hono
-```
-
---------------------------------
-
-### Install @cloudflare/workers-types for Workers types
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/cloudflare-workers.md
-
-Install @cloudflare/workers-types as a dev dependency to get Workers types.
-
-```sh
-npm i --save-dev @cloudflare/workers-types
-```
-
-```sh
-yarn add -D @cloudflare/workers-types
-```
-
-```sh
-pnpm add -D @cloudflare/workers-types
-```
-
-```sh
-bun add --dev @cloudflare/workers-types
-```
-
---------------------------------
-
-### Run the Bun development server
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/bun.md
-
-Start the development server with `bun run dev`. Then access `http://localhost:3000` in your browser.
-
-```sh
-bun run dev
-```
-
---------------------------------
-
-### Start development server with deno task
+### Add MIME types with mimes option
 
 Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
 
-Run the development server locally, making the application accessible at http://localhost:8000.
-
-```sh
-deno task start
-```
-
---------------------------------
-
-### Plugin to filter only GET requests
-
-Source: https://github.com/honojs/website/blob/main/docs/helpers/ssg.md
-
-Example plugin using beforeRequestHook to allow only GET requests; other methods return false to skip the route.
+Use the `mimes` option to add custom MIME types for specific file extensions. This example adds MIME types for `.m3u8` and `.ts` files.
 
 ```ts
-const getOnlyPlugin: SSGPlugin = {
-  beforeRequestHook: (req) => {
-    if (req.method === 'GET') {
-      return req
-    }
-    return false
-  },
-}
+app.get(
+  '/static/*',
+  serveStatic({
+    mimes: {
+      m3u8: 'application/vnd.apple.mpegurl',
+      ts: 'video/mp2t',
+    },
+  })
+)
 ```
 
 --------------------------------
@@ -877,247 +1102,58 @@ bun i
 
 --------------------------------
 
-### Install Zod with npm
+### Install Hono and Azure Functions Adapter
 
-Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/azure-functions.md
 
-Install the Zod validation library using npm.
-
-```sh
-npm i zod
-```
-
---------------------------------
-
-### Set, Get, and Delete Regular Cookies with setCookie, getCookie, deleteCookie
-
-Source: https://github.com/honojs/website/blob/main/docs/helpers/cookie.md
-
-Use setCookie to set a cookie, getCookie to retrieve a specific cookie or all cookies, and deleteCookie to remove a cookie. The example shows setting a cookie, getting it by name, deleting it, and getting all cookies.
-
-```ts
-app.get('/cookie', (c) => {
-  setCookie(c, 'cookie_name', 'cookie_value')
-  const yummyCookie = getCookie(c, 'cookie_name')
-  deleteCookie(c, 'cookie_name')
-  const allCookies = getCookie(c)
-  // ...
-})
-```
-
---------------------------------
-
-### Run local development server
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/vercel.md
-
-Start the local development server using the Vercel CLI. The app will be accessible at localhost:3000.
+Installs @marplex/hono-azurefunc-adapter and hono dependencies using your preferred package manager.
 
 ```sh
-vercel dev
+npm i @marplex/hono-azurefunc-adapter hono
 ```
-
---------------------------------
-
-### Install Zod with yarn
-
-Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
-
-Install the Zod validation library using yarn.
 
 ```sh
-yarn add zod
+yarn add @marplex/hono-azurefunc-adapter hono
+```
+
+```sh
+pnpm add @marplex/hono-azurefunc-adapter hono
+```
+
+```sh
+bun add @marplex/hono-azurefunc-adapter hono
 ```
 
 --------------------------------
 
-### Directory structure for static file serving example
+### Fallback handler output
 
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/bun.md
+Source: https://github.com/honojs/website/blob/main/docs/api/routing.md
 
-The directory structure that works with the `serveStatic` example above.
+Output for the fallback handler example: GET /bar returns 'bar', GET /foo returns 'fallback'.
 
 ```text
-./
-├── favicon.ico
-├── src
-└── static
-    ├── demo
-    │   └── index.html
-    ├── fallback.txt
-    ├── hello.txt
-    └── images
-        └── dinotocat.png
+GET /bar ---> `bar`
+GET /foo ---> `fallback`
 ```
 
 --------------------------------
 
-### Define REST API routes for GET and POST /posts
+### Plugin to filter only GET requests
 
-Source: https://github.com/honojs/website/blob/main/docs/guides/testing.md
+Source: https://github.com/honojs/website/blob/main/docs/helpers/ssg.md
 
-Example application providing a REST API with GET /posts returning text and POST /posts returning JSON with a custom header. Use this as the app under test.
+Example plugin using beforeRequestHook to allow only GET requests; other methods return false to skip the route.
 
 ```ts
-app.get('/posts', (c) => {
-  return c.text('Many posts')
-})
-
-app.post('/posts', (c) => {
-  return c.json(
-    {
-      message: 'Created',
-    },
-    201,
-    {
-      'X-Custom': 'Thank you',
+const getOnlyPlugin: SSGPlugin = {
+  beforeRequestHook: (req) => {
+    if (req.method === 'GET') {
+      return req
     }
-  )
-})
-```
-
---------------------------------
-
-### Select a platform template during initialization
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/basic.md
-
-Interactive prompt presented by create-hono to choose your deployment target runtime.
-
-```text
-? Which template do you want to use?
-    aws-lambda
-    bun
-    cloudflare-pages
-❯   cloudflare-workers
-    deno
-    fastly
-    nextjs
-    nodejs
-    vercel
-```
-
---------------------------------
-
-### Start the local development server
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/fastly.md
-
-Runs the local Fastly development server. Once running, access the app at http://localhost:7676 in a web browser.
-
-```npm
-npm run start
-```
-
-```yarn
-yarn start
-```
-
-```pnpm
-pnpm run start
-```
-
-```bun
-bun run start
-```
-
---------------------------------
-
-### Install @hono/deno static file package
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
-
-Add the @hono/deno package from JSR to enable static file serving in Deno.
-
-```sh
-deno add jsr:@hono/deno
-```
-
---------------------------------
-
-### List Matched Routes Including Middleware with matchedRoutes
-
-Source: https://github.com/honojs/website/blob/main/docs/helpers/route.md
-
-matchedRoutes(c) returns all matched routes including middleware; the example shows an ALL middleware route and a GET route both appearing in the result.
-
-```ts
-app.all('/api/*', (c, next) => {
-  console.log('API middleware')
-  return next()
-})
-
-app.get('/api/users/:id', (c) => {
-  const routes = matchedRoutes(c)
-  // Returns: [
-  //   { method: 'ALL', path: '/api/*', handler: [Function] },
-  //   { method: 'GET', path: '/api/users/:id', handler: [Function] }
-  // ]
-  return c.json({ routes: routes.length })
-})
-```
-
---------------------------------
-
-### Create a Hello World application with fire()
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/fastly.md
-
-Defines a basic Fastly Compute entry point in src/index.ts using fire from @fastly/hono-fastly-compute. Use Hono from 'hono' rather than 'hono/quick' because fire builds router data during initialization.
-
-```ts
-// src/index.ts
-import { Hono } from 'hono'
-import { fire } from '@fastly/hono-fastly-compute'
-
-const app = new Hono()
-
-app.get('/', (c) => c.text('Hello Fastly!'))
-
-fire(app)
-```
-
---------------------------------
-
-### Get request method with c.req.method
-
-Source: https://github.com/honojs/website/blob/main/docs/api/request.md
-
-Access the HTTP method name via c.req.method. For a GET /about/me route, the value is `GET`.
-
-```ts
-import { Hono } from 'hono'
-const app = new Hono()
-// ---cut---
-app.get('/about/me', async (c) => {
-  const method = c.req.method // `GET`
-  // ...
-})
-```
-
---------------------------------
-
-### Install dependencies with npm
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/cloudflare-pages.md
-
-Move into the project directory and install dependencies using npm.
-
-```sh
-cd my-app
-npm i
-```
-
---------------------------------
-
-### Initialize project using offline cache
-
-Source: https://github.com/honojs/website/blob/main/docs/guides/create-hono.md
-
-Uses local template cache instead of fetching remote templates, useful for offline environments or deterministic local setups.
-
-```bash
-pnpm create hono@latest my-app --template deno --offline
+    return false
+  },
+}
 ```
 
 --------------------------------
@@ -1150,52 +1186,257 @@ deno init --npm hono my-app
 
 --------------------------------
 
-### Install Zod
+### Routing priority: specific route before parameterized route output
+
+Source: https://github.com/honojs/website/blob/main/docs/api/routing.md
+
+Output for the routing priority example: GET /book/a returns 'a', GET /book/b returns 'common'.
+
+```text
+GET /book/a ---> `a`
+GET /book/b ---> `common`
+```
+
+--------------------------------
+
+### Set, Get, and Delete Regular Cookies with setCookie, getCookie, deleteCookie
+
+Source: https://github.com/honojs/website/blob/main/docs/helpers/cookie.md
+
+Use setCookie to set a cookie, getCookie to retrieve a specific cookie or all cookies, and deleteCookie to remove a cookie. The example shows setting a cookie, getting it by name, deleting it, and getting all cookies.
+
+```ts
+app.get('/cookie', (c) => {
+  setCookie(c, 'cookie_name', 'cookie_value')
+  const yummyCookie = getCookie(c, 'cookie_name')
+  deleteCookie(c, 'cookie_name')
+  const allCookies = getCookie(c)
+  // ...
+})
+```
+
+--------------------------------
+
+### Initialize project using offline cache
+
+Source: https://github.com/honojs/website/blob/main/docs/guides/create-hono.md
+
+Uses local template cache instead of fetching remote templates, useful for offline environments or deterministic local setups.
+
+```bash
+pnpm create hono@latest my-app --template deno --offline
+```
+
+--------------------------------
+
+### Run the development server (pnpm)
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/fastly.md
+
+Start the local development server using pnpm. Access http://localhost:7676 in your browser.
+
+```sh
+pnpm run start
+```
+
+--------------------------------
+
+### Initialize a new Supabase project
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/supabase-functions.md
+
+Initializes a new Supabase project in the current directory using the Supabase CLI.
+
+```bash
+supabase init
+
+```
+
+--------------------------------
+
+### Directory structure for static file serving example
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/bun.md
+
+The directory structure that works with the `serveStatic` example above.
+
+```text
+./
+├── favicon.ico
+├── src
+└── static
+    ├── demo
+    │   └── index.html
+    ├── fallback.txt
+    ├── hello.txt
+    └── images
+        └── dinotocat.png
+```
+
+--------------------------------
+
+### Install Zod with npm
 
 Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
 
-Install Zod to use with the Standard Schema validator.
+Install the Zod validation library using npm.
 
 ```sh
 npm i zod
 ```
 
+--------------------------------
+
+### Emit contract and initialize database tables
+
+Source: https://github.com/honojs/website/blob/main/examples/prisma.md
+
+Run these commands to emit the contract and create the tables in your database. db init creates the User table and signs the database to match the emitted contract.
+
+```bash
+npm run contract:emit
+npx prisma db init
+```
+
+--------------------------------
+
+### Define REST API routes for GET and POST /posts
+
+Source: https://github.com/honojs/website/blob/main/docs/guides/testing.md
+
+Example application providing a REST API with GET /posts returning text and POST /posts returning JSON with a custom header. Use this as the app under test.
+
+```ts
+app.get('/posts', (c) => {
+  return c.text('Many posts')
+})
+
+app.post('/posts', (c) => {
+  return c.json(
+    {
+      message: 'Created',
+    },
+    201,
+    {
+      'X-Custom': 'Thank you',
+    }
+  )
+})
+```
+
+--------------------------------
+
+### Run the development server (yarn)
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/fastly.md
+
+Start the local development server using yarn. Access http://localhost:7676 in your browser.
+
+```sh
+yarn start
+```
+
+--------------------------------
+
+### Install Zod with yarn
+
+Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
+
+Install the Zod validation library using yarn.
+
 ```sh
 yarn add zod
 ```
 
-```sh
-pnpm add zod
-```
+--------------------------------
 
-```sh
-bun add zod
+### Configure deno.json for Hono middleware imports
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
+
+To use middleware, you need to use the Deno directory syntax in the import mapping.
+
+```json
+{
+  "imports": {
+    "hono/": "npm:/hono/"
+  }
+}
 ```
 
 --------------------------------
 
-### Install dependencies with yarn
+### Add @std/assert for Deno testing
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
+
+Use this command to add the @std/assert package to your Deno project for writing tests with Deno.test.
+
+```sh
+deno add jsr:@std/assert
+```
+
+--------------------------------
+
+### Configure deno.json to use npm or JSR for Hono
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
+
+In your deno.json, you can switch between using Hono from JSR or npm by changing the import mapping.
+
+```json
+{
+  "imports": {
+    "hono": "jsr:@hono/hono" // [!code --]
+    "hono": "npm:hono" // [!code ++]
+  }
+}
+```
+
+--------------------------------
+
+### Set base path with basePath
+
+Source: https://github.com/honojs/website/blob/main/docs/api/routing.md
+
+Use basePath to prefix all routes with a common path. The example registers a GET handler at /book, which becomes /api/book.
+
+```typescript
+import { Hono } from 'hono'
+// ---cut---
+const api = new Hono().basePath('/api')
+api.get('/book', (c) => c.text('List Books')) // GET /api/book
+```
+
+--------------------------------
+
+### Install dependencies with npm
 
 Source: https://github.com/honojs/website/blob/main/docs/getting-started/cloudflare-pages.md
 
-Move into the project directory and install dependencies using yarn.
+Move into the project directory and install dependencies using npm.
 
 ```sh
 cd my-app
-yarn
+npm i
 ```
 
 --------------------------------
 
-### Import getConnInfo for Netlify
+### Use Hono and middleware from JSR in deno.json
 
-Source: https://github.com/honojs/website/blob/main/docs/helpers/conninfo.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
 
-Import getConnInfo from the Netlify adapter package. Install @hono/netlify for your runtime.
+When using middleware from JSR, use Hono from JSR as well for proper TypeScript type inference.
 
-```ts
-import { Hono } from 'hono'
-import { getConnInfo } from '@hono/netlify'
+```json
+{
+  "imports": {
+    "hono": "jsr:@hono/hono",
+    "zod": "npm:zod",
+    "@hono/zod-validator": "jsr:@hono/zod-validator"
+  }
+}
 ```
 
 --------------------------------
@@ -1240,41 +1481,103 @@ mkdir lambda
 
 --------------------------------
 
-### Install dependencies with pnpm
+### Use Hono and middleware from npm in deno.json
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
+
+When using third-party middleware from npm, use Hono from npm as well for proper TypeScript type inference.
+
+```json
+{
+  "imports": {
+    "hono": "npm:hono",
+    "zod": "npm:zod",
+    "@hono/zod-validator": "npm:@hono/zod-validator"
+  }
+}
+```
+
+--------------------------------
+
+### Import getConnInfo for Netlify
+
+Source: https://github.com/honojs/website/blob/main/docs/helpers/conninfo.md
+
+Import getConnInfo from the Netlify adapter package. Install @hono/netlify for your runtime.
+
+```ts
+import { Hono } from 'hono'
+import { getConnInfo } from '@hono/netlify'
+```
+
+--------------------------------
+
+### Directory structure for static file serving
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
+
+The above static file serving code works with this directory structure. It shows the expected layout of files and folders.
+
+```plaintext
+./
+├── favicon.ico
+├── index.ts
+└── static
+    ├── demo
+    │   └── index.html
+    ├── fallback.txt
+    ├── hello.txt
+    └── images
+        └── dinotocat.png
+```
+
+--------------------------------
+
+### Routing priority: wildcard route before specific route output
+
+Source: https://github.com/honojs/website/blob/main/docs/api/routing.md
+
+Output for the wildcard priority example: GET /foo returns 'common' because the wildcard handler runs first.
+
+```text
+GET /foo ---> `common` // foo will not be dispatched
+```
+
+--------------------------------
+
+### Install dependencies with yarn
 
 Source: https://github.com/honojs/website/blob/main/docs/getting-started/cloudflare-pages.md
 
-Move into the project directory and install dependencies using pnpm.
+Move into the project directory and install dependencies using yarn.
 
 ```sh
 cd my-app
-pnpm i
+yarn
 ```
 
 --------------------------------
 
-### Initialize a new Supabase project
+### List Matched Routes Including Middleware with matchedRoutes
 
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/supabase-functions.md
+Source: https://github.com/honojs/website/blob/main/docs/helpers/route.md
 
-Initializes a new Supabase project in the current directory using the Supabase CLI.
+matchedRoutes(c) returns all matched routes including middleware; the example shows an ALL middleware route and a GET route both appearing in the result.
 
-```bash
-supabase init
+```ts
+app.all('/api/*', (c, next) => {
+  console.log('API middleware')
+  return next()
+})
 
-```
-
---------------------------------
-
-### Emit contract and initialize database tables
-
-Source: https://github.com/honojs/website/blob/main/examples/prisma.md
-
-Run these commands to emit the contract and create the tables in your database. db init creates the User table and signs the database to match the emitted contract.
-
-```bash
-npm run contract:emit
-npx prisma db init
+app.get('/api/users/:id', (c) => {
+  const routes = matchedRoutes(c)
+  // Returns: [
+  //   { method: 'ALL', path: '/api/*', handler: [Function] },
+  //   { method: 'GET', path: '/api/users/:id', handler: [Function] }
+  // ]
+  return c.json({ routes: routes.length })
+})
 ```
 
 --------------------------------
@@ -1291,27 +1594,56 @@ The wrangler command outputs the binding and preview_id. Note down the preview_i
 
 --------------------------------
 
-### Get querystring parameters with c.req.query()
+### Create a new Hono project with create-hono
 
-Source: https://github.com/honojs/website/blob/main/docs/api/request.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/basic.md
 
-Use c.req.query('q') to get a single querystring parameter, or c.req.query() to get all params at once. The route must define the parameter in its path.
+Use the create-hono starter CLI to scaffold a new project for your chosen package manager and runtime.
+
+```sh
+npm create hono@latest my-app
+```
+
+```sh
+yarn create hono my-app
+```
+
+```sh
+pnpm create hono@latest my-app
+```
+
+```sh
+bun create hono@latest my-app
+```
+
+```sh
+deno init --npm hono@latest my-app
+```
+
+--------------------------------
+
+### Import getConnInfo for Deno
+
+Source: https://github.com/honojs/website/blob/main/docs/helpers/conninfo.md
+
+Import getConnInfo from the Deno adapter package. Install @hono/deno for your runtime.
 
 ```ts
 import { Hono } from 'hono'
-const app = new Hono()
-// ---cut---
-// Query params
-app.get('/search', async (c) => {
-  const query = c.req.query('q')
-  //     ^?
-})
+import { getConnInfo } from '@hono/deno'
+```
 
-// Get all params at once
-app.get('/search', async (c) => {
-  const { q, limit, offset } = c.req.query()
-  //      ^?
-})
+--------------------------------
+
+### Import getConnInfo for Bun
+
+Source: https://github.com/honojs/website/blob/main/docs/helpers/conninfo.md
+
+Import getConnInfo from the Bun adapter package. Install @hono/bun for your runtime.
+
+```ts
+import { Hono } from 'hono'
+import { getConnInfo } from '@hono/bun'
 ```
 
 --------------------------------
@@ -1343,74 +1675,15 @@ endTime(c, 'db')
 
 --------------------------------
 
-### Create a basic GET endpoint returning JSON
+### Install dependencies with pnpm
 
-Source: https://github.com/honojs/website/blob/main/docs/concepts/stacks.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/cloudflare-pages.md
 
-Sets up a Hono application instance and defines a basic GET endpoint that responds with JSON.
+Move into the project directory and install dependencies using pnpm.
 
-```ts
-import { Hono } from 'hono'
-
-const app = new Hono()
-
-app.get('/hello', (c) => {
-  return c.json({
-    message: `Hello!`,
-  })
-})
-```
-
---------------------------------
-
-### Import getConnInfo for Deno
-
-Source: https://github.com/honojs/website/blob/main/docs/helpers/conninfo.md
-
-Import getConnInfo from the Deno adapter package. Install @hono/deno for your runtime.
-
-```ts
-import { Hono } from 'hono'
-import { getConnInfo } from '@hono/deno'
-```
-
---------------------------------
-
-### Import getConnInfo for Bun
-
-Source: https://github.com/honojs/website/blob/main/docs/helpers/conninfo.md
-
-Import getConnInfo from the Bun adapter package. Install @hono/bun for your runtime.
-
-```ts
-import { Hono } from 'hono'
-import { getConnInfo } from '@hono/bun'
-```
-
---------------------------------
-
-### Get path parameters with c.req.param()
-
-Source: https://github.com/honojs/website/blob/main/docs/api/request.md
-
-Use c.req.param('id') to get a single path parameter, or c.req.param() to get all params at once. The route must define the parameter in its path.
-
-```ts
-import { Hono } from 'hono'
-const app = new Hono()
-// ---cut---
-// Captured params
-app.get('/entry/:id', async (c) => {
-  const id = c.req.param('id')
-  //    ^?
-  // ...
-})
-
-// Get all params at once
-app.get('/entry/:id/comment/:commentId', async (c) => {
-  const { id, commentId } = c.req.param()
-  //      ^?
-})
+```sh
+cd my-app
+pnpm i
 ```
 
 --------------------------------
@@ -1427,63 +1700,38 @@ Expected JSON payload returned when sending a request to localhost:8000/hello.
 
 --------------------------------
 
-### Install ArkType
+### Correct grouping order for nested routes
 
-Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
+Source: https://github.com/honojs/website/blob/main/docs/api/routing.md
 
-Install ArkType, which offers TypeScript-native syntax for runtime validation.
+The route() function takes the stored routing from the second argument and adds it to its own routing. This example shows the correct order where two.route('/three', three) is called before app.route('/two', two), resulting in a 200 response for GET /two/three/hi.
 
-```sh
-npm i arktype
-```
+```ts
+three.get('/hi', (c) => c.text('hi'))
+two.route('/three', three)
+app.route('/two', two)
 
-```sh
-yarn add arktype
-```
-
-```sh
-pnpm add arktype
-```
-
-```sh
-bun add arktype
+export default app
 ```
 
 --------------------------------
 
-### Import getConnInfo for Vercel
+### Create a basic GET endpoint returning JSON
 
-Source: https://github.com/honojs/website/blob/main/docs/helpers/conninfo.md
+Source: https://github.com/honojs/website/blob/main/docs/concepts/stacks.md
 
-Import getConnInfo from the Vercel adapter package. Install @hono/vercel for your runtime.
+Sets up a Hono application instance and defines a basic GET endpoint that responds with JSON.
 
 ```ts
 import { Hono } from 'hono'
-import { getConnInfo } from '@hono/vercel'
-```
 
---------------------------------
+const app = new Hono()
 
-### Install Valibot
-
-Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
-
-Install Valibot, a lightweight alternative to Zod with a modular design.
-
-```sh
-npm i valibot
-```
-
-```sh
-yarn add valibot
-```
-
-```sh
-pnpm add valibot
-```
-
-```sh
-bun add valibot
+app.get('/hello', (c) => {
+  return c.json({
+    message: `Hello!`,
+  })
+})
 ```
 
 --------------------------------
@@ -1536,95 +1784,6 @@ touch lambda/index.ts
 
 --------------------------------
 
-### Example route with redirect
-
-Source: https://github.com/honojs/website/blob/main/docs/helpers/ssg.md
-
-Example app route that returns a redirect. redirectPlugin will generate an HTML file at /old.html with a meta refresh redirect to /new.
-
-```ts
-app.get('/old', (c) => c.redirect('/new'))
-```
-
---------------------------------
-
-### Install Zod with pnpm
-
-Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
-
-Install the Zod validation library using pnpm.
-
-```sh
-pnpm add zod
-```
-
---------------------------------
-
-### Create a new Hono project with create-hono
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/basic.md
-
-Use the create-hono starter CLI to scaffold a new project for your chosen package manager and runtime.
-
-```sh
-npm create hono@latest my-app
-```
-
-```sh
-yarn create hono my-app
-```
-
-```sh
-pnpm create hono@latest my-app
-```
-
-```sh
-bun create hono@latest my-app
-```
-
-```sh
-deno init --npm hono@latest my-app
-```
-
---------------------------------
-
-### Example jco serve terminal output
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/webassembly-wasi.md
-
-Displays the terminal output generated when launching the server with jco serve.
-
-```text
-$ npx jco serve dist/component.wasm
-Server listening @ localhost:8000...
-```
-
---------------------------------
-
-### Run WebAssembly HTTP server with jco serve
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/webassembly-wasi.md
-
-Starts the local development server using jco serve for the compiled WASI component. Intended for development and not recommended for production use.
-
-```sh
-npx jco serve dist/component.wasm
-```
-
-```sh
-yarn jco serve dist/component.wasm
-```
-
-```sh
-pnpm exec jco serve dist/component.wasm
-```
-
-```sh
-bun run jco serve dist/component.wasm
-```
-
---------------------------------
-
 ### Create a new project with create-hono
 
 Source: https://github.com/honojs/website/blob/main/docs/getting-started/cloudflare-workers-vite.md
@@ -1653,83 +1812,106 @@ deno init --npm hono my-app
 
 --------------------------------
 
-### Testing Hono application with Deno.test and @std/assert
+### Get request method with c.req.method
 
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
+Source: https://github.com/honojs/website/blob/main/docs/api/request.md
 
-Install @std/assert, define a test file in hello.ts using app.request(), and run tests using the Deno CLI.
-
-```sh
-deno add jsr:@std/assert
-```
-
-```ts
-import { Hono } from 'hono'
-import { assertEquals } from '@std/assert'
-
-Deno.test('Hello World', async () => {
-  const app = new Hono()
-  app.get('/', (c) => c.text('Please test me'))
-
-  const res = await app.request('http://localhost/')
-  assertEquals(res.status, 200)
-})
-```
-
-```sh
-deno test hello.ts
-```
-
---------------------------------
-
-### Create a basic Hono app with a GET route
-
-Source: https://github.com/honojs/website/blob/main/docs/index.md
-
-Import Hono, create an app, define a GET route that returns text, and export the app. Works on any JavaScript runtime.
+Access the HTTP method name via c.req.method. For a GET /about/me route, the value is `GET`.
 
 ```ts
 import { Hono } from 'hono'
 const app = new Hono()
-
-app.get('/', (c) => c.text('Hono!'))
-
-export default app
+// ---cut---
+app.get('/about/me', async (c) => {
+  const method = c.req.method // `GET`
+  // ...
+})
 ```
 
 --------------------------------
 
-### Import getConnInfo for Node.js
+### Import getConnInfo for Vercel
 
 Source: https://github.com/honojs/website/blob/main/docs/helpers/conninfo.md
 
-Import getConnInfo from the Node.js adapter package. Install @hono/node-server/conninfo for your runtime.
+Import getConnInfo from the Vercel adapter package. Install @hono/vercel for your runtime.
 
 ```ts
 import { Hono } from 'hono'
-import { getConnInfo } from '@hono/node-server/conninfo'
+import { getConnInfo } from '@hono/vercel'
 ```
 
 --------------------------------
 
-### Get Basic Route Information with routePath and matchedRoutes
+### Run WebAssembly HTTP server with jco serve
 
-Source: https://github.com/honojs/website/blob/main/docs/helpers/route.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/webassembly-wasi.md
 
-Use routePath(c) to get the current route pattern and matchedRoutes(c) to get an array of matched routes inside a handler.
+Starts the local development server using jco serve for the compiled WASI component. Intended for development and not recommended for production use.
+
+```sh
+npx jco serve dist/component.wasm
+```
+
+```sh
+yarn jco serve dist/component.wasm
+```
+
+```sh
+pnpm exec jco serve dist/component.wasm
+```
+
+```sh
+bun run jco serve dist/component.wasm
+```
+
+--------------------------------
+
+### Example route with redirect
+
+Source: https://github.com/honojs/website/blob/main/docs/helpers/ssg.md
+
+Example app route that returns a redirect. redirectPlugin will generate an HTML file at /old.html with a meta refresh redirect to /new.
 
 ```ts
-const app = new Hono()
+app.get('/old', (c) => c.redirect('/new'))
+```
 
-app.get('/posts/:id', (c) => {
-  const currentPath = routePath(c) // '/posts/:id'
-  const routes = matchedRoutes(c) // Array of matched routes
+--------------------------------
 
-  return c.json({
-    path: currentPath,
-    totalRoutes: routes.length,
-  })
-})
+### Example jco serve terminal output
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/webassembly-wasi.md
+
+Displays the terminal output generated when launching the server with jco serve.
+
+```text
+$ npx jco serve dist/component.wasm
+Server listening @ localhost:8000...
+```
+
+--------------------------------
+
+### Install Zod
+
+Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
+
+Install Zod to use with the Standard Schema validator.
+
+```sh
+npm i zod
+```
+
+```sh
+yarn add zod
+```
+
+```sh
+pnpm add zod
+```
+
+```sh
+bun add zod
 ```
 
 --------------------------------
@@ -1752,19 +1934,32 @@ serve(app)
 
 --------------------------------
 
-### Return JSON response using c.json()
+### Import getConnInfo for Node.js
 
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/basic.md
+Source: https://github.com/honojs/website/blob/main/docs/helpers/conninfo.md
 
-Handle a GET request to /api/hello and return an application/json response.
+Import getConnInfo from the Node.js adapter package. Install @hono/node-server/conninfo for your runtime.
 
 ```ts
-app.get('/api/hello', (c) => {
-  return c.json({
-    ok: true,
-    message: 'Hello Hono!',
-  })
-})
+import { Hono } from 'hono'
+import { getConnInfo } from '@hono/node-server/conninfo'
+```
+
+--------------------------------
+
+### Create a basic Hono app with a GET route
+
+Source: https://github.com/honojs/website/blob/main/docs/index.md
+
+Import Hono, create an app, define a GET route that returns text, and export the app. Works on any JavaScript runtime.
+
+```ts
+import { Hono } from 'hono'
+const app = new Hono()
+
+app.get('/', (c) => c.text('Hono!'))
+
+export default app
 ```
 
 --------------------------------
@@ -1782,91 +1977,144 @@ supabase functions serve --no-verify-jwt # start the Functions watcher
 
 --------------------------------
 
-### Install @hono/zod-validator with bun
+### Return JSON response using c.json()
 
-Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/basic.md
 
-Install the Zod Validator Middleware package using bun.
+Handle a GET request to /api/hello and return an application/json response.
 
-```sh
-bun add @hono/zod-validator
+```ts
+app.get('/api/hello', (c) => {
+  return c.json({
+    ok: true,
+    message: 'Hello Hono!',
+  })
+})
 ```
 
 --------------------------------
 
-### Install @hono/zod-validator with pnpm
+### Create project directory
 
-Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/service-worker.md
 
-Install the Zod Validator Middleware package using pnpm.
+Initialize and enter a new directory for the Service Worker project.
 
 ```sh
-pnpm add @hono/zod-validator
+mkdir my-app
+cd my-app
 ```
 
 --------------------------------
 
-### Define basic routes and HTTP method handlers
+### Get querystring parameters with c.req.query()
 
-Source: https://github.com/honojs/website/blob/main/docs/api/routing.md
+Source: https://github.com/honojs/website/blob/main/docs/api/request.md
 
-Demonstrates routing by HTTP methods (GET, POST, PUT, DELETE, QUERY), wildcard paths, handling all methods with app.all, custom HTTP methods, and handling multiple methods or paths with app.on.
+Use c.req.query('q') to get a single querystring parameter, or c.req.query() to get all params at once. The route must define the parameter in its path.
 
-```typescript
+```ts
 import { Hono } from 'hono'
 const app = new Hono()
 // ---cut---
-// HTTP Methods
-app.get('/', (c) => c.text('GET /'))
-app.post('/', (c) => c.text('POST /'))
-app.put('/', (c) => c.text('PUT /'))
-app.delete('/', (c) => c.text('DELETE /'))
-app.query('/', (c) => c.text('QUERY /'))
-
-// Wildcard
-app.get('/wild/*/card', (c) => {
-  return c.text('GET /wild/*/card')
+// Query params
+app.get('/search', async (c) => {
+  const query = c.req.query('q')
+  //     ^?
 })
 
-// Any HTTP methods
-app.all('/hello', (c) => c.text('Any Method /hello'))
-
-// Custom HTTP method
-app.on('PURGE', '/cache', (c) => c.text('PURGE Method /cache'))
-
-// Multiple Method
-app.on(['PUT', 'DELETE'], '/post', (c) =>
-  c.text('PUT or DELETE /post')
-)
-
-// Multiple Paths
-app.on('GET', ['/hello', '/ja/hello', '/en/hello'], (c) =>
-  c.text('Hello')
-)
+// Get all params at once
+app.get('/search', async (c) => {
+  const { q, limit, offset } = c.req.query()
+  //      ^?
+})
 ```
 
 --------------------------------
 
-### Install @hono/zod-validator with yarn
+### Get path parameters with c.req.param()
 
-Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
+Source: https://github.com/honojs/website/blob/main/docs/api/request.md
 
-Install the Zod Validator Middleware package using yarn.
+Use c.req.param('id') to get a single path parameter, or c.req.param() to get all params at once. The route must define the parameter in its path.
 
-```sh
-yarn add @hono/zod-validator
+```ts
+import { Hono } from 'hono'
+const app = new Hono()
+// ---cut---
+// Captured params
+app.get('/entry/:id', async (c) => {
+  const id = c.req.param('id')
+  //    ^?
+  // ...
+})
+
+// Get all params at once
+app.get('/entry/:id/comment/:commentId', async (c) => {
+  const { id, commentId } = c.req.param()
+  //      ^?
+})
 ```
 
 --------------------------------
 
-### Install @hono/zod-validator with npm
+### Pass template argument with bun
+
+Source: https://github.com/honojs/website/blob/main/docs/guides/create-hono.md
+
+Specify a starter template directly using the `--template` flag with bun.
+
+```sh
+# "--template cloudflare-workers" selects the Cloudflare Workers template
+bun create hono@latest my-app --template cloudflare-workers
+```
+
+--------------------------------
+
+### Install ArkType
 
 Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
 
-Install the Zod Validator Middleware package using npm.
+Install ArkType, which offers TypeScript-native syntax for runtime validation.
 
 ```sh
-npm i @hono/zod-validator
+npm i arktype
+```
+
+```sh
+yarn add arktype
+```
+
+```sh
+pnpm add arktype
+```
+
+```sh
+bun add arktype
+```
+
+--------------------------------
+
+### Install Valibot
+
+Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
+
+Install Valibot, a lightweight alternative to Zod with a modular design.
+
+```sh
+npm i valibot
+```
+
+```sh
+yarn add valibot
+```
+
+```sh
+pnpm add valibot
+```
+
+```sh
+bun add valibot
 ```
 
 --------------------------------
@@ -1904,38 +2152,14 @@ ${urls.map((url) => `<url><loc>${url}</loc></url>`).join('\n')}
 
 --------------------------------
 
-### Create project directory
+### Install Zod with pnpm
 
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/service-worker.md
+Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
 
-Initialize and enter a new directory for the Service Worker project.
+Install the Zod validation library using pnpm.
 
 ```sh
-mkdir my-app
-cd my-app
-```
-
---------------------------------
-
-### Apply multiple plugins with toSSG
-
-Source: https://github.com/honojs/website/blob/main/docs/helpers/ssg.md
-
-Example of applying multiple plugins including getOnlyPlugin, statusFilterPlugin, logFilesPlugin, and sitemapPlugin to toSSG.
-
-```ts
-import app from './index'
-import { toSSG } from 'hono/ssg'
-import { sitemapPlugin } from './plugins'
-
-toSSG(app, fs, {
-  plugins: [
-    getOnlyPlugin,
-    statusFilterPlugin,
-    logFilesPlugin,
-    sitemapPlugin('https://example.com'),
-  ],
-})
+pnpm add zod
 ```
 
 --------------------------------
@@ -1964,46 +2188,23 @@ bun run start
 
 --------------------------------
 
-### Pass template argument with bun
+### Get Basic Route Information with routePath and matchedRoutes
 
-Source: https://github.com/honojs/website/blob/main/docs/guides/create-hono.md
+Source: https://github.com/honojs/website/blob/main/docs/helpers/route.md
 
-Specify a starter template directly using the `--template` flag with bun.
-
-```sh
-# "--template cloudflare-workers" selects the Cloudflare Workers template
-bun create hono@latest my-app --template cloudflare-workers
-```
-
---------------------------------
-
-### Set up WebSocket support with @hono/node-server and ws
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/nodejs.md
-
-Install `ws` and, if using TypeScript, `@types/ws`. Create a `WebSocketServer` with `{ noServer: true }` and pass it to `serve()` via the `websocket` option. `@hono/node-ws` is deprecated.
+Use routePath(c) to get the current route pattern and matchedRoutes(c) to get an array of matched routes inside a handler.
 
 ```ts
-import { serve, upgradeWebSocket } from '@hono/node-server'
-import { Hono } from 'hono'
-import { WebSocketServer } from 'ws'
-
 const app = new Hono()
 
-app.get(
-  '/ws',
-  upgradeWebSocket(() => ({
-    onMessage(event, ws) {
-      ws.send(event.data)
-    },
-  }))
-)
+app.get('/posts/:id', (c) => {
+  const currentPath = routePath(c) // '/posts/:id'
+  const routes = matchedRoutes(c) // Array of matched routes
 
-const wss = new WebSocketServer({ noServer: true })
-
-serve({
-  fetch: app.fetch,
-  websocket: { server: wss },
+  return c.json({
+    path: currentPath,
+    totalRoutes: routes.length,
+  })
 })
 ```
 
@@ -2030,68 +2231,73 @@ export default handle(app)
 
 --------------------------------
 
-### Install @hono/cli globally
+### Apply multiple plugins with toSSG
 
-Source: https://github.com/honojs/website/blob/main/docs/agents/cli.md
+Source: https://github.com/honojs/website/blob/main/docs/helpers/ssg.md
 
-Install the Hono CLI globally to use it across projects.
+Example of applying multiple plugins including getOnlyPlugin, statusFilterPlugin, logFilesPlugin, and sitemapPlugin to toSSG.
 
-```sh
-npm install -g @hono/cli
+```ts
+import app from './index'
+import { toSSG } from 'hono/ssg'
+import { sitemapPlugin } from './plugins'
+
+toSSG(app, fs, {
+  plugins: [
+    getOnlyPlugin,
+    statusFilterPlugin,
+    logFilesPlugin,
+    sitemapPlugin('https://example.com'),
+  ],
+})
 ```
 
 --------------------------------
 
-### Install typed-htmx dependency
-
-Source: https://github.com/honojs/website/blob/main/examples/htmx.md
-
-Install the typed-htmx development dependency to enable TypeScript definitions for htmx attributes in JSX.
-
-```sh
-npm i -D typed-htmx
-```
-
---------------------------------
-
-### Install @hono/standard-validator
+### Install @hono/zod-validator with bun
 
 Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
 
-Install the Standard Schema Validator Middleware package using your preferred package manager.
+Install the Zod Validator Middleware package using bun.
 
 ```sh
-npm i @hono/standard-validator
-```
-
-```sh
-yarn add @hono/standard-validator
-```
-
-```sh
-pnpm add @hono/standard-validator
-```
-
-```sh
-bun add @hono/standard-validator
+bun add @hono/zod-validator
 ```
 
 --------------------------------
 
-### Redirect GET requests with trimTrailingSlash
+### Install @hono/zod-validator with pnpm
 
-Source: https://github.com/honojs/website/blob/main/docs/middleware/builtin/trailing-slash.md
+Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
 
-Trims trailing slashes from URLs on GET requests when the response status is 404.
+Install the Zod Validator Middleware package using pnpm.
 
-```ts
-import { Hono } from 'hono'
-import { trimTrailingSlash } from 'hono/trailing-slash'
+```sh
+pnpm add @hono/zod-validator
+```
 
-const app = new Hono({ strict: true })
+--------------------------------
 
-app.use(trimTrailingSlash())
-app.get('/about/me', (c) => c.text('Without Trailing Slash'))
+### Install @hono/zod-validator with yarn
+
+Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
+
+Install the Zod Validator Middleware package using yarn.
+
+```sh
+yarn add @hono/zod-validator
+```
+
+--------------------------------
+
+### Install @hono/zod-validator with npm
+
+Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
+
+Install the Zod Validator Middleware package using npm.
+
+```sh
+npm i @hono/zod-validator
 ```
 
 --------------------------------
@@ -2158,64 +2364,6 @@ bun run build
 
 --------------------------------
 
-### Install @hono/node-server for Next.js Pages Router
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/nextjs.md
-
-Install the Node.js adapter required for using Hono with the Pages Router.
-
-```sh
-npm i @hono/node-server
-```
-
-```sh
-yarn add @hono/node-server
-```
-
-```sh
-pnpm add @hono/node-server
-```
-
-```sh
-bun add @hono/node-server
-```
-
---------------------------------
-
-### Redirect GET requests with appendTrailingSlash
-
-Source: https://github.com/honojs/website/blob/main/docs/middleware/builtin/trailing-slash.md
-
-Appends a trailing slash to URLs when a GET request returns a 404 response status.
-
-```ts
-import { Hono } from 'hono'
-import { appendTrailingSlash } from 'hono/trailing-slash'
-
-const app = new Hono({ strict: true })
-
-app.use(appendTrailingSlash())
-app.get('/about/me/', (c) => c.text('With Trailing Slash'))
-```
-
---------------------------------
-
-### Get the current router name with getRouterName()
-
-Source: https://github.com/honojs/website/blob/main/docs/helpers/dev.md
-
-Use getRouterName() to get the name of the currently used router.
-
-```ts
-const app = new Hono()
-
-// ...
-
-console.log(getRouterName(app))
-```
-
---------------------------------
-
 ### Create and configure scf_bootstrap script
 
 Source: https://github.com/honojs/website/blob/main/docs/getting-started/cloudbase.md
@@ -2233,88 +2381,6 @@ chmod +x scf_bootstrap
 
 --------------------------------
 
-### Install Hono v5 release candidate
-
-Source: https://github.com/honojs/website/blob/main/docs/guides/migrating-to-v5.md
-
-Install the Hono v5 release candidate using npm.
-
-```sh
-npm install hono@next
-```
-
---------------------------------
-
-### Enable compressed static assets with precompressed
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/deno.md
-
-Serve precompressed .br or .gz files automatically based on the client's Accept-Encoding header, prioritizing Brotli, Zstd, then Gzip before falling back to the raw file.
-
-```ts
-app.get(
-  '/static/*',
-  serveStatic({
-    precompressed: true,
-  })
-)
-```
-
---------------------------------
-
-### Install dependencies for the Hono Cloudflare Workers project
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/cloudflare-workers.md
-
-Move into the my-app directory and install the project dependencies.
-
-```sh
-cd my-app
-npm i
-```
-
-```sh
-cd my-app
-yarn
-```
-
-```sh
-cd my-app
-pnpm i
-```
-
-```sh
-cd my-app
-bun i
-```
-
---------------------------------
-
-### Install @hono/cli as a dev dependency
-
-Source: https://github.com/honojs/website/blob/main/docs/agents/cli.md
-
-Install the Hono CLI locally in your project so coding agents can find it in package.json.
-
-```sh
-npm install -D @hono/cli
-```
-
---------------------------------
-
-### Install Azure Functions Core Tools on macOS
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/azure-functions.md
-
-Installs the Azure Functions Core Tools version 4 using Homebrew on macOS.
-
-```sh
-brew tap azure/functions
-brew install azure-functions-core-tools@4
-```
-
---------------------------------
-
 ### Apply D1 Migrations and Generate Prisma Client
 
 Source: https://github.com/honojs/website/blob/main/examples/prisma.md
@@ -2325,6 +2391,18 @@ Apply the migrations to the local and remote D1 database, then generate the Pris
 npx wrangler d1 migrations apply __DATABASE_NAME__ --local
 npx wrangler d1 migrations apply __DATABASE_NAME__ --remote
 npx prisma generate
+```
+
+--------------------------------
+
+### Install @hono/cli globally
+
+Source: https://github.com/honojs/website/blob/main/docs/agents/cli.md
+
+Install the Hono CLI globally to use it across projects.
+
+```sh
+npm install -g @hono/cli
 ```
 
 --------------------------------
@@ -2381,86 +2459,38 @@ app.get('/', async (c) => {
 
 --------------------------------
 
-### Get request pathname with c.req.path
+### Install typed-htmx dependency
 
-Source: https://github.com/honojs/website/blob/main/docs/api/request.md
+Source: https://github.com/honojs/website/blob/main/examples/htmx.md
 
-Access the request pathname via c.req.path. For a GET /about/me route, the value is `/about/me`.
-
-```ts
-import { Hono } from 'hono'
-const app = new Hono()
-// ---cut---
-app.get('/about/me', async (c) => {
-  const pathname = c.req.path // `/about/me`
-  // ...
-})
-```
-
---------------------------------
-
-### Example JSON output from hono routes
-
-Source: https://github.com/honojs/website/blob/main/docs/agents/cli.md
-
-Example of the JSON output printed by hono routes, showing the router and resolved routes.
-
-```json
-{
-  "ok": true,
-  "data": {
-    "router": "SmartRouter + RegExpRouter",
-    "routes": [
-      {
-        "method": "GET",
-        "path": "/",
-        "name": "[handler]",
-        "isMiddleware": false
-      },
-      {
-        "method": "POST",
-        "path": "/posts",
-        "name": "[handler]",
-        "isMiddleware": false
-      }
-    ]
-  }
-}
-```
-
---------------------------------
-
-### Test GET /posts with app.request
-
-Source: https://github.com/honojs/website/blob/main/docs/guides/testing.md
-
-Make a GET request to /posts and assert the status is 200 and the text response is 'Many posts'.
-
-```ts
-describe('Example', () => {
-  test('GET /posts', async () => {
-    const res = await app.request('/posts')
-    expect(res.status).toBe(200)
-    expect(await res.text()).toBe('Many posts')
-  })
-})
-```
-
---------------------------------
-
-### Install Hono Skills with skills.sh or GitHub CLI
-
-Source: https://github.com/honojs/website/blob/main/docs/agents/index.md
-
-Installs the hono and hono-jsx Agent Skills. Both methods place the skills where your agent reads them.
+Install the typed-htmx development dependency to enable TypeScript definitions for htmx attributes in JSX.
 
 ```sh
-# skills.sh
-npx skills add honojs/skills
+npm i -D typed-htmx
+```
 
-# GitHub CLI
-gh skill install honojs/skills hono
-gh skill install honojs/skills hono-jsx
+--------------------------------
+
+### Install @hono/standard-validator
+
+Source: https://github.com/honojs/website/blob/main/docs/guides/validation.md
+
+Install the Standard Schema Validator Middleware package using your preferred package manager.
+
+```sh
+npm i @hono/standard-validator
+```
+
+```sh
+yarn add @hono/standard-validator
+```
+
+```sh
+pnpm add @hono/standard-validator
+```
+
+```sh
+bun add @hono/standard-validator
 ```
 
 --------------------------------
@@ -2489,20 +2519,20 @@ npm create hono@latest my-app
 
 --------------------------------
 
-### Get request URL with c.req.url
+### Redirect GET requests with trimTrailingSlash
 
-Source: https://github.com/honojs/website/blob/main/docs/api/request.md
+Source: https://github.com/honojs/website/blob/main/docs/middleware/builtin/trailing-slash.md
 
-Access the full request URL string via c.req.url. For a GET /about/me route, the value is `http://localhost:8787/about/me`.
+Trims trailing slashes from URLs on GET requests when the response status is 404.
 
 ```ts
 import { Hono } from 'hono'
-const app = new Hono()
-// ---cut---
-app.get('/about/me', async (c) => {
-  const url = c.req.url // `http://localhost:8787/about/me`
-  // ...
-})
+import { trimTrailingSlash } from 'hono/trailing-slash'
+
+const app = new Hono({ strict: true })
+
+app.use(trimTrailingSlash())
+app.get('/about/me', (c) => c.text('Without Trailing Slash'))
 ```
 
 --------------------------------
@@ -2519,6 +2549,34 @@ deno init --npm hono@latest
 
 --------------------------------
 
+### Install dependencies for the Hono Cloudflare Workers project
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/cloudflare-workers.md
+
+Move into the project directory and install the dependencies.
+
+```sh
+cd my-app
+npm i
+```
+
+```sh
+cd my-app
+yarn
+```
+
+```sh
+cd my-app
+pnpm i
+```
+
+```sh
+cd my-app
+bun i
+```
+
+--------------------------------
+
 ### Create a Hono project with bun
 
 Source: https://github.com/honojs/website/blob/main/docs/getting-started/nodejs.md
@@ -2531,41 +2589,26 @@ bun create hono@latest my-app
 
 --------------------------------
 
-### Test GET request with app.request
+### Install @hono/node-server for Next.js Pages Router
 
-Source: https://github.com/honojs/website/blob/main/docs/api/hono.md
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/nextjs.md
 
-Use app.request to send a GET request by pathname and assert the response status. The app returns a Response object.
+Install the Node.js adapter required for using Hono with the Pages Router.
 
-```typescript
-import { Hono } from 'hono'
-const app = new Hono()
-declare const test: (name: string, fn: () => void) => void
-declare const expect: (value: any) => any
-// ---cut---
-test('GET /hello is ok', async () => {
-  const res = await app.request('/hello')
-  expect(res.status).toBe(200)
-})
+```sh
+npm i @hono/node-server
 ```
 
---------------------------------
+```sh
+yarn add @hono/node-server
+```
 
-### Get request header value with c.req.header()
+```sh
+pnpm add @hono/node-server
+```
 
-Source: https://github.com/honojs/website/blob/main/docs/api/request.md
-
-Use c.req.header('User-Agent') to get a specific request header value. When called with no arguments, all keys in the returned record are lowercase.
-
-```ts
-import { Hono } from 'hono'
-const app = new Hono()
-// ---cut---
-app.get('/', (c) => {
-  const userAgent = c.req.header('User-Agent')
-  //      ^?
-  return c.text(`Your user agent is ${userAgent}`)
-})
+```sh
+bun add @hono/node-server
 ```
 
 --------------------------------
@@ -2578,26 +2621,6 @@ Run this command to scaffold a new Hono project using bun.
 
 ```sh
 bun create hono@latest
-```
-
---------------------------------
-
-### Get multiple querystring parameter values with c.req.queries()
-
-Source: https://github.com/honojs/website/blob/main/docs/api/request.md
-
-Use c.req.queries('tags') to get multiple values for the same querystring parameter, e.g. /search?tags=A&tags=B. The result is a string array.
-
-```ts
-import { Hono } from 'hono'
-const app = new Hono()
-// ---cut---
-app.get('/search', async (c) => {
-  // tags will be string[]
-  const tags = c.req.queries('tags')
-  //     ^?
-  // ...
-})
 ```
 
 --------------------------------
@@ -2617,6 +2640,40 @@ Total Upload: 14.68 KiB / gzip: 5.38 KiB
 
 --------------------------------
 
+### Redirect GET requests with appendTrailingSlash
+
+Source: https://github.com/honojs/website/blob/main/docs/middleware/builtin/trailing-slash.md
+
+Appends a trailing slash to URLs when a GET request returns a 404 response status.
+
+```ts
+import { Hono } from 'hono'
+import { appendTrailingSlash } from 'hono/trailing-slash'
+
+const app = new Hono({ strict: true })
+
+app.use(appendTrailingSlash())
+app.get('/about/me/', (c) => c.text('With Trailing Slash'))
+```
+
+--------------------------------
+
+### Get the current router name with getRouterName()
+
+Source: https://github.com/honojs/website/blob/main/docs/helpers/dev.md
+
+Use getRouterName() to get the name of the currently used router.
+
+```ts
+const app = new Hono()
+
+// ...
+
+console.log(getRouterName(app))
+```
+
+--------------------------------
+
 ### Import Context Storage Middleware and helpers
 
 Source: https://github.com/honojs/website/blob/main/docs/middleware/builtin/context-storage.md
@@ -2630,6 +2687,30 @@ import {
   getContext,
   tryGetContext,
 } from 'hono/context-storage'
+```
+
+--------------------------------
+
+### Install @cloudflare/workers-types with npm, yarn, pnpm, or bun
+
+Source: https://github.com/honojs/website/blob/main/docs/getting-started/cloudflare-workers.md
+
+Install @cloudflare/workers-types as a dev dependency to have Workers types.
+
+```sh
+npm i --save-dev @cloudflare/workers-types
+```
+
+```sh
+yarn add -D @cloudflare/workers-types
+```
+
+```sh
+pnpm add -D @cloudflare/workers-types
+```
+
+```sh
+bun add --dev @cloudflare/workers-types
 ```
 
 --------------------------------
@@ -2654,48 +2735,4 @@ Creates a new Google Cloud project named "my app" and sets it as default.
 
 ```sh
 gcloud projects create --set-as-default --name="my app"
-```
-
---------------------------------
-
-### endTime(c, name)
-
-Source: https://github.com/honojs/website/blob/main/docs/middleware/builtin/timing.md
-
-Stops a previously started timer and records the duration in the metrics.
-
-```APIDOC
-### Description
-Stops an active timer identified by name and calculates the elapsed duration for the Server-Timing header.
-
-### Signature
-`endTime(c, name)`
-
-### Parameters
-- **c** (Context) - Required - The Hono request context.
-- **name** (string) - Required - Name identifier for the timer that was started.
-
-### Example
-```ts
-startTime(c, 'db')
-const data = await db.findMany(...)
-endTime(c, 'db')
-```
-```
-
---------------------------------
-
-### Hello World Hono app for Bun
-
-Source: https://github.com/honojs/website/blob/main/docs/getting-started/bun.md
-
-A minimal Hono app that responds with 'Hello Bun!' at the root path. When setting up on an existing project, place this script in `src/index.ts` as expected by `bun run dev`.
-
-```ts
-import { Hono } from 'hono'
-
-const app = new Hono()
-app.get('/', (c) => c.text('Hello Bun!'))
-
-export default app
 ```
