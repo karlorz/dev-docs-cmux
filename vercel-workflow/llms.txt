@@ -27,89 +27,27 @@ npm run dev -- --open
 
 --------------------------------
 
-### Framework-agnostic app boundary with start()
+### Install and run the self-hosted web UI server
 
-Source: https://github.com/vercel/workflow/blob/main/skills/migrating-to-workflow-sdk/references/runtime-targets.md
+Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/self-hosted-web-ui.mdx
 
-Framework-agnostic app boundary example using plain Request and Response. Starts the onboarding workflow with a userId from the request body and returns the runId.
-
-```ts
-import { start } from 'workflow/api';
-import { onboardingWorkflow } from '../workflows/onboarding';
-
-export async function POST(request: Request) {
-  const body = (await request.json()) as { userId: string };
-  const run = await start(onboardingWorkflow, [body.userId]);
-  return Response.json({ runId: run.runId });
-}
-```
-
---------------------------------
-
-### Hono app boundary with start()
-
-Source: https://github.com/vercel/workflow/blob/main/skills/migrating-to-workflow-sdk/references/runtime-targets.md
-
-Named-framework app boundary example using Hono. Defines a POST route that starts the onboarding workflow and returns the runId as JSON.
-
-```ts
-import { Hono } from 'hono';
-import { start } from 'workflow/api';
-import { onboardingWorkflow } from '../workflows/onboarding';
-
-const app = new Hono();
-
-app.post('/api/onboarding/start', async (c) => {
-  const body = (await c.req.json()) as { userId: string };
-  const run = await start(onboardingWorkflow, [body.userId]);
-  return c.json({ runId: run.runId });
-});
-
-export default app;
-```
-
---------------------------------
-
-### Core package testing commands (pnpm test, vitest run, e2e setup)
-
-Source: https://github.com/vercel/workflow/blob/main/AGENTS.md
-
-Commands for testing the core package. Includes running unit tests, targeting a specific test file, and the full local E2E workflow: start the dev server with WORKFLOW_PUBLIC_MANIFEST=1, wait, run the E2E test with required environment variables, and stop the server. Use nextjs-turbopack for local E2E testing because the example app has no dev server.
+Install @workflow/web and your World package, then start the server with WORKFLOW_TARGET_WORLD set to your World package and optionally PORT. The UI process creates its own World instance; configure it to avoid running its own workers so runs reach your application's workers.
 
 ```bash
-# Test core functionality
-cd packages/core && pnpm test
+npm i @workflow/web <your World package>
 
-# Test specific file
-cd packages/core && pnpm vitest run src/[filename].test.ts
-
-# Run E2E tests (requires environment variables and running dev server)
-# Note: Use nextjs-turbopack for local e2e testing (not example app - it has no dev server)
-
-# Step 1: Start the dev server in background
-# NOTE: WORKFLOW_PUBLIC_MANIFEST=1 is required for e2e tests to access the workflow manifest
-cd workbench/nextjs-turbopack && WORKFLOW_PUBLIC_MANIFEST=1 pnpm dev > /tmp/nextjs-dev.log 2>&1 &
-
-# Step 2: Wait for server to be ready (usually 15-20 seconds)
-sleep 15
-
-# Step 3: Run the e2e tests from the project root
-DEPLOYMENT_URL="http://localhost:3000" APP_NAME="nextjs-turbopack" pnpm vitest run packages/core/e2e/e2e.test.ts
-
-# Step 4: Stop the dev server when done
-pkill -f "pnpm dev"
-
-# To run specific tests, use the -t flag:
-DEPLOYMENT_URL="http://localhost:3000" APP_NAME="nextjs-turbopack" pnpm vitest run packages/core/e2e/e2e.test.ts -t "sleeping"
+WORKFLOW_TARGET_WORLD=<your World package> \
+PORT=3456 \
+node node_modules/@workflow/web/server.js
 ```
 
 --------------------------------
 
-### Build and run example app with workflow CLI
+### Build workflow bundles and use CLI in example app
 
-Source: https://github.com/vercel/workflow/blob/main/AGENTS.md
+Source: https://github.com/vercel/workflow/blob/main/lat.md/development.md
 
-Builds workflow bundles for the example app and provides both the full and shorthand CLI commands for running workflows.
+Commands to build workflow bundles and run the workflow CLI (with shorthand) in the example workbench. Run from the workbench/example directory.
 
 ```bash
 # Build workflow bundles for example app
@@ -122,34 +60,21 @@ cd workbench/example && pnpm wf [command]  # shorthand
 
 --------------------------------
 
-### Install AI SDK v6 or v5
+### Run the web UI server with Postgres World
 
-Source: https://github.com/vercel/workflow/blob/main/packages/ai/README.md
+Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/self-hosted-web-ui.mdx
 
-Shows how to install the AI SDK as a peer dependency, choosing either v6 (recommended) or v5.
+Install the web UI and Postgres World packages, then start the server with environment variables. Set WORKFLOW_POSTGRES_SKIP_WORKERS=1 to prevent the UI process from claiming work, and use the same WORKFLOW_POSTGRES_JOB_PREFIX as your application so runs reach its workers. The UI process does not need WORKFLOW_POSTGRES_DEPLOYMENT_ID.
 
 ```bash
-# For AI SDK v6 (recommended, latest)
-npm install ai
+npm i @workflow/web @workflow/world-postgres
 
-# For AI SDK v5
-npm install ai@5
-```
-
---------------------------------
-
-### Set a start script in host package.json
-
-Source: https://github.com/vercel/workflow/blob/main/packages/web/README.md
-
-Adds a start script to the host package.json that runs Next.js from the installed @workflow/web package, using the PORT environment variable.
-
-```json
-{
-  "scripts": {
-    "start": "cd node_modules/@workflow/web && next start -p $PORT"
-  }
-}
+WORKFLOW_TARGET_WORLD=@workflow/world-postgres \
+WORKFLOW_POSTGRES_URL=postgres://user:password@db:5432/app \
+WORKFLOW_POSTGRES_JOB_PREFIX=billing_ \
+WORKFLOW_POSTGRES_SKIP_WORKERS=1 \
+PORT=3456 \
+node node_modules/@workflow/web/server.js
 ```
 
 --------------------------------
@@ -167,56 +92,15 @@ pnpm build && pnpm start
 
 --------------------------------
 
-### Install @workflow/world-postgres with npm, pnpm, or yarn
+### Bash: Build and run integration tests
 
 Source: https://github.com/vercel/workflow/blob/main/packages/world-postgres/README.md
 
-Install the package using your preferred package manager. Choose one of the three commands.
+Run from the package directory after ensuring Docker is installed and running. Integration tests use Testcontainers to start a PostgreSQL container.
 
 ```bash
-npm install @workflow/world-postgres
-```
-
-```bash
-pnpm add @workflow/world-postgres
-```
-
-```bash
-yarn add @workflow/world-postgres
-```
-
---------------------------------
-
-### Install provider packages for Anthropic or OpenAI
-
-Source: https://github.com/vercel/workflow/blob/main/packages/ai/README.md
-
-Installs provider packages alongside the AI SDK, with examples for Anthropic (v6) and OpenAI (v5).
-
-```bash
-# Example: Using Anthropic with AI SDK v6
-npm install ai @ai-sdk/anthropic
-
-# Example: Using OpenAI with AI SDK v5
-npm install ai@5 @ai-sdk/openai@2
-```
-
---------------------------------
-
-### Start Postgres World in SvelteKit hooks.server.ts
-
-Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/postgres.mdx
-
-Creates a src/hooks.server.ts file with a ServerInit hook that starts the World's background worker on server initialization.
-
-```ts
-import type { ServerInit } from "@sveltejs/kit";
-
-export const init: ServerInit = async () => {
-  const { getWorld } = await import("workflow/runtime");
-  const world = await getWorld();
-  await world.start?.();
-};
+pnpm build
+pnpm test
 ```
 
 --------------------------------
@@ -233,41 +117,18 @@ Install the Postgres World package. Keep workflow and @workflow/world-postgres o
 
 --------------------------------
 
-### Start local dev server and run end-to-end benchmark
+### Install @workflow/world-postgres with npm, pnpm, or yarn
 
-Source: https://github.com/vercel/workflow/blob/main/packages/core/scripts/README.md
+Source: https://github.com/vercel/workflow/blob/main/packages/world-postgres/README.md
 
-Starts the nextjs-turbopack dev server on port 3000 and runs the end-to-end benchmark from the repo root, targeting the local World.
+Install the package using your preferred package manager. The commands are alternatives; choose one.
 
 ```bash
-# Local World (nextjs-turbopack dev server on :3000)
-cd workbench/nextjs-turbopack && WORKFLOW_PUBLIC_MANIFEST=1 pnpm dev &
-# From repo root
-DEPLOYMENT_URL=http://localhost:3000 APP_NAME=nextjs-turbopack pnpm bench
-```
-
---------------------------------
-
-### CLI: --help
-
-Source: https://github.com/vercel/workflow/blob/main/packages/nest/README.md
-
-Displays help information for the CLI.
-
-```APIDOC
-## CLI: --help
-
-### Description
-Displays help information for the CLI.
-
-### Method
---help
-
-### Request Example
-```bash
-# Show help
-npx @workflow/nest --help
-```
+npm install @workflow/world-postgres
+# or
+pnpm add @workflow/world-postgres
+# or
+yarn add @workflow/world-postgres
 ```
 
 --------------------------------
@@ -284,24 +145,20 @@ npm run dev
 
 --------------------------------
 
-### Run E2E tests against deployed Vercel app (environment variables example)
+### Start Postgres World in SvelteKit hooks
 
-Source: https://github.com/vercel/workflow/blob/main/AGENTS.md
+Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/postgres.mdx
 
-Command to run E2E tests locally against a deployed Vercel preview/production app. Requires many environment variables (DEPLOYMENT_URL, VERCEL_DEPLOYMENT_ID, APP_NAME, WORKFLOW_VERCEL_ENV, WORKFLOW_VERCEL_AUTH_TOKEN, WORKFLOW_VERCEL_TEAM, WORKFLOW_VERCEL_PROJECT, WORKFLOW_VERCEL_PROJECT_SLUG, VERCEL_OIDC_TOKEN). The example uses a nextjs-turbopack preview deployment and pulls VERCEL_OIDC_TOKEN from the workbench app's .env.local.
+Creates src/hooks.server.ts to start the World's background worker on server init. Only needed for Worlds with a background worker.
 
-```bash
-NODE_OPTIONS="--enable-source-maps" \
-DEPLOYMENT_URL="https://example-nextjs-workflow-turbopack-<hash>.labs.vercel.dev" \
-VERCEL_DEPLOYMENT_ID="dpl_..." \
-APP_NAME="nextjs-turbopack" \
-WORKFLOW_VERCEL_ENV="preview" \
-WORKFLOW_VERCEL_AUTH_TOKEN="<vercel_labs_token>" \
-WORKFLOW_VERCEL_TEAM="team_nO2mCG4W8IxPIeKoSsqwAxxB" \
-WORKFLOW_VERCEL_PROJECT="prj_yjkM7UdHliv8bfxZ1sMJQf1pMpdi" \
-WORKFLOW_VERCEL_PROJECT_SLUG="example-nextjs-workflow-turbopack" \
-VERCEL_OIDC_TOKEN="$(grep VERCEL_OIDC_TOKEN workbench/nextjs-turbopack/.env.local | cut -d= -f2-)" \
-pnpm run test:e2e
+```ts
+import type { ServerInit } from "@sveltejs/kit";
+
+export const init: ServerInit = async () => {
+  const { getWorld } = await import("workflow/runtime");
+  const world = await getWorld();
+  await world.start?.();
+};
 ```
 
 --------------------------------
@@ -319,54 +176,21 @@ node .output/server/index.mjs
 
 --------------------------------
 
-### Install @workflow/nest package
-
-Source: https://github.com/vercel/workflow/blob/main/packages/nest/README.md
-
-Install the NestJS integration package using npm or pnpm.
-
-```bash
-npm install @workflow/nest
-# or
-pnpm add @workflow/nest
-```
-
---------------------------------
-
-### Deploy the published @workflow/web package
-
-Source: https://github.com/vercel/workflow/blob/main/packages/web/README.md
-
-Installs the published package and runs Next.js from the installed package directory. Requires React runtime dependencies in the host project.
-
-```bash
-mkdir workflow-observability-ui
-cd workflow-observability-ui
-
-npm init -y
-# You must provide React runtime dependencies in your host project.
-npm i @workflow/web react react-dom
-
-# Run Next.js from the installed package (it contains the .next output)
-cd node_modules/@workflow/web
-npx --yes next start -p "${PORT:-3456}"
-```
-
---------------------------------
-
-### Start PostgreSQL and run migrations with Docker Compose
+### Bash: Start PostgreSQL and generate/apply migrations
 
 Source: https://github.com/vercel/workflow/blob/main/packages/world-postgres/README.md
 
-Starts the PostgreSQL database via Docker Compose, generates and runs Drizzle ORM migrations, and sets local environment variables for development. Requires Docker and pnpm.
+Commands for local development: start the PostgreSQL database with Docker Compose, generate a migration after changing src/drizzle/schema.ts, apply migrations as bootstrap does, and set environment variables for local development.
 
 ```bash
 # Start PostgreSQL database
 docker-compose up -d
 
-# Create and run migrations
+# Generate a migration after changing src/drizzle/schema.ts
 pnpm drizzle-kit generate
-pnpm drizzle-kit migrate
+
+# Apply the migrations the way `bootstrap` does
+pnpm build && pnpm db:push
 
 # Set environment variables for local development
 export WORKFLOW_POSTGRES_URL="postgres://world:world@localhost:5432/world"
@@ -390,11 +214,258 @@ await start(onboardUser, ['hello@example.com']);
 
 --------------------------------
 
-### Start Postgres World in Next.js instrumentation.ts
+### Startup helper for Workflow World
+
+Source: https://github.com/vercel/workflow/blob/main/skills/migrating-to-workflow-sdk/evals/non-vercel-runtime-branch.md
+
+Provides a startup helper that awaits getWorld() before calling start(). This is required in v5 because getWorld() is async; calling start() directly on getWorld() would never start the World.
+
+```typescript
+import { getWorld } from 'workflow/runtime';
+
+export async function startWorkflowWorld(): Promise<void> {
+  // getWorld() is async in v5: await it before calling start()
+  const world = await getWorld();
+  await world.start?.();
+}
+```
+
+--------------------------------
+
+### Named-framework app boundary example (Hono)
+
+Source: https://github.com/vercel/workflow/blob/main/skills/migrating-to-workflow-sdk/references/runtime-targets.md
+
+Hono-specific route that starts a workflow. Uses c.req.json() and c.json() for the response.
+
+```TypeScript
+import { Hono } from 'hono';
+import { start } from 'workflow/api';
+import { onboardingWorkflow } from '../workflows/onboarding';
+
+const app = new Hono();
+
+app.post('/api/onboarding/start', async (c) => {
+  const body = (await c.req.json()) as { userId: string };
+  const run = await start(onboardingWorkflow, [body.userId]);
+  return c.json({ runId: run.runId });
+});
+
+export default app;
+```
+
+--------------------------------
+
+### Install ulid package
+
+Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/postgres-encryption.mdx
+
+Installs the ulid package, which the module uses to read the creation time from a run ID.
+
+```bash
+npm install ulid
+```
+
+--------------------------------
+
+### Explicit region selection with start()
+
+Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/vercel.mdx
+
+Pass the `region` option to `start()` to pin a run to a specific Vercel Function region. The option controls data storage and queue dispatch, but does not deploy code; your app must be deployed in that region for execution to occur there.
+
+```typescript
+import { start } from "workflow/api";
+import { myWorkflow } from "@/workflows/my-workflow";
+
+const run = await start(myWorkflow, [input], { region: "sfo1" });
+```
+
+--------------------------------
+
+### start()
+
+Source: https://github.com/vercel/workflow/blob/main/skills/workflow/SKILL.md
+
+Launches workflows from API routes or spawns child workflows from within a workflow function. Returns a Run object with a runId and a returnValue property for awaiting completion.
+
+```APIDOC
+## start()
+
+### Description
+Launches workflows from API routes or spawns child workflows from within a workflow function. Returns a Run object with a runId and a returnValue property for awaiting completion.
+
+### Method
+start
+
+### Signature
+start(workflow, args?)
+
+### Parameters
+- **workflow** (function) - Required - The workflow function to start.
+- **args** (array) - Optional - Arguments to pass to the workflow function.
+
+### Returns
+- **run** (Run) - An object with a `runId` property and a `returnValue` property.
+
+### Request Example
+```typescript
+import { start } from "workflow/api";
+
+// From an API route; works directly
+export async function POST() {
+  const run = await start(myWorkflow, [arg1, arg2]);
+  return Response.json({ runId: run.runId });
+}
+
+// No-args workflow
+const run = await start(noArgWorkflow);
+```
+
+### Child Workflow Example
+```typescript
+import { start } from "workflow/api";
+
+export async function parentWorkflow() {
+  "use workflow";
+  const childRun = await start(childWorkflow, ["some data"]);
+  await sleep("1h");
+  return { childRunId: childRun.runId };
+}
+```
+
+### Notes
+- `start()` returns after creating the child run and does not wait for it to complete.
+- Use `await childRun.returnValue` when the parent should wait for the child.
+- Other `Run` property accesses and method calls inside a workflow are steps.
+```
+
+--------------------------------
+
+### Run Next.js development server
+
+Source: https://github.com/vercel/workflow/blob/main/workbench/nextjs-turbopack/README.md
+
+Starts the Next.js development server. Use any of the four package managers shown; the server runs at http://localhost:3000 and auto-updates when app/page.tsx is edited.
+
+```bash
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
+```
+
+--------------------------------
+
+### Install Workflow SDK with npm
+
+Source: https://github.com/vercel/workflow/blob/main/packages/workflow/README.md
+
+Install the workflow package in an existing project using npm.
+
+```bash
+npm install workflow
+```
+
+--------------------------------
+
+### Start Postgres World in Nitro plugin
 
 Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/postgres.mdx
 
-Creates an instrumentation.ts file to start the World's background worker on server boot. Skips edge runtime and calls world.start?.() after importing workflow/runtime.
+Creates a Nitro plugin to start the World's background worker on server initialization. Register the plugin in nitro.config.ts. Only needed for Worlds with a background worker.
+
+```ts
+import { defineNitroPlugin } from "nitro/~internal/runtime/plugin";
+
+export default defineNitroPlugin(async () => {
+  const { getWorld } = await import("workflow/runtime");
+  const world = await getWorld();
+  await world.start?.();
+});
+```
+
+```ts
+import { defineNitroConfig } from "nitropack";
+
+export default defineNitroConfig({
+  modules: ["workflow/nitro"],
+  plugins: ["plugins/start-pg-world.ts"],
+});
+```
+
+--------------------------------
+
+### Wire the World into your Worker
+
+Source: https://github.com/vercel/workflow/blob/main/packages/world-cloudflare/README.md
+
+Imports QuickJS modules and workflow build artifacts. Calls setupCloudflareWorld with deploymentId, createFlowRoute, and QuickJS modules. Exports RunObject, StepRunner, StreamObject, TokenObject. The fetch handler starts a workflow and returns its runId.
+
+```typescript
+// worker.ts
+import encoding from 'quickjs-wasi/encoding.so';
+import headers from 'quickjs-wasi/headers.so';
+import quickjs from 'quickjs-wasi/quickjs.wasm';
+import structuredClone from 'quickjs-wasi/structured-clone.so';
+import url from 'quickjs-wasi/url.so';
+import { start } from 'workflow/api';
+import { setWorld } from 'workflow/runtime';
+import { setupCloudflareWorld } from '@workflow/world-cloudflare';
+import { deploymentId, workflowIds } from './.workflow/build-info.mjs';
+import { createFlowRoute } from './.workflow/combined.mjs';
+
+export {
+  RunObject,
+  StepRunner,
+  StreamObject,
+  TokenObject,
+} from '@workflow/world-cloudflare';
+
+setupCloudflareWorld({
+  deploymentId,
+  createFlowRoute,
+  quickjs: { quickjs, encoding, headers, url, structuredClone },
+  setWorld,
+});
+
+export default {
+  async fetch(request: Request) {
+    const run = await start({ workflowId: workflowIds.myWorkflow }, []);
+    return Response.json({ runId: run.runId });
+  },
+};
+```
+
+--------------------------------
+
+### Framework-agnostic app boundary with start()
+
+Source: https://github.com/vercel/workflow/blob/main/skills/migrating-to-workflow-sdk/references/runtime-targets.md
+
+Starts a workflow from a plain Request/Response route. Uses start() from workflow/api and returns the runId.
+
+```TypeScript
+import { start } from 'workflow/api';
+import { onboardingWorkflow } from '../workflows/onboarding';
+
+export async function POST(request: Request) {
+  const body = (await request.json()) as { userId: string };
+  const run = await start(onboardingWorkflow, [body.userId]);
+  return Response.json({ runId: run.runId });
+}
+```
+
+--------------------------------
+
+### Start Postgres World in Next.js instrumentation
+
+Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/postgres.mdx
+
+Creates instrumentation.ts to start the World's background worker on server boot. Skips edge runtime. Only needed for Worlds with a background worker.
 
 ```ts
 export async function register() {
@@ -408,37 +479,601 @@ export async function register() {
 
 --------------------------------
 
-### Install @workflow/ai
+### Next.js app development with Turbopack workbench
+
+Source: https://github.com/vercel/workflow/blob/main/lat.md/development.md
+
+Commands to run a Next.js application with workflows using the Turbopack workbench: start dev server, build, and run production server.
+
+```bash
+# Start Next.js dev server with workflow support
+cd workbench/nextjs-turbopack && pnpm dev
+
+# Build Next.js app with workflows
+cd workbench/nextjs-turbopack && pnpm build
+
+# Production server
+cd workbench/nextjs-turbopack && pnpm start
+```
+
+--------------------------------
+
+### Example CI summary output
+
+Source: https://github.com/vercel/workflow/blob/main/workbench/sim-world/README.md
+
+Shows the summary comment posted by the CI workflow. The count is the key metric to inspect.
+
+```text
+## Sim World
+
+Simulated world deterministic testing for races. [Traces](…)
+
+▸ 🟢 world-sim scenario book — 0 fail of 41 total
+```
+
+--------------------------------
+
+### Run local development server
+
+Source: https://github.com/vercel/workflow/blob/main/workbench/express/README.md
+
+Starts the local development server for the Express workflow with Nitro v3.
+
+```sh
+npm run dev
+```
+
+--------------------------------
+
+### order workflow with inline steps and background step
+
+Source: https://github.com/vercel/workflow/blob/main/packages/core/src/runtime/spec9/README.md
+
+Example workflow used to illustrate the run lifecycle. With default WORKFLOW_MAX_INLINE_STEPS of 3, the four-way Promise.all gets three inline steps and one background step. The sleep suspends the run until a timer message wakes it.
+
+```typescript
+export async function order(id: string) {
+  "use workflow";
+  const order = await loadOrder(id);   // inline, first delivery (turbo)
+  await Promise.all([1, 2, 3, 4].map((n) => reserve(order, n))); // 3 inline, 1 background
+  await sleep("1h");                   // suspends; a timer message wakes the run
+  return await confirm(order);         // inline, timer delivery
+}
+```
+
+--------------------------------
+
+### Start PostgreSQL database container
+
+Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/postgres.mdx
+
+Runs a PostgreSQL 18 Alpine container matching the World's default connection string postgres://world:world@localhost:5432/world. Use for local development.
+
+```bash
+docker run -d --name workflow-postgres -p 127.0.0.1:5432:5432 \
+  -e POSTGRES_USER=world -e POSTGRES_PASSWORD=world -e POSTGRES_DB=world \
+  postgres:18-alpine
+```
+
+--------------------------------
+
+### Install provider packages for AI SDK 6
 
 Source: https://github.com/vercel/workflow/blob/main/packages/ai/README.md
 
-Installs the @workflow/ai package, which makes the Workflow SDK compatible with the AI SDK.
+When using provider wrappers like `@workflow/ai/anthropic` or `@workflow/ai/openai`, install the AI SDK 6 provider packages (`@ai-sdk/*@3`).
 
 ```bash
-npm install @workflow/ai
+npm install ai@6 @ai-sdk/anthropic@3
 ```
 
 --------------------------------
 
-### Install SWC dev dependencies
+### Fan-out resizeAll with Promise.all
 
-Source: https://github.com/vercel/workflow/blob/main/packages/nest/README.md
+Source: https://github.com/vercel/workflow/blob/main/packages/core/src/runtime/spec9/README.md
 
-Install the SWC packages required by NestJS's SWC builder as dev dependencies.
+Example of a fan-out workflow that resizes 100 URLs in parallel using Promise.all. The 'use workflow' directive marks it as a workflow function.
 
-```bash
-npm install -D @swc/cli @swc/core
-# or
-pnpm add -D @swc/cli @swc/core
+```typescript
+export async function resizeAll(urls: string[]) {
+  "use workflow";
+  return await Promise.all(urls.map((url) => resize(url))); // 100 urls
+}
 ```
 
 --------------------------------
 
-### WorkflowAgent example with tool and streaming
+### Start a workflow from an API route using start()
 
 Source: https://github.com/vercel/workflow/blob/main/skills/workflow/SKILL.md
 
-Shows how to create a durable agent with WorkflowAgent, define a step-backed tool, stream model-call output, and limit model calls with stopWhen. The example uses the default model spacexai/grok-4.6 and a plain provider/model string routed through Vercel AI Gateway.
+Use start() from workflow/api to launch a workflow in an API route. It returns a Run object with a runId. For a no-args workflow, call start() with only the workflow function.
+
+```typescript
+import { start } from "workflow/api";
+
+// From an API route; works directly
+export async function POST() {
+  const run = await start(myWorkflow, [arg1, arg2]);
+  return Response.json({ runId: run.runId });
+}
+
+// No-args workflow
+const run = await start(noArgWorkflow);
+```
+
+--------------------------------
+
+### Hono app boundary with start()
+
+Source: https://github.com/vercel/workflow/blob/main/skills/migrating-to-workflow-sdk/references/aws-step-functions.md
+
+Defines the Hono app boundary that starts the refund workflow via a POST endpoint. It uses the start function from 'workflow/api' and returns the run ID.
+
+```TypeScript
+import { Hono } from 'hono';
+import { start } from 'workflow/api';
+import { refundWorkflow } from '../workflows/refund';
+
+const app = new Hono();
+
+app.post('/api/refunds/start', async (c) => {
+  const body = (await c.req.json()) as { refundId: string };
+  const run = await start(refundWorkflow, [body.refundId]);
+  return c.json({ runId: run.runId });
+});
+
+export default app;
+```
+
+--------------------------------
+
+### Run end-to-end benchmark against local World
+
+Source: https://github.com/vercel/workflow/blob/main/packages/core/scripts/README.md
+
+Starts the local World (nextjs-turbopack dev server on :3000) and then runs the end-to-end benchmark from the repo root. Requires DEPLOYMENT_URL and APP_NAME; writes bench-results-<app>-<backend>.json.
+
+```bash
+# Local World (nextjs-turbopack dev server on :3000)
+cd workbench/nextjs-turbopack && WORKFLOW_PUBLIC_MANIFEST=1 pnpm dev &
+# From repo root
+DEPLOYMENT_URL=http://localhost:3000 APP_NAME=nextjs-turbopack pnpm bench
+```
+
+--------------------------------
+
+### Idempotent start with hook token and minRetention
+
+Source: https://github.com/vercel/workflow/blob/main/skills/migrating-to-workflow-sdk/references/shared-patterns.md
+
+Use this to ensure one run per business key (e.g., orderId) by setting a hook token. A duplicate start throws HookConflictError and returns the conflicting run ID. Set minRetention to keep refusing duplicates for a window; omit it to release the key when the run ends.
+
+```TypeScript
+import { start } from 'workflow/api';
+import { HookConflictError } from 'workflow/errors';
+import { processOrder } from './workflows/process-order';
+
+export async function POST(request: Request) {
+  const { orderId } = (await request.json()) as { orderId: string };
+
+  try {
+    const run = await start(processOrder, [orderId], {
+      hook: {
+        token: `order:${orderId}`,
+        // Omit to release the key when the run ends; set it to keep refusing
+        // duplicates for a window (Trigger.dev idempotencyKeyTTL, Inngest's 24h).
+        minRetention: '24h',
+      },
+    });
+    return Response.json({ runId: run.runId, duplicate: false });
+  } catch (error) {
+    if (!HookConflictError.is(error)) throw error;
+    return Response.json({ runId: error.conflictingRunId, duplicate: true });
+  }
+}
+```
+
+--------------------------------
+
+### Use local observability UI with Vercel backend
+
+Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/vercel.mdx
+
+Launches the local observability UI instead of the Vercel dashboard.
+
+```bash
+npx workflow web --backend vercel --localUi
+```
+
+--------------------------------
+
+### Expected excerpt using createWebhook()
+
+Source: https://github.com/vercel/workflow/blob/main/skills/migrating-to-workflow-sdk/evals/callback-url-default-response.md
+
+Expected SDK code that creates a webhook, sends a verification request with the webhook URL, and awaits the request to get the payload.
+
+```ts
+using verification = createWebhook();
+await sendVerificationRequest(documentId, verification.url);
+const request = await verification;
+const payload = await request.json();
+```
+
+--------------------------------
+
+### Start world in Next.js instrumentation.ts
+
+Source: https://github.com/vercel/workflow/blob/main/packages/world-postgres/HOW_IT_WORKS.md
+
+Add this to instrumentation.ts|js to start graphile-worker workers before request handling in Next.js. It imports workflow/runtime for getWorld and calls world.start?.() only when not on the edge runtime.
+
+```TypeScript
+// instrumentation.ts
+
+if (process.env.NEXT_RUNTIME !== "edge") {
+  import("workflow/runtime").then(async ({ getWorld }) => {
+    // start listening to the jobs.
+    const world = await getWorld();
+    await world.start?.();
+  });
+}
+```
+
+--------------------------------
+
+### Child workflow via start() in the workflow
+
+Source: https://github.com/vercel/workflow/blob/main/skills/migrating-to-workflow-sdk/references/shared-patterns.md
+
+Spawns child workflows using the start() function from 'workflow/api' inside a workflow. The returned Run handle is serializable and can be awaited to collect results. This replaces triggerAndWait / StartExecution / executeChild.
+
+```APIDOC
+## Child workflow via start() in the workflow
+
+### Description
+Spawns child workflows using the start() function from 'workflow/api' inside a workflow. The returned Run handle is serializable and can be awaited to collect results. This replaces triggerAndWait / StartExecution / executeChild.
+
+### Method
+N/A (SDK function)
+
+### Endpoint
+N/A
+
+### Parameters
+#### Function Parameters
+- **inputs** (string[]) - Required - An array of inputs, each used to spawn a child workflow.
+
+### Response
+#### Success Response
+- **childRunIds** (string[]) - The run IDs of the spawned child workflows.
+- **results** (array) - The results from each child workflow.
+
+### Request Example
+```ts
+import { start } from 'workflow/api';
+
+export async function childWorkflow(input: string) {
+  'use workflow';
+  return await doWork(input);
+}
+
+async function doWork(input: string) {
+  'use step';
+  return { input, status: 'done' as const };
+}
+
+export async function parentWorkflow(inputs: string[]) {
+  'use workflow';
+
+  // Spawn: one child run per input (replaces triggerAndWait / StartExecution / executeChild)
+  const runs = await Promise.all(inputs.map((input) => start(childWorkflow, [input])));
+
+  // Collect: each await suspends until that child finishes
+  const results = await Promise.all(runs.map((run) => run.returnValue));
+
+  return { childRunIds: runs.map((run) => run.runId), results };
+}
+```
+
+### Response Example
+```json
+{
+  "childRunIds": ["string"],
+  "results": [
+    {
+      "input": "string",
+      "status": "done"
+    }
+  ]
+}
+```
+```
+
+--------------------------------
+
+### Spawn child workflows with start() and collect results
+
+Source: https://github.com/vercel/workflow/blob/main/skills/migrating-to-workflow-sdk/references/shared-patterns.md
+
+In v5, start() from workflow/api runs through an internal step for deterministic replay. The returned Run handle is serializable; await run.returnValue suspends the parent until the child finishes. Use Promise.allSettled() if a failed child should not fail the parent. Child runs are tagged with $parentRunId and $rootRunId automatically.
+
+```TypeScript
+import { start } from 'workflow/api';
+
+export async function childWorkflow(input: string) {
+  'use workflow';
+  return await doWork(input);
+}
+
+async function doWork(input: string) {
+  'use step';
+  return { input, status: 'done' as const };
+}
+
+export async function parentWorkflow(inputs: string[]) {
+  'use workflow';
+
+  // Spawn: one child run per input (replaces triggerAndWait / StartExecution / executeChild)
+  const runs = await Promise.all(inputs.map((input) => start(childWorkflow, [input])));
+
+  // Collect: each await suspends until that child finishes
+  const results = await Promise.all(runs.map((run) => run.returnValue));
+
+  return { childRunIds: runs.map((run) => run.runId), results };
+}
+```
+
+--------------------------------
+
+### Get deployment ID with vercel inspect
+
+Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/vercel.mdx
+
+Use to obtain the dpl_... ID for a deployment URL, needed for start() outside a deployment. Reads like getRun() do not require it.
+
+```bash
+# `vercel inspect` prints the dpl_... ID for a deployment URL
+vercel inspect https://my-app-abc123.vercel.app
+```
+
+--------------------------------
+
+### Run tests with pnpm test
+
+Source: https://github.com/vercel/workflow/blob/main/workbench/vitest/README.md
+
+Executes the Vitest test suite for the workbench. Requires the project dependencies to be installed.
+
+```bash
+pnpm test
+```
+
+--------------------------------
+
+### List workflow runs and launch web UI with Vercel backend
+
+Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/vercel.mdx
+
+Opens the Vercel dashboard for workflow runs or the web UI. Uses Vercel CLI authentication and project linking.
+
+```bash
+# List workflow runs (opens Vercel dashboard)
+npx workflow inspect runs --backend vercel
+```
+
+```bash
+# Launch the web UI (opens Vercel dashboard)
+npx workflow web --backend vercel
+```
+
+--------------------------------
+
+### Install World migration skill
+
+Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/upgrading-to-v5.mdx
+
+Adds the migrating-world-v4-to-v5 skill from the vercel/workflow repository. Use this to automate upgrading a custom World implementation from v4 to v5.
+
+```bash
+npx skills add https://github.com/vercel/workflow --skill migrating-world-v4-to-v5
+```
+
+--------------------------------
+
+### getWorld()
+
+Source: https://github.com/vercel/workflow/blob/main/skills/workflow/SKILL.md
+
+Asynchronously initializes and returns the World SDK instance for building observability dashboards, admin panels, and inspecting workflow state. It returns a Promise<World> and uses dynamic import or environment-based setup.
+
+```APIDOC
+## getWorld()
+
+### Description
+Asynchronously initializes and returns the World SDK instance for building observability dashboards, admin panels, and inspecting workflow state. It returns a Promise<World> and uses dynamic import or environment-based setup.
+
+### Method
+async function
+
+### Signature
+```typescript
+const world = await getWorld();
+```
+
+### Returns
+- **Promise<World>** - The World SDK instance.
+
+### Example
+```typescript
+import { getWorld } from "workflow/runtime";
+const world = await getWorld();
+```
+```
+
+--------------------------------
+
+### Install lat.md CLI and validate knowledge graph
+
+Source: https://github.com/vercel/workflow/blob/main/lat.md/development.md
+
+Install the lat.md CLI version 0.13.11 globally, then locate and check the knowledge graph. These commands work without an embedding API key.
+
+```sh
+npm install --global lat.md@0.13.11
+lat locate "Architecture"
+lat section "architecture#Architecture"
+lat check
+```
+
+--------------------------------
+
+### Create World module with getEncryptionKeyForRun
+
+Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/postgres-encryption.mdx
+
+Defines a module that wraps createWorld() and adds getEncryptionKeyForRun() to the World it returns. Reads key list from WORKFLOW_ENCRYPTION_KEYS, refuses to start if not set, and derives a per-run key using HKDF-SHA256.
+
+```typescript
+import { hkdfSync } from "node:crypto";
+import type { WorkflowRun } from "@workflow/world";
+import { createWorld as createPostgresWorld } from "@workflow/world-postgres";
+import { decodeTime } from "ulid";
+
+type KeyEntry = { id: string; from: number; root: Buffer | null };
+
+function loadKeys(): KeyEntry[] {
+  const raw = process.env.WORKFLOW_ENCRYPTION_KEYS;
+  // Refuse to start rather than claim encrypted runs without a key.
+  if (!raw) throw new Error("WORKFLOW_ENCRYPTION_KEYS is not set");
+  const entries: { id: string; from: string; key: string | null }[] =
+    JSON.parse(raw);
+  return entries
+    .map(({ id, from, key }) => {
+      const root = key === null ? null : Buffer.from(key, "base64");
+      if (root && root.length !== 32) throw new Error(`${id}: need 32 bytes`);
+      if (Number.isNaN(Date.parse(from))) throw new Error(`${id}: bad from`);
+      return { id, from: Date.parse(from), root };
+    })
+    .sort((a, b) => b.from - a.from); // Newest first
+}
+
+export function createWorld() {
+  const world = createPostgresWorld();
+  const keys = loadKeys();
+
+  async function getEncryptionKeyForRun(run: WorkflowRun | string) {
+    const runId = typeof run === "string" ? run : run.runId;
+    // `wrun_` plus a ULID minted when the run started
+    const createdAt = decodeTime(runId.slice("wrun_".length));
+    const entry = keys.find((key) => key.from <= createdAt);
+    // Before the first cutoff, or after a "no key" entry: unencrypted
+    if (!entry?.root) return undefined;
+    const info = `workflow-postgres|${runId}`;
+    return new Uint8Array(
+      hkdfSync("sha256", entry.root, new Uint8Array(32), info, 32)
+    );
+  }
+
+  return Object.assign(world, { getEncryptionKeyForRun });
+}
+```
+
+--------------------------------
+
+### Bootstrap CLI commands for npm, pnpm, Yarn, and Bun
+
+Source: https://github.com/vercel/workflow/blob/main/packages/world-postgres/README.md
+
+Run the included CLI tool to set up the database. The CLI loads the connection string from WORKFLOW_POSTGRES_URL, then DATABASE_URL, then defaults to postgres://world:world@localhost:5432/world. Choose the command matching your package manager.
+
+```bash
+# npm
+npx --package=@workflow/world-postgres bootstrap
+```
+
+```bash
+# pnpm
+pnpm dlx --package @workflow/world-postgres bootstrap
+```
+
+```bash
+# Yarn
+yarn dlx --package @workflow/world-postgres bootstrap
+```
+
+```bash
+# Bun
+bunx --package @workflow/world-postgres bootstrap
+```
+
+--------------------------------
+
+### Inspect runs and launch web UI
+
+Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/postgres.mdx
+
+Lists workflow runs and launches the web UI, both using the Postgres World backend.
+
+```bash
+# List workflow runs
+npx workflow inspect runs --backend @workflow/world-postgres
+
+# Launch the web UI
+npx workflow web --backend @workflow/world-postgres
+```
+
+--------------------------------
+
+### Set up Vercel World with explicit config in start script
+
+Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/vercel.mdx
+
+Use in a start script to configure the Vercel World before the first workflow/api call. Requires token, projectId, and teamId together; missing token fails immediately. The token also authorizes per-run key fetch for decryption.
+
+```typescript
+import { start } from "workflow/api";
+import { setWorld } from "workflow/runtime";
+import { createWorld } from "@workflow/world-vercel";
+import { myWorkflow } from "../workflows/my-workflow";
+
+setWorld(
+  createWorld({
+    token: process.env.WORKFLOW_VERCEL_AUTH_TOKEN, // [!code highlight]
+    projectConfig: {
+      projectId: process.env.WORKFLOW_VERCEL_PROJECT, // [!code highlight]
+      teamId: process.env.WORKFLOW_VERCEL_TEAM, // [!code highlight]
+      environment: process.env.WORKFLOW_VERCEL_ENV, // [!code highlight]
+    },
+  })
+);
+
+const run = await start(myWorkflow, ["input"]);
+console.log(run.runId);
+```
+
+--------------------------------
+
+### Build production version with npm run build
+
+Source: https://github.com/vercel/workflow/blob/main/workbench/sveltekit/README.md
+
+Create a production version of the app. Preview the build with npm run preview.
+
+```sh
+npm run build
+```
+
+--------------------------------
+
+### WorkflowAgent usage example
+
+Source: https://github.com/vercel/workflow/blob/main/skills/workflow/SKILL.md
+
+Use AI SDK's WorkflowAgent for durable agents on Workflow 5. It replaces the deprecated DurableAgent API from @workflow/ai and checkpoints model calls and step-backed tools. The example shows a complete agent setup with a step-backed tool, streaming output, and a stop condition.
 
 ```typescript
 import { WorkflowAgent, type ModelCallStreamPart } from "@ai-sdk/workflow";
@@ -479,808 +1114,55 @@ export async function myAgentWorkflow(userMessage: string) {
 
 --------------------------------
 
-### Create workflow file with directives
+### Consuming namespaced streams with start and getRun
 
-Source: https://github.com/vercel/workflow/blob/main/packages/nest/README.md
+Source: https://github.com/vercel/workflow/blob/main/skills/workflow/SKILL.md
 
-Create workflow files in src/ with 'use workflow' and 'use step' directives. The example shows a step function and a workflow function that calls it.
+Access specific streams by namespace using run.getReadable(). The example shows returning only important results to clients and resuming from a specific point for long sessions.
 
 ```typescript
-// src/workflows/example.ts
-export async function myStep(data: string) {
-  'use step';
-  return data.toUpperCase();
+import { start, getRun } from "workflow/api";
+import { agentWorkflow } from "./workflows/agent";
+
+export async function POST(request: Request) {
+  const run = await start(agentWorkflow, ["process data"]);
+
+  // Access specific streams by namespace
+  const results = run.getReadable({ namespace: undefined }); // Default stream (important results)
+  const infoLogs = run.getReadable({ namespace: "logs:info" });
+  const debugLogs = run.getReadable({ namespace: "logs:debug" });
+  const thoughts = run.getReadable({ namespace: "agent:thoughts" });
+
+  // Return only important results for most clients
+  return new Response(results, { headers: { "Content-Type": "application/json" } });
 }
 
-export async function myWorkflow(input: string) {
-  'use workflow';
-  const result = await myStep(input);
-  return result;
+// Resume from a specific point (useful for long sessions)
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const runId = searchParams.get("runId")!;
+  const startIndex = parseInt(searchParams.get("startIndex") || "0", 10);
+  
+  const run = getRun(runId);
+  // Resume only the important stream, skip verbose debug logs
+  const stream = run.getReadable({ startIndex });
+  
+  return new Response(stream);
 }
 ```
 
 --------------------------------
 
-### Install the World migration skill
-
-Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/upgrading-to-v5.mdx
-
-Use this command to install the migration skill for upgrading a custom World from v4 to v5. Run it in your project directory.
-
-```bash
-npx skills add https://github.com/vercel/workflow --skill migrating-world-v4-to-v5
-```
-
---------------------------------
-
-### Install Workflow SDK with npm
-
-Source: https://github.com/vercel/workflow/blob/main/packages/workflow/README.md
-
-Install the workflow package in an existing project using npm.
-
-```bash
-npm install workflow
-```
-
---------------------------------
-
-### Run the web UI with the CLI
-
-Source: https://github.com/vercel/workflow/blob/main/packages/web/README.md
-
-Starts the web UI on the default port 3456 using the Workflow CLI. Requires the environment to be configured with the appropriate environment variables for your World.
-
-```bash
-npx workflow web --noBrowser
-```
-
---------------------------------
-
-### Start Postgres World in Nitro plugin
-
-Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/postgres.mdx
-
-Creates a Nitro plugin that starts the World's background worker on server initialization. Must be registered in nitro.config.ts.
-
-```ts
-import { defineNitroPlugin } from "nitro/~internal/runtime/plugin";
-
-export default defineNitroPlugin(async () => {
-  const { getWorld } = await import("workflow/runtime");
-  const world = await getWorld();
-  await world.start?.();
-});
-```
-
---------------------------------
-
-### CLI: init
-
-Source: https://github.com/vercel/workflow/blob/main/packages/nest/README.md
-
-Generates .swcrc configuration for the project. Use --force to overwrite an existing configuration.
-
-```APIDOC
-## CLI: init
-
-### Description
-Generates .swcrc configuration for the project.
-
-### Method
-init
-
-### Parameters
-#### Options
-- **--force** (boolean) - Optional - Force regenerate (overwrites existing).
-
-### Request Example
-```bash
-# Generate .swcrc configuration
-npx @workflow/nest init
-
-# Force regenerate (overwrites existing)
-npx @workflow/nest init --force
-```
-```
-
---------------------------------
-
-### Sample input for Hono internal resume migration
-
-Source: https://github.com/vercel/workflow/blob/main/skills/migrating-to-workflow-sdk/references/shared-patterns.md
-
-Sample input prompt for the Hono internal resume example. It specifies migrating an Inngest approval workflow to the Workflow SDK for Hono with server-side resume using a deterministic token.
-
-```md
-Migrate an Inngest approval workflow to the Workflow SDK for Hono.
-The app resumes approvals from server-side code with a deterministic token.
-```
-
---------------------------------
-
-### Run local development server
-
-Source: https://github.com/vercel/workflow/blob/main/workbench/express/README.md
-
-Starts the local development server for the Express workflow with Nitro v3.
-
-```sh
-npm run dev
-```
-
---------------------------------
-
-### Next.js app development commands
-
-Source: https://github.com/vercel/workflow/blob/main/AGENTS.md
-
-Commands for starting the dev server, building the app, and running the production server for the Next.js workbench app with workflow support.
-
-```bash
-# Start Next.js dev server with workflow support
-cd workbench/nextjs-turbopack && pnpm dev
-
-# Build Next.js app with workflows
-cd workbench/nextjs-turbopack && pnpm build
-
-# Production server
-cd workbench/nextjs-turbopack && pnpm start
-```
-
---------------------------------
-
-### Run Next.js development server
-
-Source: https://github.com/vercel/workflow/blob/main/workbench/nextjs-turbopack/README.md
-
-Starts the Next.js development server. Use any of the four package managers shown; the server runs at http://localhost:3000 and auto-updates when app/page.tsx is edited.
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
---------------------------------
-
-### Example CI summary output
-
-Source: https://github.com/vercel/workflow/blob/main/workbench/sim-world/README.md
-
-Shows the summary comment posted by the CI workflow. The count is the key metric to inspect.
-
-```text
-## Sim World
-
-Simulated world deterministic testing for races. [Traces](…)
-
-▸ 🟢 world-sim scenario book — 0 fail of 41 total
-```
-
---------------------------------
-
-### Startup helper for Workflow SDK runtime
+### World interface extending Storage, Queue, Streamer
 
 Source: https://github.com/vercel/workflow/blob/main/skills/migrating-to-workflow-sdk/evals/non-vercel-runtime-branch.md
 
-A helper function that starts the workflow world by calling getWorld().start?.(). Use this at the app boundary to initialize the runtime. It is framework-agnostic and does not rely on Next.js-specific route syntax.
-
-```TypeScript
-import { getWorld } from 'workflow/runtime';
-
-export async function startWorkflowWorld(): Promise<void> {
-  await getWorld().start?.();
-}
-```
-
---------------------------------
-
-### Create PostgreSQL world with createWorld()
-
-Source: https://github.com/vercel/workflow/blob/main/packages/world-postgres/README.md
-
-Create a PostgreSQL world programmatically with a connection string and optional settings. The example is incomplete and not type-checked.
+Defines the World interface that extends Storage, Queue, and Streamer, with an optional start method. This is part of the migration example for the Workflow SDK.
 
 ```typescript
-import { createWorld } from "@workflow/world-postgres";
-
-const world = createWorld({
-  connectionString: "postgres://username:password@localhost:5432/database",
-  jobPrefix: "myapp", // optional
-  queueConcurrency: 50, // optional
-  maxPoolSize: 10, // optional, overrides WORKFLOW_POSTGRES_MAX_POOL_SIZE when `pool` is omitted
-});
-```
-
---------------------------------
-
-### Start a PostgreSQL database container
-
-Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/postgres.mdx
-
-Runs a PostgreSQL 18 Alpine container matching the World's default connection string postgres://world:world@localhost:5432/world. Use for local development.
-
-```bash
-docker run -d --name workflow-postgres -p 127.0.0.1:5432:5432 \
-  -e POSTGRES_USER=world -e POSTGRES_PASSWORD=world -e POSTGRES_DB=world \
-  postgres:18-alpine
-```
-
---------------------------------
-
-### Build and run integration tests with Testcontainers
-
-Source: https://github.com/vercel/workflow/blob/main/packages/world-postgres/README.md
-
-Builds the package and runs integration tests. Docker must be installed and running before executing these commands.
-
-```bash
-pnpm build
-pnpm test
-```
-
---------------------------------
-
-### Child workflow via step-wrapped start/getRun
-
-Source: https://github.com/vercel/workflow/blob/main/skills/migrating-to-workflow-sdk/references/shared-patterns.md
-
-Shows how to spawn and collect a child workflow using step-wrapped functions. start launches the child and returns a runId; getRun retrieves the run and its return value. The child workflow and step functions are defined in the same file.
-
-```TypeScript
-import { getRun, start } from 'workflow/api';
-
-export async function childWorkflow(input: string) {
-  'use workflow';
-  return await doWork(input);
-}
-
-async function doWork(input: string) {
-  'use step';
-  return { input, status: 'done' as const };
-}
-
-async function spawnChild(input: string): Promise<string> {
-  'use step';
-  const run = await start(childWorkflow, [input]);
-  return run.runId;
-}
-
-async function collectChild(runId: string) {
-  'use step';
-  const run = getRun(runId);
-  return (await run.returnValue) as { input: string; status: 'done' };
-}
-```
-
---------------------------------
-
-### CLI: build
-
-Source: https://github.com/vercel/workflow/blob/main/packages/nest/README.md
-
-Builds workflow bundles for local development. Use --vercel to emit a Vercel Build Output API directory.
-
-```APIDOC
-## CLI: build
-
-### Description
-Builds workflow bundles for local development. Use --vercel to emit a Vercel Build Output API directory.
-
-### Method
-build
-
-### Parameters
-#### Options
-- **--vercel** (boolean) - Optional - Emit a Vercel Build Output API directory (`.vercel/output`) with the workflow queue-consumer function. Implied when the `VERCEL` env var is set. Default: off (on under `VERCEL`).
-- **--dirs** (string) - Optional - Comma-separated workflow source directories to scan. Default: `src`.
-- **--entry** (string) - Optional - Vercel app entry module that default-exports a Node request handler. Auto-detected (e.g. `_vercel/entry.js`).
-- **--out-dir** (string) - Optional - Output directory for local-dev bundles (ignored with `--vercel`). Default: `.nestjs/workflow`.
-- **--module** (string) - Optional - SWC module type: `es6` or `commonjs`. Default: `es6`.
-- **--base-path** (string) - Optional - Route prefix the app is served under. Must match `setGlobalPrefix()` / `basePath`. Default: none.
-- **--sourcemap** (string) - Optional - esbuild sourcemap mode: `true`, `false`, `inline`, `linked`, `external`, `both`. Default: builder default.
-- **--max-duration** (number) - Optional - `maxDuration` for the app function. Default: `300`.
-- **--runtime** (string) - Optional - Vercel runtime for the emitted functions, e.g. `nodejs22.x`. Default: platform default.
-- **--app-function** (string) - Optional - Name of the catch-all app function. Default: `__nest`.
-- **--external** (string) - Optional - Comma-separated packages to leave as bare `require()` calls instead of bundling, for dependencies resolved at runtime behind `try`/`catch`. Vercel builds only. Default: none.
-
-### Request Example
-```bash
-# Build workflow bundles for local dev
-npx @workflow/nest build
-
-# Emit the Vercel Build Output (.vercel/output); implied when VERCEL is set
-npx @workflow/nest build --vercel
-```
-```
-
---------------------------------
-
-### Deterministic server-side resume with createHook and resumeHook
-
-Source: https://github.com/vercel/workflow/blob/main/skills/migrating-to-workflow-sdk/references/shared-patterns.md
-
-Deterministic server-side resume example. The workflow uses `createHook()` with a token, and the POST handler calls `resumeHook()` with the same token pattern. This is the non-Hono variant that uses plain `Request`/`Response`.
-
-```ts
-import { createHook } from 'workflow';
-import { resumeHook } from 'workflow/api';
-
-export async function approvalWorkflow(orderId: string) {
-  'use workflow';
-
-  using approval = createHook<{ approved: boolean }>({
-    token: `order:${orderId}:approval`,
-  });
-
-  return await approval;
-}
-
-export async function POST(request: Request) {
-  const body = (await request.json()) as {
-    orderId: string;
-    approved: boolean;
-  };
-
-  await resumeHook(`order:${body.orderId}:approval`, {
-    approved: body.approved,
-  });
-
-  return Response.json({ ok: true });
-}
-```
-
---------------------------------
-
-### Expected excerpt using createWebhook()
-
-Source: https://github.com/vercel/workflow/blob/main/skills/migrating-to-workflow-sdk/evals/callback-url-default-response.md
-
-Expected SDK code that creates a webhook, sends a verification request with the webhook URL, and awaits the request to get the payload.
-
-```ts
-using verification = createWebhook();
-await sendVerificationRequest(documentId, verification.url);
-const request = await verification;
-const payload = await request.json();
-```
-
---------------------------------
-
-### Self-hosted World interface and startup
-
-Source: https://github.com/vercel/workflow/blob/main/skills/migrating-to-workflow-sdk/references/aws-step-functions.md
-
-Self-hosted runtime requirements: a World interface extending Queue, Streamer, and Storage with an optional start method, and a startup function that calls getWorld().start?.() to run background workers. Required for self-hosted deployments.
-
-```ts
-interface World extends Queue, Streamer, Storage {
+interface World extends Storage, Queue, Streamer {
   start?(): Promise<void>;
 }
-```
-
-```ts
-import { getWorld } from 'workflow/runtime';
-
-export async function startWorkflowWorld(): Promise<void> {
-  await getWorld().start?.();
-}
-```
-
---------------------------------
-
-### Deploy to Vercel
-
-Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/vercel.mdx
-
-Deploy your application to Vercel to automatically use the Vercel World backend. No additional setup is required.
-
-```bash
-vercel deploy
-```
-
---------------------------------
-
-### Add pre-build scripts to package.json
-
-Source: https://github.com/vercel/workflow/blob/main/packages/nest/README.md
-
-Add a prebuild script that runs the init command with --force to regenerate configuration before builds, and a build script that runs nest build.
-
-```json
-{
-  "scripts": {
-    "prebuild": "npx @workflow/nest init --force",
-    "build": "nest build"
-  }
-}
-```
-
---------------------------------
-
-### Bootstrap database with CLI (npm, pnpm, Yarn, Bun)
-
-Source: https://github.com/vercel/workflow/blob/main/packages/world-postgres/README.md
-
-Run the bootstrap command to set up the database. The CLI loads the connection string from WORKFLOW_POSTGRES_URL, then DATABASE_URL, then defaults to postgres://world:world@localhost:5432/world. Requires PostgreSQL access and permissions to create tables and manage jobs.
-
-```bash
-# npm
-npx --package=@workflow/world-postgres bootstrap
-```
-
-```bash
-# pnpm
-pnpm dlx --package @workflow/world-postgres bootstrap
-```
-
-```bash
-# Yarn
-yarn dlx --package @workflow/world-postgres bootstrap
-```
-
-```bash
-# Bun
-bunx --package @workflow/world-postgres bootstrap
-```
-
---------------------------------
-
-### CLI commands for @workflow/nest
-
-Source: https://github.com/vercel/workflow/blob/main/packages/nest/README.md
-
-Commands to initialize SWC configuration, build workflow bundles, emit Vercel Build Output, and show help. Use --force to overwrite existing config; --vercel is implied when VERCEL is set.
-
-```Bash
-# Generate .swcrc configuration
-npx @workflow/nest init
-
-# Force regenerate (overwrites existing)
-npx @workflow/nest init --force
-
-# Build workflow bundles for local dev
-npx @workflow/nest build
-
-# Emit the Vercel Build Output (.vercel/output); implied when VERCEL is set
-npx @workflow/nest build --vercel
-
-# Show help
-npx @workflow/nest --help
-```
-
---------------------------------
-
-### Get deployment ID with vercel inspect
-
-Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/vercel.mdx
-
-Use this command to retrieve the deployment ID for a given deployment URL, which is needed when starting runs from outside a deployment.
-
-```bash
-# `vercel inspect` prints the dpl_... ID for a deployment URL
-vercel inspect https://my-app-abc123.vercel.app
-```
-
---------------------------------
-
-### Set up Vercel World in a script
-
-Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/vercel.mdx
-
-Use this script to configure the Vercel World with explicit credentials before starting a workflow. Requires the token, project ID, and team ID to be set together.
-
-```typescript
-import { start } from "workflow/api";
-import { setWorld } from "workflow/runtime";
-import { createWorld } from "@workflow/world-vercel";
-import { myWorkflow } from "../workflows/my-workflow";
-
-setWorld(
-  createWorld({
-    token: process.env.WORKFLOW_VERCEL_AUTH_TOKEN, // [!code highlight]
-    projectConfig: {
-      projectId: process.env.WORKFLOW_VERCEL_PROJECT, // [!code highlight]
-      teamId: process.env.WORKFLOW_VERCEL_TEAM, // [!code highlight]
-      environment: process.env.WORKFLOW_VERCEL_ENV, // [!code highlight]
-    },
-  })
-);
-
-const run = await start(myWorkflow, ["input"]);
-console.log(run.runId);
-```
-
---------------------------------
-
-### Set up conformance test suite with createTestSuite
-
-Source: https://github.com/vercel/workflow/blob/main/skills/migrating-world-v4-to-v5/SKILL.md
-
-Wire up the conformance suite before migration verification. The suite spawns a server with WORKFLOW_TARGET_WORLD set to the given value and runs real workflows against it. Requires a built entrypoint that plain node can load and whose createWorld() works with no arguments.
-
-```typescript
-import { createTestSuite } from '@workflow/world-testing';
-
-createTestSuite('@my-org/my-world'); // or a path to the built entrypoint
-```
-
---------------------------------
-
-### FastifyAdapter with bodyLimit
-
-Source: https://github.com/vercel/workflow/blob/main/packages/nest/README.md
-
-Raise Fastify's body limit on the adapter because it is per instance and cannot be scoped to workflow routes. The default is 1 MiB, and WorkflowModule logs a warning at startup if it is not raised.
-
-```typescript
-const app = await NestFactory.create(
-  AppModule,
-  new FastifyAdapter({ bodyLimit: 16 * 1024 * 1024 })
-);
-```
-
---------------------------------
-
-### Run local event-log race repro against world-postgres or world-local
-
-Source: https://github.com/vercel/workflow/blob/main/AGENTS.md
-
-Runs the dedicated harness for CORRUPTED_EVENT_LOG against a locally started workbench app. No Vercel deployment or credentials are required. The first command uses world-postgres; the second uses world-local.
-
-```bash
-pnpm run test:e2e:event-log-race-repro:local              # world-postgres
-```
-
-```bash
-pnpm run test:e2e:event-log-race-repro:local --world local # world-local
-```
-
---------------------------------
-
-### Claude statusline configuration in settings.json
-
-Source: https://github.com/vercel/workflow/blob/main/skills/internal-dev-workbench/SKILL.md
-
-Wire the statusline helper into ~/.claude/settings.json so it runs across all sessions and worktrees. Point the command path at your primary checkout, not a worktree, because worktrees get deleted and break the path. The script reads Claude's workspace.current from stdin to derive the current branch.
-
-```json
-{
-  "statusLine": {
-    "type": "command",
-    "command": "$HOME/github/vercel/workflow/skills/internal-dev-workbench/statusline.sh"
-  }
-}
-```
-
---------------------------------
-
-### Instance method step: input class with custom serialization
-
-Source: https://github.com/vercel/workflow/blob/main/packages/swc-plugin-workflow/spec.md
-
-Input example of an instance method using `"use step"`. The class provides custom serialization methods `WORKFLOW_SERIALIZE` and `WORKFLOW_DESERIALIZE` from `@workflow/serde`.
-
-```javascript
-import { WORKFLOW_SERIALIZE, WORKFLOW_DESERIALIZE } from '@workflow/serde';
-
-export class Counter {
-  static [WORKFLOW_SERIALIZE](instance) {
-    return { value: instance.value };
-  }
-  static [WORKFLOW_DESERIALIZE](data) {
-    return new Counter(data.value);
-  }
-  constructor(value) {
-    this.value = value;
-  }
-  async add(amount) {
-    'use step';
-    return this.value + amount;
-  }
-}
-```
-
---------------------------------
-
-### Start a workflow from an API route
-
-Source: https://github.com/vercel/workflow/blob/main/skills/workflow/SKILL.md
-
-Use start() from an API route to launch a workflow. The function returns a run object with a runId. For a no-arg workflow, call start(noArgWorkflow) without arguments.
-
-```typescript
-import { start } from "workflow/api";
-
-// From an API route; works directly
-export async function POST() {
-  const run = await start(myWorkflow, [arg1, arg2]);
-  return Response.json({ runId: run.runId });
-}
-
-// No-args workflow
-const run = await start(noArgWorkflow);
-```
-
---------------------------------
-
-### Run bootstrap migrations with Bun
-
-Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/postgres.mdx
-
-Runs the bootstrap command using bunx. Reads WORKFLOW_POSTGRES_URL or DATABASE_URL. Idempotent.
-
-```bash
-bunx --package @workflow/world-postgres bootstrap
-```
-
---------------------------------
-
-### Build production version with npm run build
-
-Source: https://github.com/vercel/workflow/blob/main/workbench/sveltekit/README.md
-
-Create a production version of the app. Preview the build with npm run preview.
-
-```sh
-npm run build
-```
-
---------------------------------
-
-### Workspace-level commands (pnpm build, test, format, lint, typecheck, clean)
-
-Source: https://github.com/vercel/workflow/blob/main/AGENTS.md
-
-Run these commands from the repository root to build all packages, run unit and end-to-end tests, format and lint with Biome, typecheck TypeScript, and clean build artifacts.
-
-```bash
-# Build all packages
-pnpm build
-
-# Run tests across all packages  
-pnpm test
-
-# Run end-to-end tests
-pnpm test:e2e
-
-# Format code with Biome
-pnpm format
-
-# Lint with Biome
-pnpm lint
-
-# Typecheck TypeScript
-pnpm typecheck
-
-# Clean build artifacts
-pnpm clean
-```
-
---------------------------------
-
-### Start world in Next.js instrumentation.ts
-
-Source: https://github.com/vercel/workflow/blob/main/packages/world-postgres/HOW_IT_WORKS.md
-
-Add this to instrumentation.ts|js to start graphile-worker workers before request handling in Next.js. It imports getWorld from workflow/runtime and calls world.start() only when not on the edge runtime.
-
-```TypeScript
-// instrumentation.ts
-
-if (process.env.NEXT_RUNTIME !== "edge") {
-  import("workflow/runtime").then(async ({ getWorld }) => {
-    // start listening to the jobs.
-    const world = await getWorld();
-    await world.start?.();
-  });
-}
-```
-
---------------------------------
-
-### world.steps.list()
-
-Source: https://github.com/vercel/workflow/blob/main/skills/workflow/SKILL.md
-
-Lists steps for a given run with pagination and optional data resolution.
-
-```APIDOC
-## world.steps.list()
-
-### Description
-Lists steps for a given run with pagination and optional data resolution.
-
-### Method
-N/A (SDK method)
-
-### Endpoint
-N/A
-
-### Parameters
-#### Query Parameters
-- **runId** (string) - Required - The ID of the run (top-level, not inside pagination).
-- **pagination** (object) - Optional - Pagination object with nested cursor: `{ pagination: { cursor } }`.
-- **resolveData** (string) - Optional - 'all' (default) or 'none' to include or exclude I/O data.
-
-### Request Example
-```typescript
-const { data, cursor } = await world.steps.list({ runId, pagination: { cursor }, resolveData: 'all' | 'none' });
-```
-
-### Response
-#### Success Response
-- **data** (array) - List of steps.
-- **cursor** (string) - Pagination cursor for next page.
-
-#### Response Example
-```typescript
-const { data, cursor } = await world.steps.list({ runId, pagination: { cursor }, resolveData: 'all' });
-```
-```
-
---------------------------------
-
-### Inspect runs and launch web UI
-
-Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/postgres.mdx
-
-Lists workflow runs and launches the web UI, both using the @workflow/world-postgres backend.
-
-```bash
-# List workflow runs
-npx workflow inspect runs --backend @workflow/world-postgres
-
-# Launch the web UI
-npx workflow web --backend @workflow/world-postgres
-```
-
---------------------------------
-
-### Start a child workflow from inside a workflow
-
-Source: https://github.com/vercel/workflow/blob/main/skills/workflow/SKILL.md
-
-Call start() from within a workflow function to spawn a child run. The child run is created without waiting for it to complete; use childRun.returnValue only when the parent should wait.
-
-```typescript
-import { start } from "workflow/api";
-
-export async function parentWorkflow() {
-  "use workflow";
-  const childRun = await start(childWorkflow, ["some data"]);
-  await sleep("1h");
-  return { childRunId: childRun.runId };
-}
-```
-
---------------------------------
-
-### Hono app boundary for starting refund workflow
-
-Source: https://github.com/vercel/workflow/blob/main/skills/migrating-to-workflow-sdk/references/aws-step-functions.md
-
-Hono app boundary that exposes a POST /api/refunds/start endpoint, parses the refundId from the request body, starts the refundWorkflow with that ID, and returns the runId in the JSON response.
-
-```ts
-import { Hono } from 'hono';
-import { start } from 'workflow/api';
-import { refundWorkflow } from '../workflows/refund';
-
-const app = new Hono();
-
-app.post('/api/refunds/start', async (c) => {
-  const body = (await c.req.json()) as { refundId: string };
-  const run = await start(refundWorkflow, [body.refundId]);
-  return c.json({ runId: run.runId });
-});
-
-export default app;
 ```
 
 --------------------------------
@@ -1297,107 +1179,79 @@ npm create astro@latest -- --template minimal
 
 --------------------------------
 
-### Build @workflow/core and change to packages/core
-
-Source: https://github.com/vercel/workflow/blob/main/packages/core/scripts/README.md
-
-Builds the @workflow/core package so the benchmark scripts can import the compiled serialization layer, then changes into the packages/core directory.
-
-```bash
-pnpm --filter @workflow/core build
-cd packages/core
-```
-
---------------------------------
-
-### Explicit region selection with start()
+### Create Vercel World with explicit configuration
 
 Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/vercel.mdx
 
-Pass the `region` option to `start()` to pin a run to a specific Vercel Function region. The region controls data storage and queue dispatch, but does not deploy your code; your app must be deployed there for execution to occur in that region.
+Use createWorld from @workflow/world-vercel to configure the World module with explicit API settings. It does not read WORKFLOW_VERCEL_* environment variables automatically, so pass them yourself. The example sets token, projectConfig with projectId, teamId, and environment.
 
 ```typescript
-import { start } from "workflow/api";
-import { myWorkflow } from "@/workflows/my-workflow";
+import { createWorld } from "@workflow/world-vercel";
 
-const run = await start(myWorkflow, [input], { region: "sfo1" });
+export default createWorld({
+  token: process.env.WORKFLOW_VERCEL_AUTH_TOKEN,
+  projectConfig: {
+    projectId: "prj_...",
+    teamId: "team_...",
+    environment: "production",
+  },
+});
 ```
 
 --------------------------------
 
-### Same-named steps in different block scopes - step mode output
-
-Source: https://github.com/vercel/workflow/blob/main/packages/swc-plugin-workflow/spec.md
-
-Step mode output for the two `act` steps. The first is hoisted as `example$act` with step ID `step//./input//example/act`; the second as `example$act$1` with step ID `step//./input//example/act~1`. Registration IIFEs are abbreviated.
-
-```javascript
-var example$act = async ()=>
-"a";
-(function(__wf_fn, __wf_id) { /* ... */ })(example$act, "step//./input//example/act");
-var example$act$1 = async ()=>
-"b";
-(function(__wf_fn, __wf_id) { /* ... */ })(example$act$1, "step//./input//example/act~1");
-```
-
---------------------------------
-
-### Inspect workflows and launch web UI with Workflow CLI
-
-Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/postgres.mdx
-
-Set the WORKFLOW_POSTGRES_URL environment variable, then use the Workflow CLI to list workflow runs and launch the web UI. If WORKFLOW_POSTGRES_URL is not set, the CLI defaults to postgres://world:world@localhost:5432/world.
-
-```bash
-# Set your database URL
-export WORKFLOW_POSTGRES_URL="postgres://user:password@host:5432/database"
-
-# List workflow runs
-npx workflow inspect runs --backend @workflow/world-postgres
-
-# Launch the web UI
-npx workflow web --backend @workflow/world-postgres
-```
-
---------------------------------
-
-### world.streams.get()
+### Workflow batching and bundling example (processAll, processBatched, processBundled)
 
 Source: https://github.com/vercel/workflow/blob/main/skills/workflow/SKILL.md
 
-Retrieves a readable stream for a given run and stream name, starting from a specified index.
+Shows three patterns for handling many items in a Vercel Workflow: processAll (one step per item, all in flight), processBatched (chunked with Promise.allSettled to limit concurrency), and processBundled (one step covers BATCH items to keep the event log short). Use processBundled to bound both concurrency and event count; processBatched bounds concurrency but still records events per item. Requires the workflow to run on QuickJS (WORKFLOW_VM=quickjs) for long-running workflows.
 
-```APIDOC
-## world.streams.get()
-
-### Description
-Retrieves a readable stream for a given run and stream name, starting from a specified index.
-
-### Method
-N/A (SDK method)
-
-### Endpoint
-N/A
-
-### Parameters
-#### Path Parameters
-- **runId** (string) - Required - The ID of the run.
-- **name** (string) - Required - The name of the stream.
-- **startIndex** (number) - Required - The index to start reading from.
-
-### Request Example
 ```typescript
-const readable = await world.streams.get(runId, name, startIndex);
+const BATCH = 100;
+
+async function processItem(item: string) {
+  "use step";
+  return item.toUpperCase();
+}
+
+// One step per item, all in flight at once, all in one log
+export async function processAll(items: string[]) {
+  "use workflow";
+  await Promise.all(items.map((item) => processItem(item)));
+}
+
+// Chunked, so only BATCH steps are in flight at a time
+export async function processBatched(items: string[]) {
+  "use workflow";
+  for (let i = 0; i < items.length; i += BATCH) {
+    await Promise.allSettled(items.slice(i, i + BATCH).map((item) => processItem(item)));
+  }
+}
+
+// Bundled, so one step covers many items and the log stays short
+async function processChunk(chunk: string[]) {
+  "use step";
+  return chunk.map((item) => item.toUpperCase());
+}
+
+export async function processBundled(items: string[]) {
+  "use workflow";
+  for (let i = 0; i < items.length; i += BATCH) {
+    await processChunk(items.slice(i, i + BATCH));
+  }
+}
 ```
 
-### Response
-#### Success Response
-- **readable** (ReadableStream) - A readable stream of chunks.
+--------------------------------
 
-#### Response Example
-```typescript
-const readable = await world.streams.get(runId, name, startIndex);
-```
+### Install @workflow/ai with AI SDK 6
+
+Source: https://github.com/vercel/workflow/blob/main/packages/ai/README.md
+
+Install the package with AI SDK 6 explicitly because the `ai` package is a peer dependency (`ai@^6`). A plain `npm install ai` installs AI SDK 7, which is not supported.
+
+```bash
+npm install @workflow/ai ai@6
 ```
 
 --------------------------------
@@ -1415,85 +1269,14 @@ npx vercel --prebuilt
 
 --------------------------------
 
-### Import WorkflowModule in app.module.ts
-
-Source: https://github.com/vercel/workflow/blob/main/packages/nest/README.md
-
-Import WorkflowModule from @workflow/nest and register it with forRoot() in the AppModule.
-
-```typescript
-import { Module } from '@nestjs/common';
-import { WorkflowModule } from '@workflow/nest';
-
-@Module({
-  imports: [WorkflowModule.forRoot()],
-})
-export class AppModule {}
-```
-
---------------------------------
-
-### Add .swcrc to .gitignore
-
-Source: https://github.com/vercel/workflow/blob/main/packages/nest/README.md
-
-Add .swcrc to .gitignore because it contains machine-specific absolute paths.
-
-```bash
-echo '/.swcrc' >> .gitignore
-```
-
---------------------------------
-
-### Run bootstrap migrations with pnpm
+### Run Postgres World migrations with Bun
 
 Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/postgres.mdx
 
-Runs the bootstrap command using pnpm dlx. Reads WORKFLOW_POSTGRES_URL or DATABASE_URL. Idempotent.
+Runs the bootstrap command using bunx. Reads WORKFLOW_POSTGRES_URL or DATABASE_URL. Idempotent, safe to run on every deploy.
 
 ```bash
-pnpm dlx --package @workflow/world-postgres bootstrap
-```
-
---------------------------------
-
-### Run storage size benchmark
-
-Source: https://github.com/vercel/workflow/blob/main/packages/core/scripts/README.md
-
-Runs the storage size benchmark script that prints exact bytes for compression off vs on per workload, plus a simulated 10-step AI-agent event-log total.
-
-```bash
-node scripts/benchmark-compression-size.mjs
-```
-
---------------------------------
-
-### Run bootstrap migrations with npm
-
-Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/postgres.mdx
-
-Runs the bootstrap command to create tables. Reads WORKFLOW_POSTGRES_URL or DATABASE_URL. Idempotent, safe to run on every deploy.
-
-```bash
-npx --package=@workflow/world-postgres bootstrap
-```
-
---------------------------------
-
-### Configuring PostCSS for Tailwind CSS
-
-Source: https://github.com/vercel/workflow/blob/main/packages/web-shared/README.md
-
-Example postcss.config.mjs for a Next.js app to detect Tailwind CSS classes correctly. Uses the '@tailwindcss/postcss' plugin.
-
-```tsx
-// postcss.config.mjs in your Next.js app
-const config = {
-  plugins: ['@tailwindcss/postcss'],
-};
-
-export default config;
+bunx --package @workflow/world-postgres bootstrap
 ```
 
 --------------------------------
@@ -1514,6 +1297,68 @@ npx sv create my-app
 
 --------------------------------
 
+### Install @workflow/nest package
+
+Source: https://github.com/vercel/workflow/blob/main/packages/nest/README.md
+
+Install the @workflow/nest package using npm or pnpm.
+
+```bash
+npm install @workflow/nest
+# or
+pnpm add @workflow/nest
+```
+
+--------------------------------
+
+### Run Postgres World migrations with npm
+
+Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/postgres.mdx
+
+Runs the bootstrap command to create tables. Reads WORKFLOW_POSTGRES_URL or DATABASE_URL. Idempotent, safe to run on every deploy.
+
+```bash
+npx --package=@workflow/world-postgres bootstrap
+```
+
+--------------------------------
+
+### Build @workflow/core and change to packages/core
+
+Source: https://github.com/vercel/workflow/blob/main/packages/core/scripts/README.md
+
+Build the @workflow/core package first so the benchmark scripts can import the compiled serialization layer, then change into the packages/core directory.
+
+```bash
+pnpm --filter @workflow/core build
+cd packages/core
+```
+
+--------------------------------
+
+### checkout workflow with inline steps and background step
+
+Source: https://github.com/vercel/workflow/blob/main/packages/core/src/runtime/spec9/README.md
+
+Shows a spec 9 workflow where the orchestrator runs inline steps and a background step (chargeCard) writes only its own events. The background step body starts once its step_started commits; WORKFLOW_OPTIMISTIC_BACKGROUND_START=1 starts it while the start is in flight.
+
+```typescript
+export async function checkout(orderId: string) {
+  "use workflow";
+  const order = await loadOrder(orderId);   // inline: run by the orchestrator
+  const charge = await chargeCard(order);   // inline
+  await sendReceipt(charge);                // inline
+  return charge.id;
+}
+
+async function chargeCard(order: Order) {
+  "use step";
+  return await payments.charge(order.total);
+}
+```
+
+--------------------------------
+
 ### Run all documentation tests with pnpm test:docs
 
 Source: https://github.com/vercel/workflow/blob/main/packages/docs-typecheck/README.md
@@ -1526,144 +1371,250 @@ pnpm test:docs
 
 --------------------------------
 
-### WorkflowModule.forRoot()
-
-Source: https://github.com/vercel/workflow/blob/main/packages/nest/README.md
-
-Initializes the WorkflowModule with optional configuration options. Use this method to configure the module for your NestJS application.
-
-```APIDOC
-## WorkflowModule.forRoot()
-
-### Description
-Initializes the WorkflowModule with optional configuration options.
-
-### Method
-forRoot
-
-### Parameters
-#### Options
-- **dirs** (string[]) - Optional - Workflow source directories to scan.
-- **outDir** (string) - Optional - Output directory for local-dev bundles.
-- **skipBuild** (boolean) - Optional - Only with `workflow-nest build` in your build step: startup fails fast if the bundles are missing. Defaults to true on Vercel, where they always are.
-- **moduleType** (string) - Optional - SWC module type: `commonjs` if using SWC CommonJS compilation.
-- **distDir** (string) - Optional - Where compiled .js files live.
-
-### Request Example
-```ts
-import { WorkflowModule } from '@workflow/nest';
-
-// Basic usage
-WorkflowModule.forRoot()
-
-// With options
-WorkflowModule.forRoot({
-  dirs: ['src/workflows'],
-  outDir: '.nestjs/workflow',
-  // Only with `workflow-nest build` in your build step: startup fails fast if
-  // the bundles are missing. Defaults to true on Vercel, where they always are.
-  skipBuild: true,
-  moduleType: 'commonjs',  // if using SWC CommonJS compilation
-  distDir: 'dist',          // where compiled .js files live
-})
-```
-```
-
---------------------------------
-
-### Configure PostgreSQL world with environment variables
-
-Source: https://github.com/vercel/workflow/blob/main/packages/world-postgres/README.md
-
-Set required and optional environment variables for the PostgreSQL world. Defaults are noted for optional settings.
-
-```bash
-# Required: PostgreSQL connection string
-export WORKFLOW_POSTGRES_URL="postgres://username:password@localhost:5432/database"
-
-# Optional: Job prefix for queue operations
-export WORKFLOW_POSTGRES_JOB_PREFIX="myapp"
-
-# Optional: Worker concurrency (default: 10)
-export WORKFLOW_POSTGRES_WORKER_CONCURRENCY="10"
-
-# Optional: Internal pg.Pool max size (default: 10)
-export WORKFLOW_POSTGRES_MAX_POOL_SIZE="10"
-
-# Optional: Let the application coordinate shutdown (default: false)
-export WORKFLOW_POSTGRES_APPLICATION_MANAGED_SHUTDOWN="1"
-
-# Optional: Maximum Hook minimum retention in days (default: 30)
-export WORKFLOW_POSTGRES_HOOK_RETENTION_LIMIT_DAYS="30"
-
-# Optional: Seconds a running delivery's job lock may go unrenewed before
-# another process redelivers the job (default: 0, off; 30 is a good value
-# when more than one process shares the database, see "Crash recovery")
-export WORKFLOW_POSTGRES_JOB_LOCK_STALE_SECONDS="30"
-```
-
---------------------------------
-
-### Configure nest-cli.json to use SWC builder
-
-Source: https://github.com/vercel/workflow/blob/main/packages/nest/README.md
-
-Set the builder to 'swc' in nest-cli.json so NestJS uses SWC for compilation.
-
-```json
-{
-  "compilerOptions": {
-    "builder": "swc"
-  }
-}
-```
-
---------------------------------
-
-### experimental_setAttributes renamed to setAttributes
-
-Source: https://github.com/vercel/workflow/blob/main/skills/migrating-workflow-v4-to-v5/SKILL.md
-
-The experimental_setAttributes export was renamed to setAttributes in v5. Update imports accordingly. The options type is now SetAttributesOptions, and the attributes option on start() is unchanged.
-
-```typescript
-// v4
-import { experimental_setAttributes } from 'workflow';
-
-// v5
-import { setAttributes } from 'workflow';
-```
-
---------------------------------
-
-### Inspect runs and runs with CLI
+### Key imports for observability
 
 Source: https://github.com/vercel/workflow/blob/main/skills/workflow/SKILL.md
 
-Commands to inspect workflow runs. Use --json for machine-readable output and --help for full usage. For Vercel-deployed projects, specify the backend and project details.
+Import the runtime and observability utilities needed to build dashboards and inspect workflow state.
 
-```bash
-# CLI inspection (use --json for machine-readable output, --help for full usage)
-npx workflow inspect runs
-npx workflow inspect run <run_id>
-
-# For Vercel-deployed projects, specify backend and project
-npx workflow inspect runs --backend vercel --project <project-name> --team <team-slug>
-npx workflow inspect run <run_id> --backend vercel --project <project-name> --team <team-slug>
+```typescript
+import { getWorld } from "workflow/runtime";
+import { hydrateResourceIO, observabilityRevivers, parseStepName, parseWorkflowName } from "workflow/observability";
 ```
 
 --------------------------------
 
-### Install workflow tarball in package.json
+### Install SWC CLI and @swc/core 1.15.x
 
-Source: https://github.com/vercel/workflow/blob/main/tarballs/README.md
+Source: https://github.com/vercel/workflow/blob/main/packages/nest/README.md
 
-Adds the workflow package as a dependency using a tarball URL from a Vercel deployment. Used for pre-release testing of vercel/workflow PRs.
+Install the SWC packages required by NestJS's SWC builder. These commands pin @swc/core to 1.15.x.
 
-```json
-{
-  "dependencies": {
-    "workflow": "https://<deployment>.vercel.sh/workflow.tgz"
-  }
+```bash
+npm install -D @swc/cli @swc/core@~1.15.18
+# or
+pnpm add -D @swc/cli @swc/core@~1.15.18
+```
+
+--------------------------------
+
+### Fan-out with coalesced completions (resizeAll)
+
+Source: https://github.com/vercel/workflow/blob/main/packages/core/src/runtime/spec9/README.md
+
+Shows a workflow fan-out where 50 background steps send wakes that coalesce into the orchestrator. The orchestrator reads the log once and sees all outcomes, waking a few times instead of 50. Requires 'use workflow' directive and a keyed message with experimental_concurrencyKey.
+
+```typescript
+export async function resizeAll(urls: string[]) {
+  "use workflow";
+  const sizes = await Promise.all(urls.map((url) => resize(url))); // 50 background steps
+  return sizes;
 }
+```
+
+--------------------------------
+
+### Start a child workflow from inside a Workflow 5 workflow
+
+Source: https://github.com/vercel/workflow/blob/main/skills/workflow/SKILL.md
+
+In Workflow 5, start() can be called directly inside a workflow function to spawn a child run. It is step-backed and records a deterministic boundary in the parent's event log. start() returns immediately after creating the child run; use await childRun.returnValue to wait for completion without polling or holding a worker.
+
+```typescript
+import { start } from "workflow/api";
+
+export async function parentWorkflow() {
+  "use workflow";
+  const childRun = await start(childWorkflow, ["some data"]);
+  await sleep("1h");
+  return { childRunId: childRun.runId };
+}
+```
+
+--------------------------------
+
+### world.steps.list()
+
+Source: https://github.com/vercel/workflow/blob/main/skills/workflow/SKILL.md
+
+Lists steps for a given run with optional pagination and data resolution. Note that runId is top-level, not inside pagination.
+
+```APIDOC
+## world.steps.list()
+
+### Description
+Lists steps for a given run with optional pagination and data resolution. Note that runId is top-level, not inside pagination.
+
+### Method
+async function
+
+### Signature
+```typescript
+const { data, cursor } = await world.steps.list({ runId, pagination: { cursor }, resolveData: 'all' | 'none' });
+```
+
+### Parameters
+#### Request Body
+- **runId** (string) - Required - The ID of the run whose steps to list.
+- **pagination** (object) - Optional - Pagination options. Contains nested `cursor` property.
+  - **cursor** (string) - Optional - Pagination cursor.
+- **resolveData** (string) - Optional - Controls whether input/output data is included. Accepts `'all'` (default) or `'none'`.
+
+### Response
+#### Success Response
+- **data** (array) - List of steps.
+- **cursor** (string) - Pagination cursor for next page.
+
+### Example
+```typescript
+const { data, cursor } = await world.steps.list({ runId, pagination: { cursor }, resolveData: 'all' });
+```
+```
+
+--------------------------------
+
+### Install chart from node_modules with helm upgrade
+
+Source: https://github.com/vercel/workflow/blob/main/packages/world-postgres/chart/README.md
+
+Installs the chart from the npm package's node_modules directory, setting serviceName, image repository and tag, and the WORKFLOW_POSTGRES_URL environment variable. Requires KEDA in the cluster.
+
+```sh
+helm upgrade --install billing node_modules/@workflow/world-postgres/chart \
+  --set serviceName=billing \
+  --set image.repository=registry.example.com/billing \
+  --set image.tag="$(git rev-parse HEAD)" \
+  --set env.WORKFLOW_POSTGRES_URL="postgres://…"
+```
+
+--------------------------------
+
+### Create conformance test suite with @workflow/world-testing
+
+Source: https://github.com/vercel/workflow/blob/main/skills/migrating-world-v4-to-v5/SKILL.md
+
+Wire up the conformance suite to catch step 1 migration issues. The suite spawns a server with WORKFLOW_TARGET_WORLD set to the given value and runs real workflows against it. The target must be a plain node-loadable module whose createWorld() works with no arguments.
+
+```TypeScript
+import { createTestSuite } from '@workflow/world-testing';
+
+createTestSuite('@my-org/my-world'); // or a path to the built entrypoint
+```
+
+--------------------------------
+
+### Configure app to use Postgres World
+
+Source: https://github.com/vercel/workflow/blob/main/docs/content/worlds/v5/postgres.mdx
+
+Sets the target World and Postgres URL in .env. WORKFLOW_POSTGRES_URL falls back to DATABASE_URL, then to the default connection string.
+
+```bash
+WORKFLOW_TARGET_WORLD="@workflow/world-postgres"
+WORKFLOW_POSTGRES_URL="postgres://world:world@localhost:5432/world"
+```
+
+--------------------------------
+
+### Run storage size benchmark
+
+Source: https://github.com/vercel/workflow/blob/main/packages/core/scripts/README.md
+
+Runs the storage size benchmark script. It prints exact bytes for payload refs (Vercel), bytea columns (Postgres), and JSON files (local), comparing compression off vs on per workload, plus a simulated 10-step AI-agent event-log total. Backends that base64-encode binary see approximately 33% larger absolute savings.
+
+```bash
+node scripts/benchmark-compression-size.mjs
+```
+
+--------------------------------
+
+### run.cancel
+
+Source: https://github.com/vercel/workflow/blob/main/skills/migrating-to-workflow-sdk/references/shared-patterns.md
+
+Cancels a workflow run from within a workflow using the Run object returned by start().
+
+```APIDOC
+## run.cancel
+
+### Description
+Cancels a workflow run from within a workflow using the Run object returned by start().
+
+### Method
+cancel
+
+### Parameters
+No parameters.
+
+### Response
+No response body.
+
+### Request Example
+```ts
+await run.cancel()
+```
+```
+
+--------------------------------
+
+### Build bundle and run scenario with loadFlowHandler and runScenario
+
+Source: https://github.com/vercel/workflow/blob/main/packages/world-sim/README.md
+
+Plays the scenario using a compiled bundle because the orchestrator runs from a code string inside a VM. Uses the separate build entry to avoid dragging a compiler into the module graph. Prints the result with renderScenario.
+
+```TypeScript
+import {
+  loadFlowHandler,
+  renderScenario,
+  runScenario,
+  type ScenarioSpec,
+} from '@workflow/world-sim';
+// Separate entry on purpose: this one reaches SWC and esbuild through
+// `@workflow/builders`, and playing a scenario should not drag a compiler into
+// the module graph.
+import { buildSimBundle } from '@workflow/world-sim/build';
+
+declare const spec: ScenarioSpec; // the one above
+
+const bundle = await buildSimBundle({ cwd: process.cwd(), dirs: ['workflows'] });
+const handler = await loadFlowHandler(bundle.flowBundlePath);
+
+const result = await runScenario(spec, {
+  handler,
+  workflowIds: bundle.workflowIds,
+});
+console.log(renderScenario(result));
+```
+
+--------------------------------
+
+### Add wasm32-unknown-unknown target with rustup
+
+Source: https://github.com/vercel/workflow/blob/main/packages/swc-plugin-workflow/README.md
+
+Required before building the SWC plugin for WebAssembly. Run this once after installing Rust.
+
+```bash
+rustup target add wasm32-unknown-unknown
+```
+
+--------------------------------
+
+### Test and build the SWC plugin with Cargo
+
+Source: https://github.com/vercel/workflow/blob/main/packages/swc-plugin-workflow/README.md
+
+Verifies the Rust code compiles and tests pass. Run these commands in the package root after adding the target.
+
+```bash
+cargo test
+```
+
+```bash
+cargo check
+```
+
+```bash
+cargo build
 ```

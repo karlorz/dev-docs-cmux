@@ -217,18 +217,14 @@ vite preview [root]
 
 --------------------------------
 
-### HTML tags for entry point views/foo.js
+### Run pnpm run build to generate twoslash types
 
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/backend-integration.md
+Source: https://github.com/vitejs/vite/blob/main/CONTRIBUTING.md
 
-Example of the tags to include in production for the entry point views/foo.js, following the recommended order for optimal performance.
+Run in Vite's root folder to generate types for twoslash code examples. If types are missing, errors appear in step 2 but the docs site still works.
 
-```html
-<link rel="stylesheet" href="assets/foo-5UjPuW-k.css" />
-<link rel="stylesheet" href="assets/shared-ChJ_j-JJ.css" />
-<script type="module" src="assets/foo-BRBmoGS9.js"></script>
-<!-- optional -->
-<link rel="modulepreload" href="assets/shared-B7PI925R.js" />
+```shell
+pnpm run build
 ```
 
 --------------------------------
@@ -245,14 +241,18 @@ npm add -D esbuild
 
 --------------------------------
 
-### Run pnpm run build to generate twoslash types
+### HTML tags for entry point views/foo.js
 
-Source: https://github.com/vitejs/vite/blob/main/CONTRIBUTING.md
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/backend-integration.md
 
-Run in Vite's root folder to generate types for twoslash code examples. If types are missing, errors appear in step 2 but the docs site still works.
+Example of the tags to include in production for the entry point views/foo.js, following the recommended order for optimal performance.
 
-```shell
-pnpm run build
+```html
+<link rel="stylesheet" href="assets/foo-5UjPuW-k.css" />
+<link rel="stylesheet" href="assets/shared-ChJ_j-JJ.css" />
+<script type="module" src="assets/foo-BRBmoGS9.js"></script>
+<!-- optional -->
+<link rel="modulepreload" href="assets/shared-B7PI925R.js" />
 ```
 
 --------------------------------
@@ -463,18 +463,6 @@ document
 
 --------------------------------
 
-### Scaffold a Vite Project with NPM
-
-Source: https://github.com/vitejs/vite/blob/main/packages/create-vite/README.md
-
-Starts interactive scaffolding for a new Vite project using NPM. Requires Node.js version 20.19+ or 22.12+.
-
-```bash
-npm create vite@latest
-```
-
---------------------------------
-
 ### Start Vite with native config loader
 
 Source: https://github.com/vitejs/vite/blob/main/docs/config/index.md
@@ -483,6 +471,18 @@ Executes the original config file directly so breakpoints in the config file and
 
 ```bash
 vite --configLoader native
+```
+
+--------------------------------
+
+### Scaffold a Vite Project with NPM
+
+Source: https://github.com/vitejs/vite/blob/main/packages/create-vite/README.md
+
+Starts interactive scaffolding for a new Vite project using NPM. Requires Node.js version 20.19+ or 22.12+.
+
+```bash
+npm create vite@latest
 ```
 
 --------------------------------
@@ -695,6 +695,24 @@ vite --profile --open
 
 --------------------------------
 
+### Implicit index resolving and dir vs file
+
+Source: https://github.com/vitejs/vite/blob/main/playground/resolve/index.html
+
+Imports from a directory with an implicit index and from a directory that has both a file and an index. Requires the corresponding local files.
+
+```javascript
+// implicit index resolving
+import { foo } from './util'
+text('.index', foo())
+
+// implicit dir index vs. file
+import { file } from './dir'
+text('.dir-vs-file', file)
+```
+
+--------------------------------
+
 ### Configure server.fs.allow with a relative path
 
 Source: https://github.com/vitejs/vite/blob/main/docs/config/server-options.md
@@ -710,24 +728,6 @@ export default defineConfig({
     },
   },
 })
-```
-
---------------------------------
-
-### Implicit index resolving and dir vs file
-
-Source: https://github.com/vitejs/vite/blob/main/playground/resolve/index.html
-
-Imports from a directory with an implicit index and from a directory that has both a file and an index. Requires the corresponding local files.
-
-```javascript
-// implicit index resolving
-import { foo } from './util'
-text('.index', foo())
-
-// implicit dir index vs. file
-import { file } from './dir'
-text('.dir-vs-file', file)
 ```
 
 --------------------------------
@@ -1020,6 +1020,18 @@ console.log(server.environments.ssr.moduleGraph)
 
 --------------------------------
 
+### Install SWC decorator plugin with Bun
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/migration.md
+
+Install @rollup/plugin-swc and @swc/core as dev dependencies using Bun to lower native decorators.
+
+```bash
+$ bun add -D @rollup/plugin-swc @swc/core
+```
+
+--------------------------------
+
 ### Scaffold Vite project using Deno
 
 Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
@@ -1032,14 +1044,24 @@ $ deno init --npm vite
 
 --------------------------------
 
-### Install SWC decorator plugin with Bun
+### Import from exports env, from root, legacy fallback, and with module
 
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/migration.md
+Source: https://github.com/vitejs/vite/blob/main/playground/resolve/index.html
 
-Install @rollup/plugin-swc and @swc/core as dev dependencies using Bun to lower native decorators.
+Imports from various test packages that exercise exports conditions, root exports, legacy fallback, and module field. Requires the corresponding test-resolve-exports-* packages.
 
-```bash
-$ bun add -D @rollup/plugin-swc @swc/core
+```javascript
+import { msg as exportsEnvMsg } from '@vitejs/test-resolve-exports-env'
+text('.exports-env', exportsEnvMsg)
+
+import { msg as exportsFromRootMsg } from '@vitejs/test-resolve-exports-from-root/nested'
+text('.exports-from-root', exportsFromRootMsg)
+
+import { msg as exportsLegacyFallbackMsg } from '@vitejs/test-resolve-exports-legacy-fallback/dir'
+text('.exports-legacy-fallback', exportsLegacyFallbackMsg)
+
+import { msg as exportsWithModule } from '@vitejs/test-resolve-exports-with-module'
+text('.exports-with-module', exportsWithModule)
 ```
 
 --------------------------------
@@ -1068,28 +1090,6 @@ $ pnpm add -D @rollup/plugin-swc @swc/core
 
 --------------------------------
 
-### Import from exports env, from root, legacy fallback, and with module
-
-Source: https://github.com/vitejs/vite/blob/main/playground/resolve/index.html
-
-Imports from various test packages that exercise exports conditions, root exports, legacy fallback, and module field. Requires the corresponding test-resolve-exports-* packages.
-
-```javascript
-import { msg as exportsEnvMsg } from '@vitejs/test-resolve-exports-env'
-text('.exports-env', exportsEnvMsg)
-
-import { msg as exportsFromRootMsg } from '@vitejs/test-resolve-exports-from-root/nested'
-text('.exports-from-root', exportsFromRootMsg)
-
-import { msg as exportsLegacyFallbackMsg } from '@vitejs/test-resolve-exports-legacy-fallback/dir'
-text('.exports-legacy-fallback', exportsLegacyFallbackMsg)
-
-import { msg as exportsWithModule } from '@vitejs/test-resolve-exports-with-module'
-text('.exports-with-module', exportsWithModule)
-```
-
---------------------------------
-
 ### Install SWC decorator plugin with Yarn
 
 Source: https://github.com/vitejs/vite/blob/main/docs/guide/migration.md
@@ -1098,18 +1098,6 @@ Install @rollup/plugin-swc and @swc/core as dev dependencies using Yarn to lower
 
 ```bash
 $ yarn add -D @rollup/plugin-swc @swc/core
-```
-
---------------------------------
-
-### Install SWC decorator plugin with npm
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/migration.md
-
-Install @rollup/plugin-swc and @swc/core as dev dependencies using npm to lower native decorators.
-
-```bash
-$ npm install -D @rollup/plugin-swc @swc/core
 ```
 
 --------------------------------
@@ -1125,6 +1113,18 @@ Lists the standard .env filenames Vite loads depending on the current mode and l
 .env.local          # loaded in all cases, ignored by git
 .env.[mode]         # only loaded in specified mode
 .env.[mode].local   # only loaded in specified mode, ignored by git
+```
+
+--------------------------------
+
+### Install SWC decorator plugin with npm
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/migration.md
+
+Install @rollup/plugin-swc and @swc/core as dev dependencies using npm to lower native decorators.
+
+```bash
+$ npm install -D @rollup/plugin-swc @swc/core
 ```
 
 --------------------------------
@@ -1208,18 +1208,6 @@ $ pnpm create vite
 
 --------------------------------
 
-### Install Babel decorator plugin with npm
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/migration.md
-
-Install @rolldown/plugin-babel and @babel/plugin-proposal-decorators as dev dependencies using npm to lower native decorators.
-
-```bash
-$ npm install -D @rolldown/plugin-babel @babel/plugin-proposal-decorators
-```
-
---------------------------------
-
 ### Scaffold Vite Vue project with CLI options using Bun
 
 Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
@@ -1228,6 +1216,18 @@ Directly creates a project named my-vue-app using the vue template via Bun witho
 
 ```bash
 $ bun create vite my-vue-app --template vue
+```
+
+--------------------------------
+
+### Install Babel decorator plugin with npm
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/migration.md
+
+Install @rolldown/plugin-babel and @babel/plugin-proposal-decorators as dev dependencies using npm to lower native decorators.
+
+```bash
+$ npm install -D @rolldown/plugin-babel @babel/plugin-proposal-decorators
 ```
 
 --------------------------------
@@ -1382,6 +1382,23 @@ export default defineConfig({
 
 --------------------------------
 
+### Clone, build, and link Vite locally
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
+
+Clones and builds the Vite repository locally using pnpm, then creates a global link. Afterwards, run pnpm link vite in your project to use the local build.
+
+```bash
+git clone https://github.com/vitejs/vite.git
+cd vite
+pnpm install
+cd packages/vite
+pnpm run build
+pnpm link # use your preferred package manager for this step
+```
+
+--------------------------------
+
 ### Attach pre-middleware via configureServer hook
 
 Source: https://github.com/vitejs/vite/blob/main/docs/guide/api-plugin.md
@@ -1397,23 +1414,6 @@ const myPlugin = () => ({
     })
   },
 })
-```
-
---------------------------------
-
-### Clone, build, and link Vite locally
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
-
-Clones and builds the Vite repository locally using pnpm, then creates a global link. Afterwards, run pnpm link vite in your project to use the local build.
-
-```bash
-git clone https://github.com/vitejs/vite.git
-cd vite
-pnpm install
-cd packages/vite
-pnpm run build
-pnpm link # use your preferred package manager for this step
 ```
 
 --------------------------------
@@ -1544,18 +1544,6 @@ export default defineConfig({
 
 --------------------------------
 
-### Instantiate Worker with import.meta.url
-
-Source: https://github.com/vitejs/vite/blob/main/playground/worker/index.html
-
-Demonstrates instantiating a Web Worker using a relative script path resolved against import.meta.url.
-
-```javascript
-const worker = new Worker(new URL('./worker.js', import.meta.url))
-```
-
---------------------------------
-
 ### Dynamic source phase import of WebAssembly module
 
 Source: https://github.com/vitejs/vite/blob/main/docs/guide/features.md
@@ -1564,6 +1552,18 @@ Use dynamic import.source() to get the WebAssembly.Module asynchronously.
 
 ```js
 const mod = await import.source('./example.wasm')
+```
+
+--------------------------------
+
+### Instantiate Worker with import.meta.url
+
+Source: https://github.com/vitejs/vite/blob/main/playground/worker/index.html
+
+Demonstrates instantiating a Web Worker using a relative script path resolved against import.meta.url.
+
+```javascript
+const worker = new Worker(new URL('./worker.js', import.meta.url))
 ```
 
 --------------------------------
@@ -1611,24 +1611,6 @@ Shows the recommended directory and file layout for an SSR application, includin
 
 --------------------------------
 
-### Configure Qwik in CSR mode with Vite
-
-Source: https://github.com/vitejs/vite/blob/main/packages/create-vite/template-qwik-ts/README.md
-
-Sets up the qwikVite plugin with csr set to true for pure client-side rendering bootstrapped in the browser.
-
-```ts
-export default defineConfig({
-  plugins: [
-    qwikVite({
-      csr: true,
-    }),
-  ],
-})
-```
-
---------------------------------
-
 ### Pseudo implementation of importedChunks in TypeScript
 
 Source: https://github.com/vitejs/vite/blob/main/docs/guide/backend-integration.md
@@ -1666,38 +1648,19 @@ export default function importedChunks(
 
 --------------------------------
 
-### Configure Vite library mode with multiple entries in vite.config.js
+### Configure Qwik in CSR mode with Vite
 
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/build.md
+Source: https://github.com/vitejs/vite/blob/main/packages/create-vite/template-qwik-ts/README.md
 
-Use build.lib with an entry object to produce multiple bundles. Externalize dependencies like vue and provide UMD globals for them.
+Sets up the qwikVite plugin with csr set to true for pure client-side rendering bootstrapped in the browser.
 
-```js
-import { resolve } from 'node:path'
-import { defineConfig } from 'vite'
-
+```ts
 export default defineConfig({
-  build: {
-    lib: {
-      entry: {
-        'my-lib': resolve(import.meta.dirname, 'lib/main.js'),
-        secondary: resolve(import.meta.dirname, 'lib/secondary.js'),
-      },
-      name: 'MyLib',
-    },
-    rolldownOptions: {
-      // make sure to externalize deps that shouldn't be bundled
-      // into your library
-      external: ['vue'],
-      output: {
-        // Provide global variables to use in the UMD build
-        // for externalized deps
-        globals: {
-          vue: 'Vue',
-        },
-      },
-    },
-  },
+  plugins: [
+    qwikVite({
+      csr: true,
+    }),
+  ],
 })
 ```
 
@@ -1720,6 +1683,43 @@ export default defineConfig({
       name: 'MyLib',
       // the proper extensions will be added
       fileName: 'my-lib',
+    },
+    rolldownOptions: {
+      // make sure to externalize deps that shouldn't be bundled
+      // into your library
+      external: ['vue'],
+      output: {
+        // Provide global variables to use in the UMD build
+        // for externalized deps
+        globals: {
+          vue: 'Vue',
+        },
+      },
+    },
+  },
+})
+```
+
+--------------------------------
+
+### Configure Vite library mode with multiple entries in vite.config.js
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/build.md
+
+Use build.lib with an entry object to produce multiple bundles. Externalize dependencies like vue and provide UMD globals for them.
+
+```js
+import { resolve } from 'node:path'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  build: {
+    lib: {
+      entry: {
+        'my-lib': resolve(import.meta.dirname, 'lib/main.js'),
+        secondary: resolve(import.meta.dirname, 'lib/secondary.js'),
+      },
+      name: 'MyLib',
     },
     rolldownOptions: {
       // make sure to externalize deps that shouldn't be bundled
@@ -1769,6 +1769,18 @@ vite build --profile
 
 --------------------------------
 
+### Scaffold Vite Vue project with CLI options using pnpm
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
+
+Directly creates a project named my-vue-app using the vue template via pnpm without interactive prompts.
+
+```bash
+$ pnpm create vite my-vue-app --template vue
+```
+
+--------------------------------
+
 ### Direct wasm import with wasm imports
 
 Source: https://github.com/vitejs/vite/blob/main/playground/wasm/index.html
@@ -1781,18 +1793,6 @@ import { getResult } from './imports.js'
 
 exported_func()
 text('.direct-wasm-with-imports .result', getResult())
-```
-
---------------------------------
-
-### Scaffold Vite Vue project with CLI options using pnpm
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
-
-Directly creates a project named my-vue-app using the vue template via pnpm without interactive prompts.
-
-```bash
-$ pnpm create vite my-vue-app --template vue
 ```
 
 --------------------------------
@@ -1840,20 +1840,6 @@ git config --local blame.ignoreRevsFile .git-blame-ignore-revs
 
 --------------------------------
 
-### Define a basic Vite configuration file
-
-Source: https://github.com/vitejs/vite/blob/main/docs/config/index.md
-
-Create a minimal Vite configuration file exporting an options object. Requires ESM-compatible file extensions (e.g., .mjs or "type": "module" in package.json).
-
-```js
-export default {
-  // config options
-}
-```
-
---------------------------------
-
 ### Configure experimental.renderBuiltUrl with asset type and hostId
 
 Source: https://github.com/vitejs/vite/blob/main/docs/guide/build.md
@@ -1880,5 +1866,19 @@ experimental: {
   },
 },
 // ---cut-after---
+}
+```
+
+--------------------------------
+
+### Define a basic Vite configuration file
+
+Source: https://github.com/vitejs/vite/blob/main/docs/config/index.md
+
+Create a minimal Vite configuration file exporting an options object. Requires ESM-compatible file extensions (e.g., .mjs or "type": "module" in package.json).
+
+```js
+export default {
+  // config options
 }
 ```
