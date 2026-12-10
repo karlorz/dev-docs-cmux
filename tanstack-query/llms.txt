@@ -201,18 +201,6 @@ npm i @tanstack/react-query-devtools
 
 --------------------------------
 
-### Install @tanstack/react-query-devtools with pnpm
-
-Source: https://github.com/tanstack/query/blob/main/docs/framework/react/devtools.md
-
-Install the devtools package using pnpm. For Next 13+ App Dir, install it as a dev dependency.
-
-```sh
-pnpm add @tanstack/react-query-devtools
-```
-
---------------------------------
-
 ### Pass signals directly to useQuery arguments in Solid Query
 
 Source: https://github.com/tanstack/query/blob/main/docs/framework/solid/quick-start.md
@@ -276,6 +264,18 @@ function App() {
     </QueryClientProvider>
   )
 }
+```
+
+--------------------------------
+
+### Install @tanstack/react-query-devtools with pnpm
+
+Source: https://github.com/tanstack/query/blob/main/docs/framework/react/devtools.md
+
+Install the devtools package using pnpm. For Next 13+ App Dir, install it as a dev dependency.
+
+```sh
+pnpm add @tanstack/react-query-devtools
 ```
 
 --------------------------------
@@ -567,14 +567,14 @@ export default defineComponent({
 
 --------------------------------
 
-### Install @tanstack/vue-query with bun
+### Install @tanstack/react-query with bun
 
-Source: https://github.com/tanstack/query/blob/main/packages/vue-query/README.md
+Source: https://github.com/tanstack/query/blob/main/docs/framework/react/installation.md
 
-Install the @tanstack/vue-query package using bun.
+Install the React Query package using bun. Use this when your project uses bun as the package manager.
 
-```bash
-$ bun add @tanstack/vue-query
+```sh
+bun add @tanstack/react-query
 ```
 
 --------------------------------
@@ -594,14 +594,14 @@ const query = queryCache.get(queryHash)
 
 --------------------------------
 
-### Install @tanstack/react-query with bun
+### Install @tanstack/vue-query with bun
 
-Source: https://github.com/tanstack/query/blob/main/docs/framework/react/installation.md
+Source: https://github.com/tanstack/query/blob/main/packages/vue-query/README.md
 
-Install the React Query package using bun. Use this when your project uses bun as the package manager.
+Install the @tanstack/vue-query package using bun.
 
-```sh
-bun add @tanstack/react-query
+```bash
+$ bun add @tanstack/vue-query
 ```
 
 --------------------------------
@@ -758,15 +758,23 @@ function invalidate() {
 
 --------------------------------
 
-### getCurrentResult example
+### Use mutateAsync to get a promise from a mutation
 
-Source: https://github.com/tanstack/query/blob/main/docs/framework/angular/reference/classes/InfiniteQueryObserver.md
+Source: https://github.com/tanstack/query/blob/main/docs/framework/react/guides/mutations.md
 
-Example showing how to call getCurrentResult and log the status and data.
+Use mutateAsync instead of mutate to get a promise that resolves on success or throws on error. This can be used to compose side effects.
 
-```ts
-const result = observer.getCurrentResult()
-console.log(result.status, result.data)
+```tsx
+const mutation = useMutation({ mutationFn: addTodo })
+
+try {
+  const todo = await mutation.mutateAsync(todo)
+  console.log(todo)
+} catch (error) {
+  console.error(error)
+} finally {
+  console.log('done')
+}
 ```
 
 --------------------------------
@@ -815,23 +823,14 @@ Configure QueryClientProvider at the project root and consume createQuery inside
 
 --------------------------------
 
-### Use mutateAsync to get a promise from a mutation
+### useQueryClient function signature
 
-Source: https://github.com/tanstack/query/blob/main/docs/framework/react/guides/mutations.md
+Source: https://github.com/tanstack/query/blob/main/docs/framework/vue/reference/functions/useQueryClient.md
 
-Use mutateAsync instead of mutate to get a promise that resolves on success or throws on error. This can be used to compose side effects.
+Retrieves the QueryClient installed by VueQueryPlugin via Vue's inject. Must be called inside setup() or another function that supports an injection context. Throws if called outside an injection context or if no QueryClient was installed via VueQueryPlugin.
 
-```tsx
-const mutation = useMutation({ mutationFn: addTodo })
-
-try {
-  const todo = await mutation.mutateAsync(todo)
-  console.log(todo)
-} catch (error) {
-  console.error(error)
-} finally {
-  console.log('done')
-}
+```ts
+function useQueryClient(id?: string): QueryClient;
 ```
 
 --------------------------------
@@ -908,14 +907,22 @@ render(<App />, document.getElementById('root'))
 
 --------------------------------
 
-### useQueryClient function signature
+### find() method signature and usage example
 
-Source: https://github.com/tanstack/query/blob/main/docs/framework/vue/reference/functions/useQueryClient.md
+Source: https://github.com/tanstack/query/blob/main/docs/framework/solid/reference/classes/MutationCache.md
 
-Retrieves the QueryClient installed by VueQueryPlugin via Vue's inject. Must be called inside setup() or another function that supports an injection context. Throws if called outside an injection context or if no QueryClient was installed via VueQueryPlugin.
+Gets an existing mutation instance from the cache. If the mutation does not exist, `undefined` is returned. `exact` defaults to `true`.
 
 ```ts
-function useQueryClient(id?: string): QueryClient;
+find<TData = unknown, TError = Error, TVariables = any, TOnMutateResult = unknown>(filters: MutationFilters): 
+  | Mutation<TData, TError, TVariables, TOnMutateResult>
+  | undefined;
+```
+
+```ts
+const mutationCache = queryClient.getMutationCache()
+
+const mutation = mutationCache.find({ mutationKey: ['addPost'] })
 ```
 
 --------------------------------
@@ -938,22 +945,14 @@ function App() {
 
 --------------------------------
 
-### find() method signature and usage example
+### Build all packages with pnpm build:all
 
-Source: https://github.com/tanstack/query/blob/main/docs/framework/solid/reference/classes/MutationCache.md
+Source: https://github.com/tanstack/query/blob/main/CONTRIBUTING.md
 
-Gets an existing mutation instance from the cache. If the mutation does not exist, `undefined` is returned. `exact` defaults to `true`.
+Builds all packages in the repository before development.
 
-```ts
-find<TData = unknown, TError = Error, TVariables = any, TOnMutateResult = unknown>(filters: MutationFilters): 
-  | Mutation<TData, TError, TVariables, TOnMutateResult>
-  | undefined;
-```
-
-```ts
-const mutationCache = queryClient.getMutationCache()
-
-const mutation = mutationCache.find({ mutationKey: ['addPost'] })
+```bash
+pnpm build:all
 ```
 
 --------------------------------
@@ -970,18 +969,6 @@ import { QueryClient } from '@tanstack/query-core'
 const queryClient = new QueryClient()
 const queryCache = queryClient.getQueryCache()
 const queries = queryCache.findAll({ queryKey: ['posts'] })
-```
-
---------------------------------
-
-### Build all packages with pnpm build:all
-
-Source: https://github.com/tanstack/query/blob/main/CONTRIBUTING.md
-
-Builds all packages in the repository before development.
-
-```bash
-pnpm build:all
 ```
 
 --------------------------------
@@ -1297,21 +1284,6 @@ class ProjectsView extends LitElement {
 
 --------------------------------
 
-### Run Lit examples on custom ports
-
-Source: https://github.com/tanstack/query/blob/main/packages/lit-query/README.md
-
-Runs the Lit examples on custom ports and host using environment variables.
-
-```bash
-DEMO_PORT=4180 pnpm --dir examples/lit/basic run dev
-PAGINATION_DEMO_PORT=4181 PAGINATION_API_PORT=4182 pnpm --dir examples/lit/pagination run dev
-SSR_PORT=4180 pnpm --dir examples/lit/ssr run dev
-SSR_HOST=0.0.0.0 pnpm --dir examples/lit/ssr run dev
-```
-
---------------------------------
-
 ### setEventListener() method signature and example
 
 Source: https://github.com/tanstack/query/blob/main/docs/framework/react/reference/interfaces/OnlineManager.md
@@ -1331,6 +1303,21 @@ onlineManager.setEventListener((setOnline) => {
     setOnline(!!state.isConnected)
   })
 })
+```
+
+--------------------------------
+
+### Run Lit examples on custom ports
+
+Source: https://github.com/tanstack/query/blob/main/packages/lit-query/README.md
+
+Runs the Lit examples on custom ports and host using environment variables.
+
+```bash
+DEMO_PORT=4180 pnpm --dir examples/lit/basic run dev
+PAGINATION_DEMO_PORT=4181 PAGINATION_API_PORT=4182 pnpm --dir examples/lit/pagination run dev
+SSR_PORT=4180 pnpm --dir examples/lit/ssr run dev
+SSR_HOST=0.0.0.0 pnpm --dir examples/lit/ssr run dev
 ```
 
 --------------------------------
@@ -1485,21 +1472,6 @@ export default (context) => {
 
 --------------------------------
 
-### Vitest setup file for jest-dom and QueryClientProvider
-
-Source: https://github.com/tanstack/query/blob/main/docs/framework/lit/guides/testing.md
-
-Setup file that loads jest-dom matchers and registers the QueryClientProvider custom element for tests.
-
-```ts
-import '@testing-library/jest-dom/vitest'
-import { QueryClientProvider } from '@tanstack/lit-query'
-
-customElements.define('query-client-provider', QueryClientProvider)
-```
-
---------------------------------
-
 ### useMutation to add a new todo with axios
 
 Source: https://github.com/tanstack/query/blob/main/docs/framework/react/guides/mutations.md
@@ -1538,6 +1510,21 @@ function App() {
     </div>
   )
 }
+```
+
+--------------------------------
+
+### Vitest setup file for jest-dom and QueryClientProvider
+
+Source: https://github.com/tanstack/query/blob/main/docs/framework/lit/guides/testing.md
+
+Setup file that loads jest-dom matchers and registers the QueryClientProvider custom element for tests.
+
+```ts
+import '@testing-library/jest-dom/vitest'
+import { QueryClientProvider } from '@tanstack/lit-query'
+
+customElements.define('query-client-provider', QueryClientProvider)
 ```
 
 --------------------------------
@@ -1593,6 +1580,20 @@ useQuery(() => ({
 
 --------------------------------
 
+### setQueryDefaults() example
+
+Source: https://github.com/tanstack/query/blob/main/docs/framework/angular/reference/classes/QueryClient.md
+
+Example showing how to set default options for queries matching a key and then use them. The defaults apply to queries whose key partially matches.
+
+```ts
+queryClient.setQueryDefaults(['posts'], { queryFn: fetchPosts })
+
+await queryClient.query({ queryKey: ['posts'] })
+```
+
+--------------------------------
+
 ### setEventListener() method signature and example
 
 Source: https://github.com/tanstack/query/blob/main/docs/framework/angular/reference/interfaces/FocusManager.md
@@ -1634,18 +1635,6 @@ npm install @testing-library/preact --save-dev
 
 --------------------------------
 
-### Install @tanstack/solid-query-devtools with bun
-
-Source: https://github.com/tanstack/query/blob/main/docs/framework/solid/devtools.md
-
-Install the separate devtools package using bun.
-
-```sh
-bun add @tanstack/solid-query-devtools
-```
-
---------------------------------
-
 ### Wait for asynchronous mutation HTTP request with vi.waitFor before flushing
 
 Source: https://github.com/tanstack/query/blob/main/docs/framework/angular/guides/testing.md
@@ -1670,6 +1659,18 @@ await TestBed.inject(ApplicationRef).whenStable()
 
 expect(mutation.isSuccess()).toBe(true)
 httpCtrl.verify()
+```
+
+--------------------------------
+
+### Install @tanstack/solid-query-devtools with bun
+
+Source: https://github.com/tanstack/query/blob/main/docs/framework/solid/devtools.md
+
+Install the separate devtools package using bun.
+
+```sh
+bun add @tanstack/solid-query-devtools
 ```
 
 --------------------------------
@@ -1803,18 +1804,6 @@ yarn add @tanstack/svelte-query
 
 --------------------------------
 
-### Run tests for @tanstack/react-query with pnpm nx run
-
-Source: https://github.com/tanstack/query/blob/main/CONTRIBUTING.md
-
-Example of running the test:lib target for the react-query package. Run from the root folder, not inside the package folder.
-
-```bash
-pnpm nx run @tanstack/react-query:test:lib
-```
-
---------------------------------
-
 ### Install @tanstack/svelte-query with pnpm
 
 Source: https://github.com/tanstack/query/blob/main/docs/framework/svelte/installation.md
@@ -1823,6 +1812,18 @@ Installs Svelte Query via pnpm as an alternative to npm.
 
 ```sh
 pnpm add @tanstack/svelte-query
+```
+
+--------------------------------
+
+### Run tests for @tanstack/react-query with pnpm nx run
+
+Source: https://github.com/tanstack/query/blob/main/CONTRIBUTING.md
+
+Example of running the test:lib target for the react-query package. Run from the root folder, not inside the package folder.
+
+```bash
+pnpm nx run @tanstack/react-query:test:lib
 ```
 
 --------------------------------
@@ -1871,6 +1872,18 @@ Alternative package manager install of Vue Query using yarn.
 
 ```sh
 yarn add @tanstack/vue-query
+```
+
+--------------------------------
+
+### Install @tanstack/vue-query with pnpm
+
+Source: https://github.com/tanstack/query/blob/main/docs/framework/vue/installation.md
+
+Alternative package manager install of Vue Query using pnpm.
+
+```sh
+pnpm add @tanstack/vue-query
 ```
 
 --------------------------------
@@ -1946,14 +1959,26 @@ const todosOptions = queryOptions({
 
 --------------------------------
 
-### Install @tanstack/vue-query with pnpm
+### Install @tanstack/solid-query with yarn
 
-Source: https://github.com/tanstack/query/blob/main/docs/framework/vue/installation.md
+Source: https://github.com/tanstack/query/blob/main/docs/framework/solid/installation.md
 
-Alternative package manager install of Vue Query using pnpm.
+Installs Solid Query using yarn as an alternative package manager.
 
 ```sh
-pnpm add @tanstack/vue-query
+yarn add @tanstack/solid-query
+```
+
+--------------------------------
+
+### Install @tanstack/solid-query with pnpm
+
+Source: https://github.com/tanstack/query/blob/main/docs/framework/solid/installation.md
+
+Installs Solid Query using pnpm as an alternative package manager.
+
+```sh
+pnpm add @tanstack/solid-query
 ```
 
 --------------------------------
@@ -1966,18 +1991,6 @@ Install Vitest, jsdom, and jest-dom matchers as dev dependencies to set up the t
 
 ```sh
 npm install vitest jsdom @testing-library/jest-dom --save-dev
-```
-
---------------------------------
-
-### Install @tanstack/solid-query with yarn
-
-Source: https://github.com/tanstack/query/blob/main/docs/framework/solid/installation.md
-
-Installs Solid Query using yarn as an alternative package manager.
-
-```sh
-yarn add @tanstack/solid-query
 ```
 
 --------------------------------
@@ -2014,75 +2027,84 @@ function Posts() {
 
 --------------------------------
 
-### Install @tanstack/solid-query with pnpm
+### useInfiniteQuery with initialData example
 
-Source: https://github.com/tanstack/query/blob/main/docs/framework/solid/installation.md
+Source: https://github.com/tanstack/query/blob/main/docs/framework/preact/reference/functions/useInfiniteQuery.md
 
-Installs Solid Query using pnpm as an alternative package manager.
+Example of useInfiniteQuery with initialData, ensuring data is never undefined even if a refetch fails. The list stays visible alongside any error.
 
-```sh
-pnpm add @tanstack/solid-query
+```tsx
+import { useInfiniteQuery } from '@tanstack/preact-query'
+
+function Projects() {
+  // `data` is never `undefined`, thanks to `initialData` — even if a refetch fails, so the
+  // list stays visible alongside the error.
+  const { data, isError, error } = useInfiniteQuery({
+    queryKey: ['projects'],
+    queryFn: ({ pageParam }) => fetchProjects(pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => lastPage.nextId,
+    initialData: { pages: [], pageParams: [] },
+  })
+
+  return (
+    <div>
+      {isError ? <span>Error: {error.message}</span> : null}
+      <ul>
+        {data.pages.map((page) => page.projects.map((p) => <li key={p.id}>{p.name}</li>))}
+      </ul>
+    </div>
+  )
+}
 ```
 
 --------------------------------
 
-### Server entry point: prefetch, dehydrate, and render with preact-render-to-string
+### Load More Example with createInfiniteQueryController
 
-Source: https://github.com/tanstack/query/blob/main/docs/framework/preact/guides/ssr.md
+Source: https://github.com/tanstack/query/blob/main/docs/framework/lit/guides/infinite-queries.md
 
-Use on the server to prefetch queries, dehydrate the prefetch client, hydrate a fresh render client, and render the app to HTML. Embed the dehydrated state in the markup using a safe serializer, not JSON.stringify.
+Use createInfiniteQueryController to load more data into one cache entry. The result includes data.pages, data.pageParams, fetchNextPage, fetchPreviousPage, hasNextPage, hasPreviousPage, isFetchingNextPage, and isFetchingPreviousPage.
 
-```tsx
-import {
-  QueryCache,
-  QueryClient,
-  QueryClientProvider,
-  dehydrate,
-  hydrate,
-  noop,
-} from '@tanstack/preact-query'
-import { renderToString } from 'preact-render-to-string'
+```ts
+import { createInfiniteQueryController } from '@tanstack/lit-query'
+import { LitElement, html } from 'lit'
 
-function makeQueryClient() {
-  return new QueryClient({
-    queryCache: new QueryCache(),
-    defaultOptions: {
-      queries: {
-        // With SSR, we usually want to set some default staleTime
-        // above 0 to avoid refetching immediately on the client
-        staleTime: 60 * 1000,
-      },
-    },
+class ProjectsList extends LitElement {
+  private readonly projects = createInfiniteQueryController(this, {
+    queryKey: ['projects'],
+    queryFn: ({ pageParam }) => fetchProjectsPage(pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.hasMore ? lastPage.page + 1 : undefined,
   })
-}
 
-export async function render(url) {
-  // The prefetching client: only used to fetch and dehydrate
-  const prefetchClient = makeQueryClient()
+  render() {
+    const query = this.projects()
 
-  await prefetchClient
-    .query({
-      queryKey: ['posts'],
-      queryFn: getPosts,
-    })
-    .catch(noop)
+    if (query.isPending) return html`Loading...`
+    if (query.isError) return html`Error: ${query.error.message}`
 
-  const dehydratedState = dehydrate(prefetchClient)
+    return html`
+      ${query.data.pages.map(
+        (page) => html`
+          ${page.projects.map((project) => html`<p>${project.name}</p>`)}
+        `,
+      )}
 
-  // The render client: hydrated with the same state, used for renderToString
-  const renderClient = makeQueryClient()
-  hydrate(renderClient, dehydratedState)
-
-  const appHtml = renderToString(
-    <QueryClientProvider client={renderClient}>
-      <App />
-    </QueryClientProvider>,
-  )
-
-  // Embed both the markup and the dehydrated state in the html you send down.
-  // Use a safe serializer here (see Serialization below), NOT JSON.stringify,
-  // since raw JSON.stringify output can break out of the <script> tag:
-  // e.g. `<div id="app">${appHtml}</div><script>window.__DEHYDRATED_STATE__ = ${serialize(dehydratedState)}</script>`
-  return { appHtml, dehydratedState }
+      <button
+        ?disabled=${!query.hasNextPage || query.isFetching}
+        @click=${() => this.projects.fetchNextPage()}
+      >
+        ${
+          query.isFetchingNextPage
+            ? 'Loading more...'
+            : query.hasNextPage
+              ? 'Load More'
+              : 'Nothing more to load'
+        }
+      </button>
+    `
+  }
 }
 ```
