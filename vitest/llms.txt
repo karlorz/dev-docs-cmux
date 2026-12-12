@@ -1,22 +1,8 @@
-### Provide value in global setup file
+### Initialize Browser Mode with vitest init browser
 
-Source: https://main.vitest.dev/api/advanced/test-project
+Source: https://main.vitest.dev/guide/browser/
 
-Example of using the 'provide' function in a global setup file to supply a custom value to tests. This method is available when the public API cannot be used.
-
-```javascript
-export default function setup({ provide }) {
-  provide('wsPort', 3000)
-}
-```
-
---------------------------------
-
-### Initialize browser mode with vitest init browser
-
-Source: https://main.vitest.dev/guide/browser
-
-Run the interactive setup command to install required dependencies and create browser configuration. Use the command for your package manager.
+Run the interactive setup command to install required dependencies and create browser configuration. Available for npm, yarn, pnpm, bun, and vlt package managers.
 
 ```bash
 npx vitest init browser
@@ -34,56 +20,793 @@ pnpx vitest init browser
 bunx vitest init browser
 ```
 
---------------------------------
-
-### Setup and cleanup with onCleanup
-
-Source: https://main.vitest.dev/guide/test-context
-
-Shows how to use onCleanup inside a fixture to register teardown logic that runs after the test completes. The example writes a temporary file and removes it in the cleanup callback.
-
-```ts
-import { test as baseTest } from 'vitest'
-
-export const test = baseTest
-  .extend('tempFile', async ({}, { onCleanup }) => {
-    const filePath = `/tmp/test-${Date.now()}.txt`
-    await fs.writeFile(filePath, 'test data')
-
-    // Register cleanup - runs after test completes
-    onCleanup(async () => {
-      await fs.unlink(filePath)
-    })
-
-    return filePath
-  })
+```bash
+vlx vitest init browser
 ```
 
 --------------------------------
 
-### beforeEach async setup example
+### Install Vitest with bun
 
-Source: https://main.vitest.dev/api/hooks
+Source: https://main.vitest.dev/guide/
 
-Example of using beforeEach to clear mocks and add testing data before each test run. The callback is async, so Vitest waits for it to complete before running the test.
+Install Vitest as a dev dependency using bun. Requires Vite >=v6.4.0 and Node >=v22.12.0.
 
-```ts
-import { beforeEach } from 'vitest'
+```bash
+bun add -D vitest
+```
 
-beforeEach(async () => {
-  // Clear mocks and add some testing data before each test run
-  await stopMocking()
-  await addUser({ name: 'John' })
+--------------------------------
+
+### Install Vitest with vlt
+
+Source: https://main.vitest.dev/guide/
+
+Install Vitest as a dev dependency using vlt. Requires Vite >=v6.4.0 and Node >=v22.12.0.
+
+```bash
+vlt install -D vitest
+```
+
+--------------------------------
+
+### Install Vitest with deno
+
+Source: https://main.vitest.dev/guide/
+
+Install Vitest as a dev dependency using deno. Requires Vite >=v6.4.0 and Node >=v22.12.0.
+
+```bash
+deno add -D vitest
+```
+
+--------------------------------
+
+### Install preview provider manually
+
+Source: https://main.vitest.dev/guide/browser/
+
+Install the preview provider for local testing. Note that the preview provider is not recommended for CI; use Playwright or WebdriverIO instead.
+
+```bash
+npm install -D vitest @vitest/browser-preview
+```
+
+```bash
+yarn add -D vitest vite @vitest/browser-preview
+```
+
+```bash
+pnpm add -D vitest @vitest/browser-preview
+```
+
+```bash
+bun add -D vitest @vitest/browser-preview
+```
+
+```bash
+vlt install -D vitest @vitest/browser-preview
+```
+
+--------------------------------
+
+### Vitest test output - Example of passing test
+
+Source: https://main.vitest.dev/guide/
+
+Example output printed by Vitest when running the test. Shows the test file, test name, and summary counts. Note: if using Bun, use bun run test instead of bun test to avoid Bun's own test runner.
+
+```text
+✓ sum.test.js (1)
+  ✓ adds 1 + 2 to equal 3
+
+Test Files  1 passed (1)
+     Tests  1 passed (1)
+  Start at  02:15:44
+  Duration  311ms
+```
+
+--------------------------------
+
+### Install Vitest UI package
+
+Source: https://main.vitest.dev/guide/ui
+
+Install the optional @vitest/ui package to enable Vitest UI features.
+
+```bash
+npm i -D @vitest/ui
+```
+
+--------------------------------
+
+### Using beforeEach and afterEach for per-test setup
+
+Source: https://main.vitest.dev/guide/learn/setup-teardown
+
+Use beforeEach and afterEach to reset state before and after every test, ensuring each test starts with a known state and preventing mutations from leaking between tests.
+
+```javascript
+import { afterEach, beforeEach, expect, test } from 'vitest'
+
+let items
+
+beforeEach(() => {
+  items = ['apple', 'banana', 'cherry']
+})
+
+afterEach(() => {
+  items = []
+})
+
+test('items starts with 3 fruits', () => {
+  expect(items).toHaveLength(3)
+})
+
+test('can remove an item', () => {
+  items.pop()
+  expect(items).toHaveLength(2)
+})
+
+test('can add an item', () => {
+  items.push('date')
+  expect(items).toHaveLength(4)
+  // beforeEach reset the array to 3 items before this test ran,
+  // proving that mutations from the previous test do not leak.
 })
 ```
 
 --------------------------------
 
-### One-Time Setup with beforeAll and afterAll
+### Install Vitest with yarn
+
+Source: https://main.vitest.dev/guide/
+
+Install Vitest and Vite as dev dependencies using yarn. Requires Vite >=v6.4.0 and Node >=v22.12.0.
+
+```bash
+yarn add -D vitest vite
+```
+
+--------------------------------
+
+### Install Vitest with pnpm
+
+Source: https://main.vitest.dev/guide/
+
+Install Vitest as a dev dependency using pnpm. Requires Vite >=v6.4.0 and Node >=v22.12.0.
+
+```bash
+pnpm add -D vitest
+```
+
+--------------------------------
+
+### Framework-specific browser mode configurations (React, Vue, Svelte, Solid, Marko, Qwik)
+
+Source: https://main.vitest.dev/guide/browser/
+
+Each configuration adds the framework's Vite plugin and enables browser mode with Playwright and Chromium. The Qwik example optionally includes SSR mode via testSSR().
+
+```ts
+import { defineConfig } from 'vitest/config'
+import react from '@vitejs/plugin-react'
+import { playwright } from '@vitest/browser-playwright'
+
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    browser: {
+      enabled: true,
+      provider: playwright(),
+      instances: [
+        { browser: 'chromium' },
+      ],
+    }
+  }
+})
+```
+
+```ts
+import { defineConfig } from 'vitest/config'
+import { playwright } from '@vitest/browser-playwright'
+import vue from '@vitejs/plugin-vue'
+
+export default defineConfig({
+  plugins: [vue()],
+  test: {
+    browser: {
+      enabled: true,
+      provider: playwright(),
+      instances: [
+        { browser: 'chromium' },
+      ],
+    }
+  }
+})
+```
+
+```ts
+import { defineConfig } from 'vitest/config'
+import { svelte } from '@sveltejs/vite-plugin-svelte'
+import { playwright } from '@vitest/browser-playwright'
+
+export default defineConfig({
+  plugins: [svelte()],
+  test: {
+    browser: {
+      enabled: true,
+      provider: playwright(),
+      instances: [
+        { browser: 'chromium' },
+      ],
+    }
+  }
+})
+```
+
+```ts
+import { defineConfig } from 'vitest/config'
+import solidPlugin from 'vite-plugin-solid'
+import { playwright } from '@vitest/browser-playwright'
+
+export default defineConfig({
+  plugins: [solidPlugin()],
+  test: {
+    browser: {
+      enabled: true,
+      provider: playwright(),
+      instances: [
+        { browser: 'chromium' },
+      ],
+    }
+  }
+})
+```
+
+```ts
+import { defineConfig } from 'vitest/config'
+import marko from '@marko/vite'
+import { playwright } from '@vitest/browser-playwright'
+
+export default defineConfig({
+  plugins: [marko()],
+  test: {
+    browser: {
+      enabled: true,
+      provider: playwright(),
+      instances: [
+        { browser: 'chromium' },
+      ],
+    }
+  }
+})
+```
+
+```ts
+import { defineConfig } from 'vitest/config'
+import { qwikVite } from '@builder.io/qwik/optimizer'
+import { playwright } from '@vitest/browser-playwright'
+
+// optional, run the tests in SSR mode
+import { testSSR } from 'vitest-browser-qwik/ssr-plugin'
+
+export default defineConfig({
+  plugins: [testSSR(), qwikVite()],
+  test: {
+    browser: {
+      enabled: true,
+      provider: playwright(),
+      instances: [{ browser: 'chromium' }]
+    },
+  },
+})
+```
+
+--------------------------------
+
+### Install Vitest with npm
+
+Source: https://main.vitest.dev/guide/
+
+Install Vitest as a dev dependency using npm. Requires Vite >=v6.4.0 and Node >=v22.12.0.
+
+```bash
+npm install -D vitest
+```
+
+--------------------------------
+
+### OpenTelemetry SDK setup and Vitest config example
+
+Source: https://main.vitest.dev/config/opentelemetry
+
+Shows a custom OpenTelemetry SDK file (otel.js) and the corresponding Vitest config (vitest.config.js) that enables OpenTelemetry and points to the SDK. The SDK file must expose a started SDK instance as default export; it is not transformed by Vitest.
+
+```js
+import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node'
+import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-proto'
+import { NodeSDK } from '@opentelemetry/sdk-node'
+
+const sdk = new NodeSDK({
+  serviceName: 'vitest',
+  traceExporter: new OTLPTraceExporter(),
+  instrumentations: [getNodeAutoInstrumentations()],
+})
+
+sdk.start()
+export default sdk
+```
+
+```js
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  test: {
+    openTelemetry: {
+      enabled: true,
+      sdkPath: './otel.js',
+    },
+  },
+})
+```
+
+--------------------------------
+
+### Install Playwright provider manually
+
+Source: https://main.vitest.dev/guide/browser/
+
+Install the Playwright provider for browser testing. Recommended for CI and local testing due to parallel execution support.
+
+```bash
+npm install -D vitest @vitest/browser-playwright
+```
+
+```bash
+yarn add -D vitest vite @vitest/browser-playwright
+```
+
+```bash
+pnpm add -D vitest @vitest/browser-playwright
+```
+
+```bash
+bun add -D vitest @vitest/browser-playwright
+```
+
+```bash
+vlt install -D vitest @vitest/browser-playwright
+```
+
+--------------------------------
+
+### Install WebdriverIO provider manually
+
+Source: https://main.vitest.dev/guide/browser/
+
+Install the WebdriverIO provider for browser testing using the WebDriver protocol. Suitable for local and CI testing.
+
+```bash
+npm install -D vitest @vitest/browser-webdriverio
+```
+
+```bash
+yarn add -D vitest vite @vitest/browser-webdriverio
+```
+
+```bash
+pnpm add -D vitest @vitest/browser-webdriverio
+```
+
+```bash
+bun add -D vitest @vitest/browser-webdriverio
+```
+
+```bash
+vlt install -D vitest @vitest/browser-webdriverio
+```
+
+--------------------------------
+
+### GraphQL Setup with MSW in Vitest setup file
+
+Source: https://main.vitest.dev/guide/mocking/requests
+
+Configures MSW's setupServer for GraphQL requests in a Vitest setup file. Uses `graphql.query` to mock a GraphQL query named 'ListPosts' and returns mock data via `HttpResponse.json`. The server is started with `onUnhandledRequest: 'error'` to throw on unhandled requests, and handlers are reset after each test for isolation.
+
+```javascript
+import { afterAll, afterEach, beforeAll } from 'vitest'
+import { setupServer } from 'msw/node'
+import { graphql, HttpResponse } from 'msw'
+
+const posts = [
+  {
+    userId: 1,
+    id: 1,
+    title: 'first post title',
+    body: 'first post body',
+  },
+  // ...
+]
+
+const graphqlHandlers = [
+  graphql.query('ListPosts', () => {
+    return HttpResponse.json({
+      data: { posts },
+    })
+  }),
+]
+
+const server = setupServer(...graphqlHandlers)
+
+// Start server before all tests
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+
+// Close server after all tests
+afterAll(() => server.close())
+
+// Reset handlers after each test for test isolation
+afterEach(() => server.resetHandlers())
+```
+
+--------------------------------
+
+### Setup file with afterEach hook in setupFile.ts
+
+Source: https://main.vitest.dev/guide/lifecycle
+
+A setup file that runs before each test file in the same process as tests. It registers an afterEach hook to perform cleanup after every test. Setup files run in parallel by default and rerun before each test file even if isolation is disabled.
+
+```TypeScript
+import { afterEach } from 'vitest'
+
+// Runs before each test file
+console.log('Setup file executing')
+
+// Register hooks that apply to all tests
+afterEach(() => {
+  cleanup()
+})
+```
+
+--------------------------------
+
+### Add .vitest directory to .gitignore
+
+Source: https://main.vitest.dev/guide/
+
+Recommended .gitignore entry to exclude Vitest reports and artifacts stored in the .vitest directory.
+
+```sh
+# Vitest reports and artifacts
+.vitest/
+```
+
+--------------------------------
+
+### HTTP Setup with MSW in Vitest setup file
+
+Source: https://main.vitest.dev/guide/mocking/requests
+
+Configures MSW's setupServer for HTTP requests in a Vitest setup file. Uses `http.get` to mock a REST endpoint and `HttpResponse.json` to return mock data. The server is started with `onUnhandledRequest: 'error'` to throw on unhandled requests, and handlers are reset after each test for isolation.
+
+```javascript
+import { afterAll, afterEach, beforeAll } from 'vitest'
+import { setupServer } from 'msw/node'
+import { http, HttpResponse } from 'msw'
+
+const posts = [
+  {
+    userId: 1,
+    id: 1,
+    title: 'first post title',
+    body: 'first post body',
+  },
+  // ...
+]
+
+export const restHandlers = [
+  http.get('https://rest-endpoint.example/path/to/posts', () => {
+    return HttpResponse.json(posts)
+  }),
+]
+
+const server = setupServer(...restHandlers)
+
+// Start server before all tests
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+
+// Close server after all tests
+afterAll(() => server.close())
+
+// Reset handlers after each test for test isolation
+afterEach(() => server.resetHandlers())
+```
+
+--------------------------------
+
+### Test with simulation examples from Keep row
+
+Source: https://main.vitest.dev/guide/recipes/simulation-setup
+
+Configures the test with a 'simulation' tag and an examples array containing the network entries from the 'Keep' row. The lost answer runs first on every run before the 100 runs with new seeds, and with the fix all 101 runs pass.
+
+```TypeScript
+test('the server stores each message 1 time', {
+  tags: 'simulation',
+  examples: [{ // [!code ++]
+    network: { // [!code ++]
+      $message: [/* the 8 entries of the `Keep` row */], // [!code ++]
+    }, // [!code ++]
+  }], // [!code ++]
+}, async ({ random }) => {
+  // ...
+})
+```
+
+--------------------------------
+
+### createRandom usage in global setup
+
+Source: https://main.vitest.dev/api/advanced/test-project
+
+Example of using createRandom in a global setup file to provide a value. Note: root config global setup runs for root project (empty name); for named projects, values differ from vi.createRandom in tests.
+
+```JavaScript
+export default function setup({ createRandom, provide }) {
+  provide('adminEmail', `admin-${createRandom('admin').uint32()}@example.com`)
+}
+```
+
+--------------------------------
+
+### Global setup and teardown in globalSetup.ts
+
+Source: https://main.vitest.dev/guide/lifecycle
+
+Defines global setup and teardown functions that run once before and after all tests. The setup function receives a project object and can share data with tests via project.provide(). Global setup runs in a different global scope from tests, so tests cannot access variables defined here directly.
+
+```TypeScript
+export function setup(project) {
+  // Runs once before all tests
+  console.log('Global setup')
+
+  // Share data with tests
+  project.provide('apiUrl', 'http://localhost:3000')
+}
+
+export function teardown() {
+  // Runs once after all tests
+  console.log('Global teardown')
+}
+```
+
+--------------------------------
+
+### Example output of vitest list --filesOnly
+
+Source: https://main.vitest.dev/guide/cli
+
+Sample output showing test file paths printed by `vitest list --filesOnly`.
+
+```txt
+tests/test1.test.ts
+tests/test2.test.ts
+```
+
+--------------------------------
+
+### Solid: render with @testing-library/solid and useParams
+
+Source: https://main.vitest.dev/guide/browser/
+
+Uses @testing-library/solid to render a Solid component with routes and verify the params are displayed. Requires the solid testing library and page.elementLocator.
+
+```tsx
+// based on @testing-library/solid API
+// https://testing-library.com/docs/solid-testing-library/api
+
+import { render } from '@testing-library/solid'
+
+it('uses params', async () => {
+  const App = () => (
+    <>
+      <Route
+        path="/ids/:id"
+        component={() => (
+          <p>
+            Id:
+            {useParams()?.id}
+          </p>
+        )}
+      />
+      <Route path="/" component={() => <p>Start</p>} />
+    </>
+  )
+  const { baseElement } = render(() => <App />, { location: 'ids/1234' })
+  const screen = page.elementLocator(baseElement)
+
+  await expect.screen(screen.getByText('Id: 1234')).toBeInTheDocument()
+})
+```
+
+--------------------------------
+
+### WebSocket Setup with MSW in Vitest setup file
+
+Source: https://main.vitest.dev/guide/mocking/requests
+
+Configures MSW's setupServer for WebSocket requests in a Vitest setup file. Uses `ws.link` to connect to a WebSocket endpoint and `chat.addEventListener` to handle connections and messages, echoing received messages back to the client. The server is started with `onUnhandledRequest: 'error'` to throw on unhandled requests, and handlers are reset after each test for isolation.
+
+```javascript
+import { afterAll, afterEach, beforeAll } from 'vitest'
+import { setupServer } from 'msw/node'
+import { ws } from 'msw'
+
+const chat = ws.link('wss://chat.example.com')
+
+const wsHandlers = [
+  chat.addEventListener('connection', ({ client }) => {
+    client.addEventListener('message', (event) => {
+      console.log('Received message from client:', event.data)
+      // Echo the received message back to the client
+      client.send(`Server received: ${event.data}`)
+    })
+  }),
+]
+
+const server = setupServer(...wsHandlers)
+
+// Start server before all tests
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+
+// Close server after all tests
+afterAll(() => server.close())
+
+// Reset handlers after each test for test isolation
+afterEach(() => server.resetHandlers())
+```
+
+--------------------------------
+
+### Shrunk example input for simulation failure
+
+Source: https://main.vitest.dev/guide/recipes/simulation-setup
+
+Shows the shrunk example input that reproduces the failure: the network loses the answer to 'delete' (the sixth entry), causing the client to resend and the server to store it twice. Each message has two entries: the message and its answer.
+
+```TypeScript
+examples: [{
+  network: {
+    $message: [
+      { lost: false, delay: 1 },
+      { lost: false, delay: 1 },
+      { lost: false, delay: 1 },
+      { lost: false, delay: 1 },
+      { lost: false, delay: 1 },
+      { lost: true, delay: 1 },
+      { lost: false, delay: 1 },
+      { lost: false, delay: 1 },
+    ],
+  },
+}]
+```
+
+--------------------------------
+
+### Marko: render with @marko/testing-library and snapshot
+
+Source: https://main.vitest.dev/guide/browser/
+
+Uses @marko/testing-library to render a Marko component and verify the message, including an inline snapshot. Requires the marko testing library and the greeting.marko component.
+
+```ts
+// based on @testing-library/marko API
+// https://testing-library.com/docs/marko-testing-library/api
+
+import { render, screen } from '@marko/testing-library'
+import Greeting from './greeting.marko'
+
+test('renders a message', async () => {
+  const { baseElement } = await render(Greeting, { name: 'Marko' })
+  const screen = page.elementLocator(baseElement)
+  await expect.element(screen.getByText(/Marko/)).toBeInTheDocument()
+  expect(container.firstChild).toMatchInlineSnapshot(`
+    <h1>Hello, Marko!</h1>
+  `)
+})
+```
+
+--------------------------------
+
+### Example output of vitest list
+
+Source: https://main.vitest.dev/guide/cli
+
+Sample output showing test names printed by `vitest list` with the `-t` filter.
+
+```txt
+describe > some-test
+describe > some-test > test 1
+describe > some-test > test 2
+```
+
+--------------------------------
+
+### OpenTelemetry SDK setup (otel.js)
+
+Source: https://main.vitest.dev/guide/open-telemetry
+
+Create an SDK module that exports the NodeSDK instance as default. Vitest will not call start automatically, so call sdk.start() in the module. Use .js extension for compatibility.
+
+```javascript
+import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node'
+import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-proto'
+import { NodeSDK } from '@opentelemetry/sdk-node'
+
+const sdk = new NodeSDK({
+  serviceName: 'vitest',
+  traceExporter: new OTLPTraceExporter(),
+  instrumentations: [getNodeAutoInstrumentations()],
+})
+
+sdk.start()
+export default sdk
+```
+
+--------------------------------
+
+### Vitest run output with time metrics
+
+Source: https://main.vitest.dev/guide/profiling-test-performance
+
+Example output from running Vitest, showing time metrics for transform, setup, import, tests, and environment. Use to understand the reported metrics.
+
+```bash
+RUN  v2.1.1 /x/vitest/examples/profiling
+
+✓ test/prime-number.test.ts (1) 4517ms
+  ✓ generate prime number 4517ms
+
+Test Files  1 passed (1)
+     Tests  1 passed (1)
+  Start at  09:32:53
+  Duration  4.80s (transform 44ms, setup 0ms, import 35ms, tests 4.52s, environment 0ms)
+  # Time metrics ^^
+```
+
+--------------------------------
+
+### Qwik: render and test greeting button
+
+Source: https://main.vitest.dev/guide/browser/
+
+Uses vitest-browser-qwik to render a Qwik component and verify a greeting appears after clicking. Also mentions renderSSR and renderHook are available.
+
+```tsx
+import { render } from 'vitest-browser-qwik'
+import Greeting from './greeting'
+
+test('greeting appears on click', async () => {
+  // renderSSR and renderHook are also available
+  const screen = render(<Greeting />)
+
+  const button = screen.getByRole('button')
+  await button.click()
+  const greeting = screen.getByText(/hello world/iu)
+
+  await expect.element(greeting).toBeInTheDocument()
+})
+```
+
+--------------------------------
+
+### Using beforeAll and afterAll for one-time setup
 
 Source: https://main.vitest.dev/guide/learn/setup-teardown
 
-Use beforeAll and afterAll for expensive one-time setup, such as connecting to a database. The connection is created once, shared across all tests in the file, and closed after the file finishes. This avoids repeating costly setup for every test.
+Use beforeAll and afterAll for expensive setup that should run once per file, such as connecting to a database. The connection is created once, shared across tests, and closed after all tests finish.
 
 ```javascript
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -111,424 +834,54 @@ test('can query products', async () => {
 
 --------------------------------
 
-### OpenTelemetry SDK setup and Vitest configuration
+### Replay log output from shrunk input
 
-Source: https://main.vitest.dev/config/experimental
+Source: https://main.vitest.dev/guide/seeded-tests/debugging
 
-Shows how to set up OpenTelemetry with Vitest. The otel.js file creates and starts a NodeSDK instance and exports it as the default export; vitest.config.js enables the experimental.openTelemetry option and points sdkPath to that file. The sdkPath is resolved relative to the project root and is not transformed by Vitest.
+Example output from replaying the shrunk input of A Full Simulation Setup. Shows the deterministic sequence of arrival and loss events with fake clock timestamps.
 
-```js
-import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node'
-import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-proto'
-import { NodeSDK } from '@opentelemetry/sdk-node'
-
-const sdk = new NodeSDK({
-  serviceName: 'vitest',
-  traceExporter: new OTLPTraceExporter(),
-  instrumentations: [getNodeAutoInstrumentations()],
-})
-
-sdk.start()
-export default sdk
-```
-
-```js
-import { defineConfig } from 'vitest/config'
-
-export default defineConfig({
-  test: {
-    experimental: {
-      openTelemetry: {
-        enabled: true,
-        sdkPath: './otel.js',
-      },
-    },
-  },
-})
+```Plain Text
+0ms arrives in 1ms
+1ms arrives in 1ms
+2ms arrives in 1ms
+3ms arrives in 1ms
+4ms arrives in 1ms
+5ms lost
+204ms arrives in 1ms
+205ms arrives in 1ms
 ```
 
 --------------------------------
 
-### vi.defineHelper example output
+### Registering fast-check adapter in vitest.setup.ts
 
 Source: https://main.vitest.dev/api/vi
 
-Example output from the vi.defineHelper example, showing the error stack trace pointing to the call site.
-
-```js
-FAIL  example.test.ts > example
-AssertionError: expected 'left' to deeply equal 'right'
-
-Expected: "right"
-Received: "left"
-
- ❯ example.test.ts:8:3
-      7| test('example', () => {
-      8|   assertPair('left', 'right')
-       |   ^
-      9| })
-```
-
---------------------------------
-
-### Suite location example
-
-Source: https://main.vitest.dev/api/advanced/test-suite
-
-Example showing how the location of a suite is defined, with the suite starting at line 3, column 1.
+Example setup file that registers a fast-check adapter. generate and shrink must be synchronous and deterministic; without shrink, shrinking only changes numbers read by generate.
 
 ```typescript
-import { describe } from 'vitest'
+import fc from 'fast-check'
+import { vi } from 'vitest'
 
-describe('the validation works correctly', () => {
-  // ...
-})
-```
-
---------------------------------
-
-### Vitest run output with time metrics
-
-Source: https://main.vitest.dev/guide/profiling-test-performance
-
-Example output from running Vitest, showing the time metrics reported for each test file and the overall run. The metrics include transform, setup, import, tests, and environment times.
-
-```bash
-RUN  v2.1.1 /x/vitest/examples/profiling
-
-✓ test/prime-number.test.ts (1) 4517ms
-  ✓ generate prime number 4517ms
-
-Test Files  1 passed (1)
-     Tests  1 passed (1)
-  Start at  09:32:53
-  Duration  4.80s (transform 44ms, setup 0ms, import 35ms, tests 4.52s, environment 0ms)
-  # Time metrics ^^
-
-```
-
---------------------------------
-
-### Global setup and teardown functions in globalSetup.ts
-
-Source: https://main.vitest.dev/guide/lifecycle
-
-Defines a global setup file that runs once before all tests. The setup function can share data with tests via project.provide(), and the teardown function runs after all tests complete.
-
-```ts
-export function setup(project) {
-  // Runs once before all tests
-  console.log('Global setup')
-
-  // Share data with tests
-  project.provide('apiUrl', 'http://localhost:3000')
-}
-
-export function teardown() {
-  // Runs once after all tests
-  console.log('Global teardown')
-}
-```
-
---------------------------------
-
-### globalSetup with named exports (setup/teardown)
-
-Source: https://main.vitest.dev/config/globalsetup
-
-Defines a global setup file using named exports 'setup' and 'teardown'. The setup function receives a test project as its first argument. Teardown runs after all test files finish, or before process exit in watch mode.
-
-```js
-export function setup(project) {
-  console.log('setup')
-}
-
-export function teardown() {
-  console.log('teardown')
-}
-```
-
---------------------------------
-
-### onTestRunStart example reporter
-
-Source: https://main.vitest.dev/api/advanced/reporters
-
-Example implementation of onTestRunStart that logs the number of test files scheduled to run. The specifications array is readonly and informational only.
-
-```ts
-import type { Reporter, TestSpecification } from 'vitest/node'
-
-class MyReporter implements Reporter {
-  onTestRunStart(specifications: TestSpecification[]) {
-    console.log(specifications.length, 'test files will run')
-  }
-}
-
-export default new MyReporter()
-```
-
---------------------------------
-
-### Configure setupFiles in vitest.config.js and extend expect in test/setup.js
-
-Source: https://main.vitest.dev/guide/learn/setup-teardown
-
-Configure Vitest to run a setup file before every test file. The setup file extends the expect API with custom matchers. Setup files run in a separate phase before test collection, unlike beforeAll which runs once per file.
-
-```js
-import { defineConfig } from 'vitest/config'
-
-export default defineConfig({
-  test: {
-    setupFiles: ['./test/setup.js'],
+vi.addRandomAdapter({
+  label: 'fast-check',
+  test: (value): value is fc.Arbitrary<unknown> => value instanceof fc.Arbitrary,
+  generate: (arbitrary, random) => {
+    // ...
+  },
+  shrink: (arbitrary, value, context) => {
+    // ...
   },
 })
 ```
 
-```js
-// This runs before every test file
-import { expect } from 'vitest'
-import { customMatchers } from './custom-matchers.js'
-
-expect.extend(customMatchers)
-```
-
 --------------------------------
 
-### Setup file with global initialization guard
-
-Source: https://main.vitest.dev/config/setupfiles
-
-Use this setup file to run initialization logic once per test file when isolation is disabled. It checks a global flag to avoid repeating heavy setup, resets hooks with afterEach, and sets a global variable for tests.
-
-```ts
-import { config } from '@some-testing-lib'
-
-if (!globalThis.setupInitialized) {
-  config.plugins = [myCoolPlugin]
-  computeHeavyThing()
-  globalThis.setupInitialized = true
-}
-
-// hooks reset before each test file
-afterEach(() => {
-  cleanup()
-})
-
-globalThis.resetBeforeEachTest = true
-```
-
---------------------------------
-
-### Install WebdriverIO provider
-
-Source: https://main.vitest.dev/guide/browser
-
-Install the WebdriverIO provider for running tests locally using the WebDriver protocol.
-
-```bash
-npm install -D vitest @vitest/browser-webdriverio
-```
-
-```bash
-yarn add -D vitest vite @vitest/browser-webdriverio
-```
-
-```bash
-pnpm add -D vitest @vitest/browser-webdriverio
-```
-
-```bash
-bun add -D vitest @vitest/browser-webdriverio
-```
-
---------------------------------
-
-### TAP flat reporter output example
-
-Source: https://main.vitest.dev/guide/reporters
-
-Example TAP flat report output showing test suites as a flat list.
-
-```bash
-TAP version 13
-1..2
-not ok 1 - __tests__/test-file-1.test.ts > first test file > 2 + 2 should equal 4 # time=11.00ms
-    ---
-    error:
-        name: "AssertionError"
-        message: "expected 5 to be 4 // Object.is equality"
-    at: "/root-directory/__tests__/test-file-1.test.ts:20:28"
-    actual: "5"
-    expected: "4"
-    ...
-ok 2 - __tests__/test-file-1.test.ts > first test file > 4 - 2 should equal 2 # time=0.00ms
-```
-
---------------------------------
-
-### Example module with answer import
-
-Source: https://main.vitest.dev/guide/mocking/modules
-
-Example module that imports and calls the `answer` function. Used to demonstrate mocking behavior in Vitest.
-
-```ts
-import { answer } from './example.js'
-
-export function question() {
-  if (answer() === 42) {
-    return 'Ultimate Question of Life, the Universe, and Everything'
-  }
-
-  return 'Unknown Question'
-}
-```
-
---------------------------------
-
-### Example output of vitest list
-
-Source: https://main.vitest.dev/guide/cli
-
-Example output of the 'vitest list' command showing the hierarchical test names.
-
-```txt
-describe > some-test
-describe > some-test > test 1
-describe > some-test > test 2
-```
-
---------------------------------
-
-### vi.runOnlyPendingTimersAsync example
-
-Source: https://main.vitest.dev/api/vi
-
-Example usage of vi.runOnlyPendingTimersAsync. It sets up timers and then awaits the method, logging 2, 3, 3, 1 in that order.
-
-```ts
-setTimeout(() => {
-  console.log(1)
-}, 100)
-setTimeout(() => {
-  Promise.resolve().then(() => {
-    console.log(2)
-    setInterval(() => {
-      console.log(3)
-    }, 40)
-  })
-}, 10)
-
-await vi.runOnlyPendingTimersAsync()
-
-// log: 2
-// log: 3
-// log: 3
-// log: 1
-```
-
---------------------------------
-
-### Install Vitest UI with npm
-
-Source: https://main.vitest.dev/guide/ui
-
-Install the optional Vitest UI package as a dev dependency.
-
-```bash
-npm i -D @vitest/ui
-```
-
---------------------------------
-
-### vi.setConfig example
-
-Source: https://main.vitest.dev/api/vi
-
-Example of vi.setConfig with supported options. Only options that affect the current test file are supported; sequence only supports hooks.
-
-```ts
-vi.setConfig({
-  allowOnly: true,
-  testTimeout: 10_000,
-  hookTimeout: 10_000,
-  clearMocks: true,
-  restoreMocks: true,
-  fakeTimers: {
-    now: new Date(2021, 11, 19),
-    // supports the whole object
-  },
-  maxConcurrency: 10,
-  sequence: {
-    hooks: 'stack'
-    // supports only "sequence.hooks"
-  }
-})
-```
-
---------------------------------
-
-### Example output of vitest list --filesOnly
-
-Source: https://main.vitest.dev/guide/cli
-
-Example output of 'vitest list --filesOnly' showing the test file paths.
-
-```txt
-tests/test1.test.ts
-tests/test2.test.ts
-```
-
---------------------------------
-
-### TAP reporter output example
-
-Source: https://main.vitest.dev/guide/reporters
-
-Example TAP report output showing nested test suite hierarchy.
-
-```bash
-TAP version 13
-1..1
-not ok 1 - __tests__/test-file-1.test.ts # time=14.00ms {
-    1..1
-    not ok 1 - first test file # time=13.00ms {
-        1..2
-        not ok 1 - 2 + 2 should equal 4 # time=11.00ms
-            ---
-            error:
-                name: "AssertionError"
-                message: "expected 5 to be 4 // Object.is equality"
-            at: "/root-directory/__tests__/test-file-1.test.ts:20:28"
-            actual: "5"
-            expected: "4"
-            ...
-        ok 2 - 4 - 2 should equal 2 # time=1.00ms
-    }
-}
-```
-
---------------------------------
-
-### Install Vitest with bun
-
-Source: https://main.vitest.dev/guide/index
-
-Install Vitest as a development dependency using bun. Requires Vite >=v6.4.0 and Node >=v22.12.0.
-
-```bash
-bun add -D vitest
-```
-
---------------------------------
-
-### Different setups with provide and setupFiles
+### Different setups with per-instance config and test file
 
 Source: https://main.vitest.dev/guide/browser/multiple-setups
 
-Configuration and test file for running the same browser with different setups. The first instance runs `./ratio-setup.ts` and injects `ratio: 1`, the second injects `ratio: 2`; the test uses `inject('ratio')` and expects the product with `globalSetupModifier` to be 14. Custom `name` values are required when reusing the same browser name.
+Define multiple instances of the same browser with different configurations. The first instance runs a setup file and provides a ratio of 1, while the second provides a ratio of 2. The test file injects the ratio and multiplies it by a global setup modifier. A custom name is required when using the same browser name to avoid project name conflicts.
 
 ```ts
 import { defineConfig } from 'vitest/config'
@@ -573,118 +926,120 @@ test('ratio works', () => {
 
 --------------------------------
 
-### assert.notIncludeDeepOrderedMembers example
+### Interact with userEvent and locator.fill
 
-Source: https://main.vitest.dev/api/assert
+Source: https://main.vitest.dev/guide/browser/
 
-Asserts that `subset` is not included in `superset` in the same order starting from the first element, using deep equality. The example shows three failing cases: different values, reversed order, and a subset that starts at the second element.
+Demonstrates two ways to fill an input: using `userEvent.fill` from `vitest/browser` or the locator's `.fill` method. Both target the input by label.
+
+```typescript
+import { page, userEvent } from 'vitest/browser'
+await userEvent.fill(page.getByLabelText(/username/i), 'Alice')
+// or just locator.fill
+await page.getByLabelText(/username/i).fill('Alice')
+```
+
+--------------------------------
+
+### Lit: render and test greeting button
+
+Source: https://main.vitest.dev/guide/browser/
+
+Uses vitest-browser-lit to render a Lit component and verify a greeting appears after clicking. Requires the greeter-button component and lit.
 
 ```ts
-import { assert, test } from 'vitest'
+import { render } from 'vitest-browser-lit'
+import { html } from 'lit'
+import './greeter-button'
 
-test('assert.includeDeepOrderedMembers', () => {
-  assert.notIncludeDeepOrderedMembers([{ a: 1 }, { b: 2 }, { c: 3 }], [{ a: 1 }, { f: 5 }], 'not include deep ordered members')
-  assert.notIncludeDeepOrderedMembers([{ a: 1 }, { b: 2 }, { c: 3 }], [{ b: 2 }, { a: 1 }], 'not include deep ordered members')
-  assert.notIncludeDeepOrderedMembers([{ a: 1 }, { b: 2 }, { c: 3 }], [{ b: 2 }, { c: 3 }], 'not include deep ordered members')
+test('greeting appears on click', async () => {
+  const screen = render(html`<greeter-button name="World"></greeter-button>`)
+
+  const button = screen.getByRole('button')
+  await button.click()
+  const greeting = screen.getByText(/hello world/iu)
+
+  await expect.element(greeting).toBeInTheDocument()
 })
 ```
 
 --------------------------------
 
-### Install Playwright provider
+### Configure setupFiles in vitest.config.js
 
-Source: https://main.vitest.dev/guide/browser
+Source: https://main.vitest.dev/guide/learn/setup-teardown
 
-Install the Playwright provider for browser testing. Recommended for CI and local testing because it supports parallel execution.
+Points Vitest to a setup file that runs before every test file. Use for polyfills, global configuration, or custom matchers. The setup file runs in a separate phase before test collection.
 
-```bash
-npm install -D vitest @vitest/browser-playwright
+```JavaScript
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  test: {
+    setupFiles: ['./test/setup.js'],
+  },
+})
 ```
 
-```bash
-yarn add -D vitest vite @vitest/browser-playwright
-```
+```JavaScript
+// This runs before every test file
+import { expect } from 'vitest'
+import { customMatchers } from './custom-matchers.js'
 
-```bash
-pnpm add -D vitest @vitest/browser-playwright
-```
-
-```bash
-bun add -D vitest @vitest/browser-playwright
-```
-
---------------------------------
-
-### Install Vitest with deno
-
-Source: https://main.vitest.dev/guide/index
-
-Install Vitest as a development dependency using deno. Requires Vite >=v6.4.0 and Node >=v22.12.0.
-
-```bash
-deno add -D vitest
+expect.extend(customMatchers)
 ```
 
 --------------------------------
 
-### Install preview provider
+### Get test modules after running tests
 
-Source: https://main.vitest.dev/guide/browser
+Source: https://main.vitest.dev/guide/advanced/
 
-Install the preview provider for local development. Note that the preview provider is not recommended for CI; use Playwright or WebdriverIO instead.
+TypeScript example showing how to retrieve test results via vitest.state.getTestModules() after starting tests. The returned array contains TestModule instances.
 
-```bash
-npm install -D vitest @vitest/browser-preview
-```
+```ts
+import type { TestModule } from 'vitest/node'
 
-```bash
-yarn add -D vitest vite @vitest/browser-preview
-```
+const vitest = await startVitest()
 
-```bash
-pnpm add -D vitest @vitest/browser-preview
-```
-
-```bash
-bun add -D vitest @vitest/browser-preview
+console.log(vitest.state.getTestModules()) // [TestModule]
 ```
 
 --------------------------------
 
-### createVitest usage example
+### Return cleanup function from beforeEach
 
-Source: https://main.vitest.dev/guide/advanced
+Source: https://main.vitest.dev/guide/learn/setup-teardown
 
-JavaScript example showing how to import and call createVitest from 'vitest/node'. It creates a Vitest instance with watch disabled.
+Return a cleanup function from a beforeEach callback; Vitest calls it after each test. Useful when setup and teardown are closely related.
 
-```js
-import { createVitest } from 'vitest/node'
+```javascript
+import { beforeEach } from 'vitest'
 
-const vitest = await createVitest('test', {
-  watch: false,
+beforeEach(() => {
+  const server = startServer()
+  return () => {
+    server.close()
+  }
 })
 ```
 
 --------------------------------
 
-### Example DOM for getByRole
+### Control comment to set environment for a specific file
 
-Source: https://main.vitest.dev/api/browser/locators
+Source: https://main.vitest.dev/guide/environment
 
-Example DOM structure used to demonstrate locating elements by their implicit ARIA roles.
+Use a comment starting with @vitest-environment followed by the environment name to override the global environment for a specific test file. This example sets the environment to jsdom, allowing access to browser APIs like window.
 
-```html
-<h3>Sign up</h3>
-<label>
-  Login
-  <input type="text" />
-</label>
-<label>
-  Password
-  <input type="password" />
-</label>
-<br/>
-<button>Submit</button>
+```TypeScript
+// @vitest-environment jsdom
+
+import { expect, test } from 'vitest'
+
+test('test', () => {
+  expect(typeof window).not.toBe('undefined')
+})
 ```
 
 --------------------------------
@@ -693,7 +1048,7 @@ Example DOM structure used to demonstrate locating elements by their implicit AR
 
 Source: https://main.vitest.dev/guide/cli
 
-Sets up project configuration for the browser environment. Currently only supports the 'browser' value.
+Run `vitest init browser` to set up project configuration for the browser environment. Currently only the `browser` value is supported.
 
 ```bash
 vitest init browser
@@ -701,317 +1056,374 @@ vitest init browser
 
 --------------------------------
 
-### Suite ID format example
+### createCLI usage example
 
-Source: https://main.vitest.dev/api/advanced/test-suite
+Source: https://main.vitest.dev/guide/advanced/
 
-Example of a suite ID format. The ID is deterministic, based on project name, module ID, and suite order. Do not parse the ID; it can have a minus at the start.
-
-```text
-1223128da3_0_0_0
-^^^^^^^^^^ the file hash
-           ^ suite index
-             ^ nested suite index
-               ^ test index
-```
-
---------------------------------
-
-### assert.includeDeepOrderedMembers example
-
-Source: https://main.vitest.dev/api/assert
-
-Asserts that `subset` is included in `superset` in the same order starting from the first element, using deep equality. The example passes because [{ a: 1 }, { b: 2 }] is a deep ordered subset of the superset.
+Shows how to import and use createCLI from 'vitest/node' to obtain the raw CLI parser.
 
 ```ts
-import { assert, test } from 'vitest'
+import { createCLI } from 'vitest/node'
 
-test('assert.includeDeepOrderedMembers', () => {
-  assert.includeDeepOrderedMembers([{ a: 1 }, { b: 2 }, { c: 3 }], [{ a: 1 }, { b: 2 }], 'include deep ordered members')
-})
+const cli = createCLI()
 ```
 
 --------------------------------
 
-### createVitest
+### Provide value in global setup file
 
-Source: https://main.vitest.dev/guide/advanced
+Source: https://main.vitest.dev/api/advanced/test-project
 
-Creates a Vitest instance without starting tests or validating installed packages. Returns the same Vitest instance as startVitest.
-
-```APIDOC
-## createVitest
-
-### Description
-Creates a Vitest instance without starting tests or validating installed packages. Returns the same Vitest instance as startVitest.
-
-### Method
-createVitest
-
-### Signature
-```ts
-function createVitest(
-  options: CliOptions,
-  viteOverrides: ViteUserConfig = {},
-  vitestOptions: VitestOptions = {},
-): Promise<Vitest>
-```
-
-### Parameters
-- **options** (CliOptions) - Required - CLI options for Vitest.
-- **viteOverrides** (ViteUserConfig) - Optional - Vite configuration overrides.
-- **vitestOptions** (VitestOptions) - Optional - Additional Vitest options.
-
-### Returns
-- **Promise<Vitest>** - A promise that resolves to a Vitest instance.
-
-### Example
-```js
-import { createVitest } from 'vitest/node'
-
-const vitest = await createVitest('test', {
-  watch: false,
-})
-```
-```
-
---------------------------------
-
-### createVitest function signature
-
-Source: https://main.vitest.dev/guide/advanced
-
-TypeScript signature for createVitest. It returns a Promise<Vitest> and does not start tests or validate installed packages.
-
-```ts
-function createVitest(
-  options: CliOptions,
-  viteOverrides: ViteUserConfig = {},
-  vitestOptions: VitestOptions = {},
-): Promise<Vitest>
-```
-
---------------------------------
-
-### assert.notIncludeOrderedMembers example
-
-Source: https://main.vitest.dev/api/assert
-
-Asserts that `subset` is not included in `superset` in the same order starting from the first element, using strict equality (===). The example shows two failing cases: [2, 1] and [2, 3] are not ordered subsets of [1, 2, 3].
-
-```ts
-import { assert, test } from 'vitest'
-
-test('assert.notIncludeOrderedMembers', () => {
-  assert.notIncludeOrderedMembers([1, 2, 3], [2, 1], 'not include ordered members')
-  assert.notIncludeOrderedMembers([1, 2, 3], [2, 3], 'not include ordered members')
-})
-```
-
---------------------------------
-
-### start
-
-Source: https://main.vitest.dev/api/advanced/vitest
-
-Initializes reporters, coverage provider, and runs tests with optional filters.
-
-```APIDOC
-## start
-
-### Description
-Initializes reporters, the coverage provider, and runs tests. Accepts string filters to match test files, same as CLI filters.
-
-### Method
-start
-
-### Signature
-`function start(filters?: string[]): Promise<TestRunResult>`
-
-### Parameters
-- **filters** (string[]) - Optional - Filters to match test files.
-
-### Returns
-- **Promise<TestRunResult>** - Resolves when tests complete.
-
-### Notes
-- Should not be called if `vitest.standalone()` is also invoked.
-- Use `runTestSpecifications` or `rerunTestSpecifications` instead if tests need to run after Vitest was initialized.
-- Called automatically by `startVitest` if `config.mergeReports` and `config.standalone` are not set.
-```
-
---------------------------------
-
-### Using asLocator()
-
-Source: https://main.vitest.dev/api/browser/locators
-
-Example of using asLocator() to get a human-readable locator string. The returned string is for diagnostic output only and should not be used to query elements.
-
-```ts
-import { page } from 'vitest/browser'
-
-const button = page.getByRole('button', { name: 'Submit' })
-button.asLocator() // "getByRole('button', { name: 'Submit' })"
-```
-
---------------------------------
-
-### globalSetup with default export returning teardown
-
-Source: https://main.vitest.dev/config/globalsetup
-
-Defines a global setup file using a default function that returns a teardown function. The setup function receives a test project as its first argument. Teardown runs after all test files finish, or before process exit in watch mode.
+Shows how to use the `provide` method in a global setup file. The setup function receives `provide` and can supply values like `wsPort` to tests.
 
 ```js
-export default function setup(project) {
-  console.log('setup')
-
-  return function teardown() {
-    console.log('teardown')
-  }
+export default function setup({ provide }) {
+  provide('wsPort', 3000)
 }
 ```
 
 --------------------------------
 
-### Worker-scoped fixture for expensive setup
+### Type-Safe Scope Access with Object Syntax
 
 Source: https://main.vitest.dev/guide/test-context
 
-Worker-scoped fixtures are initialized once per worker process. This example loads an expensive configuration once and shares it across tests in the same worker.
+Use the object syntax with $worker, $file, and $test keys to explicitly declare fixture scopes and get compile-time safety. The example defines worker-scoped config, file-scoped database, and test-scoped user fixtures, with proper setup/teardown.
 
 ```ts
-const test = baseTest
-  .extend('config', { scope: 'worker' }, () => {
-    return await loadExpensiveConfig()
+const test = baseTest.extend<{
+  $worker: { config: Config }
+  $file: { database: Database }
+  $test: { user: User }
+}>({
+  config: [async ({}, use) => {
+    await use(loadConfig())
+  }, { scope: 'worker' }],
+
+  database: [async ({ config }, use) => {
+    const db = await createDatabase(config)
+    await use(db)
+    await db.close()
+  }, { scope: 'file' }],
+
+  user: async ({ database }, use) => {
+    const user = await database.createUser()
+    await use(user)
+    await database.deleteUser(user.id)
+  },
+})
+```
+
+--------------------------------
+
+### Setup and Cleanup with onCleanup (tempFile fixture)
+
+Source: https://main.vitest.dev/guide/test-context
+
+Registers teardown logic via onCleanup that runs after the fixture's scope ends. The callback can only be called once per fixture.
+
+```TypeScript
+import { test as baseTest } from 'vitest'
+
+export const test = baseTest
+  .extend('tempFile', async ({}, { onCleanup }) => {
+    const filePath = `/tmp/test-${Date.now()}.txt`
+    await fs.writeFile(filePath, 'test data')
+
+    // Register cleanup - runs after test completes
+    onCleanup(async () => {
+      await fs.unlink(filePath)
+    })
+
+    return filePath
   })
 ```
 
 --------------------------------
 
-### GraphQL Setup with MSW
+### onTestRunStart example implementation
 
-Source: https://main.vitest.dev/guide/mocking/requests
+Source: https://main.vitest.dev/api/advanced/reporters
 
-Sets up an MSW server in a Vitest setup file to mock GraphQL queries. Uses `graphql.query` and `HttpResponse.json` to return mock data, and configures `onUnhandledRequest: 'error'` to throw on unhandled requests.
+Example reporter implementing onTestRunStart. Logs the number of test files that will run. Import types from 'vitest/node'.
 
-```js
-import { afterAll, afterEach, beforeAll } from 'vitest'
-import { setupServer } from 'msw/node'
-import { graphql, HttpResponse } from 'msw'
+```ts
+import type { Reporter, TestSpecification } from 'vitest/node'
 
-const posts = [
-  {
-    userId: 1,
-    id: 1,
-    title: 'first post title',
-    body: 'first post body',
-  },
-  // ...
-]
+class MyReporter implements Reporter {
+  onTestRunStart(specifications: TestSpecification[]) {
+    console.log(specifications.length, 'test files will run')
+  }
+}
 
-const graphqlHandlers = [
-  graphql.query('ListPosts', () => {
-    return HttpResponse.json({
-      data: { posts },
-    })
-  }),
-]
-
-const server = setupServer(...graphqlHandlers)
-
-// Start server before all tests
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-
-// Close server after all tests
-afterAll(() => server.close())
-
-// Reset handlers after each test for test isolation
-afterEach(() => server.resetHandlers())
+export default new MyReporter()
 ```
 
 --------------------------------
 
-### Provide custom value from Node.js API
+### Define browser instances with inherited root config
 
-Source: https://main.vitest.dev/api/advanced/test-project
+Source: https://main.vitest.dev/config/browser/instances
 
-Example of using 'project.provide' from a Node.js script to set a custom value before starting Vitest. The value is validated with structuredClone before storage.
+Shows how to define multiple browser setups via the `instances` array. Each instance inherits options from the root config, such as `setupFile` and `testerHtmlPath`, unless overridden. The example includes a comment noting that `testerHtmlPath` is implicitly inherited from the root config.
+
+```TypeScript
+export default defineConfig({
+  test: {
+    setupFile: ['./root-setup-file.js'],
+    browser: {
+      enabled: true,
+      testerHtmlPath: './custom-path.html',
+      instances: [
+        {
+          // will have both setup files: "root" and "browser"
+          setupFile: ['./browser-setup-file.js'],
+          // implicitly has "testerHtmlPath" from the root config // [!code warning]
+          // testerHtmlPath: './custom-path.html', // [!code warning]
+        },
+      ],
+    },
+  },
+})
+```
+
+--------------------------------
+
+### CLI example for multiple reporters
+
+Source: https://main.vitest.dev/config/reporters
+
+Shows how to specify multiple reporters via the CLI using the --reporter flag.
+
+```bash
+vitest --reporter=github-actions --reporter=junit
+```
+
+--------------------------------
+
+### Verbose reporter example output
+
+Source: https://main.vitest.dev/guide/reporters
+
+Example output of the verbose reporter, showing each test case with its file and test name.
+
+```bash
+✓ __tests__/file1.test.ts > first test file > 2 + 2 should equal 4 1ms
+✓ __tests__/file1.test.ts > first test file > 4 - 2 should equal 2 1ms
+✓ __tests__/file2.test.ts > second test file > 1 + 1 should equal 2 1ms
+✓ __tests__/file2.test.ts > second test file > 2 - 1 should equal 1 1ms
+
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Start at  12:34:32
+   Duration  1.26s (transform 35ms, setup 1ms, collect 90ms, tests 1.47s, environment 0ms, prepare 267ms)
+```
+
+--------------------------------
+
+### JUnit XML report example
+
+Source: https://main.vitest.dev/guide/reporters
+
+Example of a JUnit XML report generated by the junit reporter, showing nested testsuites, testsuite, and testcase tags with failure details.
+
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="2" failures="1" errors="0" time="0.503">
+    <testsuite name="__tests__/test-file-1.test.ts" timestamp="2023-10-19T17:41:58.580Z" hostname="My-Computer.local" tests="2" failures="1" errors="0" skipped="0" time="0.013">
+        <testcase classname="__tests__/test-file-1.test.ts" name="first test file &gt; 2 + 2 should equal 4" time="0.01">
+            <failure message="expected 5 to be 4 // Object.is equality" type="AssertionError">
+AssertionError: expected 5 to be 4 // Object.is equality
+ ❯ __tests__/test-file-1.test.ts:20:28
+            </failure>
+        </testcase>
+        <testcase classname="__tests__/test-file-1.test.ts" name="first test file &gt; 4 - 2 should equal 2" time="0">
+        </testcase>
+    </testsuite>
+</testsuites>
+```
+
+--------------------------------
+
+### Start Vitest UI with token authentication
+
+Source: https://main.vitest.dev/guide/migration/
+
+Run `vitest --ui` to start the UI. The printed URL includes a token required for browser authentication; the direct `/__vitest__/` URL shows an error until authenticated.
+
+```bash
+vitest --ui
+# UI started at http://localhost:51204/__vitest__/?token=...
+```
+
+--------------------------------
+
+### Chevron separator example test code
+
+Source: https://main.vitest.dev/guide/snapshot
+
+Example test code that uses toThrowErrorMatchingSnapshot with a custom message 'hint'. This is the input for the snapshot output differences shown in the following console blocks.
+
+```js
+test('toThrowErrorMatchingSnapshot', () => {
+  expect(() => {
+    throw new Error('error')
+  }).toThrowErrorMatchingSnapshot('hint')
+})
+```
+
+--------------------------------
+
+### Setup file with global initialization guard
+
+Source: https://main.vitest.dev/config/setupfiles
+
+Use this setup file to run code before each test file in the same process. It demonstrates guarding heavy initialization with a global flag to avoid redundant work when isolation is disabled. Note that Vitest ignores exports from setup files and executes them in the same process as tests.
+
+```TypeScript
+import { config } from '@some-testing-lib'
+
+if (!globalThis.setupInitialized) {
+  config.plugins = [myCoolPlugin]
+  computeHeavyThing()
+  globalThis.setupInitialized = true
+}
+
+// hooks reset before each test file
+afterEach(() => {
+  cleanup()
+})
+
+globalThis.resetBeforeEachTest = true
+```
+
+--------------------------------
+
+### printBasicPrototype default false example
+
+Source: https://main.vitest.dev/guide/snapshot
+
+Demonstrates the difference in inline snapshot output between Jest and Vitest due to printBasicPrototype defaulting to false in Vitest. The example shows the same test with different expected snapshots.
+
+```ts
+import { expect, test } from 'vitest'
+
+test('snapshot', () => {
+  const bar = [
+    {
+      foo: 'bar',
+    },
+  ]
+
+  // in Jest
+  expect(bar).toMatchInlineSnapshot(`
+    Array [
+      Object {
+        "foo": "bar",
+      },
+    ]
+  `)
+
+  // in Vitest
+  expect(bar).toMatchInlineSnapshot(`
+    [
+      {
+        "foo": "bar",
+      },
+    ]
+  `)
+})
+```
+
+--------------------------------
+
+### Use seeded random source
+
+Source: https://main.vitest.dev/guide/test-context
+
+The `random` fixture provides a random source seeded for the current test. Same seed yields same values; retries get same values, repeats get different ones.
 
 ```typescript
-import { createVitest } from 'vitest/node'
+import { expect, test } from 'vitest'
 
-const vitest = await createVitest('test')
-const project = vitest.projects.find(p => p.name === 'custom')
-project.provide('key', 'value')
-await vitest.start()
+test('a time survives a round trip through ISO text', ({ random }) => {
+  const time = random.int(0, Date.UTC(2100, 0, 1))
+  expect(Date.parse(new Date(time).toISOString())).toBe(time)
+})
 ```
 
 --------------------------------
 
-### HTTP Setup with MSW
+### Export setup and teardown functions
 
-Source: https://main.vitest.dev/guide/mocking/requests
+Source: https://main.vitest.dev/config/globalsetup
 
-Sets up an MSW server in a Vitest setup file to mock HTTP requests. Uses `http.get` and `HttpResponse.json` to return mock data, and configures `onUnhandledRequest: 'error'` to throw on unhandled requests.
+Global setup file exporting named `setup` and `teardown` functions. The `setup` function receives a test project as the first argument. The global setup runs before test workers are created and only if at least one test is queued; teardown runs after all test files finish.
 
-```js
-import { afterAll, afterEach, beforeAll } from 'vitest'
-import { setupServer } from 'msw/node'
-import { http, HttpResponse } from 'msw'
+```javascript
+export function setup(project) {
+  console.log('setup')
+}
 
-const posts = [
-  {
-    userId: 1,
-    id: 1,
-    title: 'first post title',
-    body: 'first post body',
-  },
-  // ...
-]
-
-export const restHandlers = [
-  http.get('https://rest-endpoint.example/path/to/posts', () => {
-    return HttpResponse.json(posts)
-  }),
-]
-
-const server = setupServer(...restHandlers)
-
-// Start server before all tests
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-
-// Close server after all tests
-afterAll(() => server.close())
-
-// Reset handlers after each test for test isolation
-afterEach(() => server.resetHandlers())
+export function teardown() {
+  console.log('teardown')
+}
 ```
 
 --------------------------------
 
-### Example environment performance hint output
+### onTestRunEnd example implementation
 
-Source: https://main.vitest.dev/config/experimental
+Source: https://main.vitest.dev/api/advanced/reporters
 
-Example output of the environment performance hint. It shows the number of times the DOM environment was created and suggests using `pool: 'vmThreads'` or `isolate: false` to improve performance.
+Example reporter implementing onTestRunEnd. Handles 'passed', 'failed', and other reasons. For 'failed', iterates test cases to log failures and errors. Note that suite errors are skipped; use testSuite.errors() to get them.
 
-```text
-Environment  jsdom was created 40 times · 23.80s total, 79% of tracked time
-             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
-             learn more: https://vitest.dev/guide/improving-performance#test-environments
+```ts
+import type {
+  Reporter,
+  SerializedError,
+  TestModule,
+  TestRunEndReason,
+  TestSpecification
+} from 'vitest/node'
+
+class MyReporter implements Reporter {
+  onTestRunEnd(
+    testModules: ReadonlyArray<TestModule>,
+    unhandledErrors: ReadonlyArray<SerializedError>,
+    reason: TestRunEndReason,
+  ) {
+    if (reason === 'passed') {
+      testModules.forEach(module => console.log(module.moduleId, 'succeeded'))
+    }
+    else if (reason === 'failed') {
+      // note that this will skip possible errors in suites
+      // you can get them from testSuite.errors()
+      for (const testCase of testModules.children.allTests()) {
+        if (testCase.result().state === 'failed') {
+          console.log(testCase.fullName, 'in', testCase.module.moduleId, 'failed')
+          console.log(testCase.result().errors)
+        }
+      }
+    }
+    else {
+      console.log('test run was interrupted, skipping report')
+    }
+  }
+}
+
+export default new MyReporter()
 ```
 
 --------------------------------
 
-### toHaveBeenNthCalledWith spy example
+### toHaveBeenNthCalledWith spy assertion example
 
 Source: https://main.vitest.dev/api/expect
 
-Uses vi.spyOn to create a spy on market.buy, then calls it twice and asserts the first call arguments with toHaveBeenNthCalledWith(1, ...). The count starts at 1.
+Checks that a spy function was called with specific arguments at a given invocation index, starting at 1. Requires a spy function passed to expect. The example verifies the first call to buySpy was with ('apples', 10).
 
-```ts
+```TypeScript
 import { expect, test, vi } from 'vitest'
 
 const market = {
@@ -1032,766 +1444,263 @@ test('first call of spy function called with right params', () => {
 
 --------------------------------
 
-### Run sequential tests after parallel with sequence.groupOrder
+### Start Vitest and close instance
 
-Source: https://main.vitest.dev/guide/recipes/parallel-sequential
+Source: https://main.vitest.dev/guide/advanced/
 
-Force the parallel batch to finish before the sequential batch starts by setting sequence.groupOrder on each project. The parallel project gets groupOrder 0 and the sequential project gets groupOrder 1, keeping total wall clock close to parallel time plus sequential run time.
-
-```ts
-import { defineConfig } from 'vitest/config'
-
-export default defineConfig({
-  test: {
-    projects: [
-      {
-        test: {
-          name: 'Parallel',
-          exclude: ['**.sequential.test.ts'],
-          sequence: { groupOrder: 0 },
-        },
-      },
-      {
-        test: {
-          name: 'Sequential',
-          include: ['**.sequential.test.ts'],
-          fileParallelism: false,
-          sequence: { groupOrder: 1 },
-        },
-      },
-    ],
-  },
-})
-```
-
---------------------------------
-
-### Provide data from globalSetup.ts with TypeScript
-
-Source: https://main.vitest.dev/config/globalsetup
-
-Shows how to provide data to tests from a global setup file using the 'provide' method on the test project. Includes TypeScript module augmentation for the provided context.
-
-```ts
-import type { TestProject } from 'vitest/node'
-
-export default function setup(project: TestProject) {
-  project.provide('wsPort', 3000)
-}
-
-declare module 'vitest' {
-  export interface ProvidedContext {
-    wsPort: number
-  }
-}
-```
-
---------------------------------
-
-### onTestModuleQueued hook signature
-
-Source: https://main.vitest.dev/api/advanced/reporters
-
-Signature for the onTestModuleQueued hook, called right before Vitest imports the setup file and the test module. At this point testModule has no children yet, but you can start reporting it as the next test to run.
-
-```ts
-function onTestModuleQueued(testModule: TestModule): Awaitable<void>
-```
-
---------------------------------
-
-### Example output showing fsModuleCache performance improvement
-
-Source: https://main.vitest.dev/guide/improving-performance
-
-Example output from running one test file with a huge module graph (>900 modules) twice, showing the performance improvement from the file system module cache.
-
-```shell
-# the first run
-Duration  8.75s (import 43%, transform 32%, tests 20%, setup 5%)
-
-# the second run
-Duration  5.90s (tests 44%, import 35%, transform 13%, setup 8%)
-```
-
---------------------------------
-
-### beforeAll usage example
-
-Source: https://main.vitest.dev/api/hooks
-
-Example usage of beforeAll to set up mock data before tests run. The callback can be async; Vitest waits for the returned promise to resolve before running tests.
-
-```ts
-import { beforeAll } from 'vitest'
-
-beforeAll(async () => {
-  await startMocking() // called once before all tests run
-})
-```
-
---------------------------------
-
-### Duration summary output
-
-Source: https://main.vitest.dev/guide/improving-performance
-
-Example output from the summary line showing the Duration breakdown as percentages of all tracked time. The percentages are relative to the sum of all tracked phases, not wall-clock time, because phases run in parallel workers. In a multi-project setup the percentages aggregate over all projects.
-
-```text
-Duration  3.76s (environment 79%, import 13%, transform 6%, tests 1%, setup 1%)
-```
-
---------------------------------
-
-### Setup file with afterEach hook in setupFile.ts
-
-Source: https://main.vitest.dev/guide/lifecycle
-
-A setup file that runs before each test file in the same process. It registers an afterEach hook to perform cleanup after every test.
-
-```ts
-import { afterEach } from 'vitest'
-
-// Runs before each test file
-console.log('Setup file executing')
-
-// Register hooks that apply to all tests
-afterEach(() => {
-  cleanup()
-})
-```
-
---------------------------------
-
-### Enable browser mode debugging via CLI and config
-
-Source: https://main.vitest.dev/guide/debugging
-
-These two examples show how to enable browser mode debugging with --inspect-brk. The CLI command runs Vitest with the flag, while the config file sets inspectBrk and fileParallelism. Both are equivalent ways to start debugging in browser mode.
-
-```bash
-vitest --inspect-brk --browser --no-file-parallelism
-```
-
-```ts
-import { defineConfig } from 'vitest/config'
-import { playwright } from '@vitest/browser-playwright'
-
-export default defineConfig({
-  test: {
-    inspectBrk: true,
-    fileParallelism: false,
-    browser: {
-      provider: playwright(),
-      instances: [{ browser: 'chromium' }]
-    },
-  },
-})
-```
-
---------------------------------
-
-### Full example of tags configuration
-
-Source: https://main.vitest.dev/config/tags
-
-Comprehensive example defining multiple tags with descriptions, timeouts, retry logic, priority, and skip conditions. Note that `retry.condition` can only be a regexp and tags cannot apply other tags via these options.
-
-```ts
-import { defineConfig } from 'vitest/config'
-
-export default defineConfig({
-  test: {
-    tags: [
-      {
-        name: 'unit',
-        description: 'Unit tests.',
-      },
-      {
-        name: 'e2e',
-        description: 'End-to-end tests.',
-        timeout: 60_000,
-      },
-      {
-        name: 'flaky',
-        description: 'Flaky tests that need retries.',
-        retry: process.env.CI ? 3 : 0,
-        priority: 1,
-      },
-      {
-        name: 'slow',
-        description: 'Slow tests.',
-        timeout: 120_000,
-      },
-      {
-        name: 'skip-ci',
-        description: 'Tests to skip in CI.',
-        skip: !!process.env.CI,
-      },
-    ],
-  },
-})
-```
-
---------------------------------
-
-### Example configuration with reporters array
-
-Source: https://main.vitest.dev/config/reporters
-
-Shows a `vitest.config.js` file that configures reporters, including conditional inclusion based on CI environment and a custom reporter with options.
+JavaScript example using startVitest from 'vitest/node' to start tests and then close the Vitest instance. If watch mode is not enabled, close is called automatically; if enabled and TTY is supported, console shortcuts are registered.
 
 ```js
-import { configDefaults, defineConfig } from 'vitest/config'
-
-export default defineConfig({
-  test: {
-    reporters: [
-      ...configDefaults.reporters,
-      // conditional reporter
-      ...(process.env.CI ? ['html'] : []),
-      // custom reporter from npm package
-      // options are passed down as a tuple
-      [
-        'vitest-sonar-reporter',
-        { outputFile: 'sonar-report.xml' }
-      ],
-    ]
-  }
-})
-```
-
---------------------------------
-
-### Example DEBUG=vitest:projects output
-
-Source: https://main.vitest.dev/guide/projects
-
-Example output from running Vitest with DEBUG=vitest:projects, showing how project definitions are resolved, glob matches, Vite server sharing, and --project filter drops.
-
-```text
-vitest:projects resolving 3 project definitions declared by <root>/vitest.config.ts
-vitest:projects projects glob "packages/*" matched 2 paths
-vitest:projects inline project "unit" shares the Vite server of <root>/vitest.config.ts
-vitest:projects project "e2e" is dropped by the --project filter: unit
-vitest:projects resolved projects: "unit", "pkg-a", "pkg-b"
-vitest:projects creating a Vite server for project "pkg-a"
-```
-
---------------------------------
-
-### toHaveFormValues usage example
-
-Source: https://main.vitest.dev/api/browser/assertions
-
-Example usage of toHaveFormValues with a form element.
-
-```ts
-await expect.element(getByTestId('login-form')).toHaveFormValues({
-  username: 'jane.doe',
-  rememberMe: true,
-})
-```
-
---------------------------------
-
-### toHaveFormValues example HTML
-
-Source: https://main.vitest.dev/api/browser/assertions
-
-HTML form used in the toHaveFormValues example.
-
-```html
-<form data-testid="login-form">
-  <input type="text" name="username" value="jane.doe" />
-  <input type="password" name="password" value="12345678" />
-  <input type="checkbox" name="rememberMe" checked />
-  <button type="submit">Sign in</button>
-</form>
-```
-
---------------------------------
-
-### Example import performance hint output
-
-Source: https://main.vitest.dev/config/experimental
-
-Example output of the import performance hint. It shows the number of module evaluations and estimates the time saved by setting `isolate: false`.
-
-```text
-Import  837 modules were evaluated 16740 times · 15.69s total, 64% of tracked time
-        ~850ms faster with isolate: false — shared modules are evaluated once per worker instead of once per file
-        learn more: https://vitest.dev/guide/improving-performance#test-isolation
-```
-
---------------------------------
-
-### WebSocket Setup with MSW
-
-Source: https://main.vitest.dev/guide/mocking/requests
-
-Sets up an MSW server in a Vitest setup file to mock WebSocket connections. Uses `ws.link` and event listeners to handle connections and messages, echoing received messages back to the client. Configures `onUnhandledRequest: 'error'` to throw on unhandled requests.
-
-```js
-import { afterAll, afterEach, beforeAll } from 'vitest'
-import { setupServer } from 'msw/node'
-import { ws } from 'msw'
-
-const chat = ws.link('wss://chat.example.com')
-
-const wsHandlers = [
-  chat.addEventListener('connection', ({ client }) => {
-    client.addEventListener('message', (event) => {
-      console.log('Received message from client:', event.data)
-      // Echo the received message back to the client
-      client.send(`Server received: ${event.data}`)
-    })
-  }),
-]
-
-const server = setupServer(...wsHandlers)
-
-// Start server before all tests
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-
-// Close server after all tests
-afterAll(() => server.close())
-
-// Reset handlers after each test for test isolation
-afterEach(() => server.resetHandlers())
-```
-
---------------------------------
-
-### toHaveFocus example HTML
-
-Source: https://main.vitest.dev/api/browser/assertions
-
-HTML element used in the toHaveFocus example.
-
-```html
-<div><input type="text" data-testid="element-to-focus" /></div>
-```
-
---------------------------------
-
-### findElement() successful examples
-
-Source: https://main.vitest.dev/api/browser/locators
-
-Examples of findElement() calls that resolve successfully.
-
-```ts
-await page.getByText('Hello World').findElement() // ✅ HTMLDivElement
-await page.getByText('World').findElement() // ✅ HTMLSpanElement
-await page.getByText('Hello Germany').findElement() // ✅ HTMLDivElement
-```
-
---------------------------------
-
-### startVitest: Run tests and inspect results
-
-Source: https://main.vitest.dev/guide/advanced/tests
-
-Use `startVitest` to initiate Vitest, validate packages, and run tests immediately. The returned `vitest` instance provides `state.getTestModules()` to inspect test results.
-
-```ts
 import { startVitest } from 'vitest/node'
 
-const vitest = await startVitest(
-  [], // CLI filters
-  {}, // override test config
-  {}, // override Vite config
-  {}, // custom Vitest options
-)
-const testModules = vitest.state.getTestModules()
-for (const testModule of testModules) {
-  console.log(testModule.moduleId, testModule.ok() ? 'passed' : 'failed')
-}
+const vitest = await startVitest()
+
+await vitest.close()
 ```
 
 --------------------------------
 
-### Install Vite with Yarn
-
-Source: https://main.vitest.dev/guide/migration
-
-Install Vite explicitly as a dev dependency because Yarn does not install peer dependencies automatically. Vitest 5.0 requires Vite >= 6.4.0 and Node.js >= 22.12.0.
-
-```bash
-yarn add -D vite
-```
-
---------------------------------
-
-### Import module as namespace object
-
-Source: https://main.vitest.dev/guide/mocking/modules
-
-Shows how to import the example module as a namespace object, which holds references to all exports.
-
-```javascript
-import * as exampleObject from './example.js'
-```
-
---------------------------------
-
-### Install Chrome via browser-actions in GitHub Actions
-
-Source: https://main.vitest.dev/guide/browser/visual-regression-testing
-
-Use this step to install Chrome version 120 via the browser-actions/setup-chrome action, recommended for WebdriverIO to decouple browser installation.
-
-```yaml
-# ...the rest of the workflow
-- uses: browser-actions/setup-chrome@v1
-  with:
-    chrome-version: 120
-```
-
---------------------------------
-
-### Install happy-dom or jsdom for DOM mocking
-
-Source: https://main.vitest.dev/guide/features
-
-Install happy-dom or jsdom as dev dependencies to mock DOM and browser APIs. These packages are not included with Vitest and must be installed separately.
-
-```bash
-$ npm i -D happy-dom
-```
-
-```bash
-$ npm i -D jsdom
-```
-
---------------------------------
-
-### HTML element for toHaveTextContent example
-
-Source: https://main.vitest.dev/api/browser/assertions
-
-HTML element used in the toHaveTextContent examples.
-
-```html
-<span data-testid="text-content">Text Content</span>
-```
-
---------------------------------
-
-### Implement BenchmarkProvider with Tinybench
-
-Source: https://main.vitest.dev/guide/advanced/benchmark-provider
-
-Example provider module that wraps Tinybench to implement the `BenchmarkProvider` interface. It must have a default export with an object implementing `BenchmarkProvider`. If you use Tinybench, add it as a direct dependency of your project.
-
-```ts
-import type { BenchmarkProvider } from 'vitest'
-import { Bench } from 'tinybench'
-
-const provider = {
-  async run({ test, config, registrations, options }) {
-    const bench = new Bench({
-      signal: test.context.signal,
-      retainSamples: config.retainSamples,
-      ...options,
-    })
-
-    for (const { name, fn, fnOpts } of registrations) {
-      bench.add(name, fn, fnOpts)
-    }
-
-    await bench.run()
-
-    return bench.tasks.map((task) => {
-      const result = task.result
-
-      if (result.state === 'errored') {
-        throw result.error
-      }
-      if (result.state !== 'completed') {
-        throw new Error(`Benchmark "${task.name}" ended in the "${result.state}" state`)
-      }
-
-      return {
-        ...result,
-        name: task.name,
-      }
-    })
-  },
-} satisfies BenchmarkProvider
-
-export default provider
-```
-
---------------------------------
-
-### toHaveFocus usage example
-
-Source: https://main.vitest.dev/api/browser/assertions
-
-Example usage of toHaveFocus and its negation with focus and blur.
-
-```ts
-const input = page.getByTestId('element-to-focus')
-input.element().focus()
-await expect.element(input).toHaveFocus()
-input.element().blur()
-await expect.element(input).not.toHaveFocus()
-```
-
---------------------------------
-
-### Using createCLI to create the CLI
-
-Source: https://main.vitest.dev/guide/advanced
-
-Example of using createCLI to create the Vitest command-line interface.
-
-```ts
-import { createCLI } from 'vitest/node'
-
-const cli = createCLI()
-```
-
---------------------------------
-
-### vi.runOnlyPendingTimers example
-
-Source: https://main.vitest.dev/api/vi
-
-Example usage of vi.runOnlyPendingTimers. It runs only the pending timers, logging 1 once.
-
-```ts
-let i = 0
-setInterval(() => console.log(++i), 50)
-
-vi.runOnlyPendingTimers()
-
-// log: 1
-```
-
---------------------------------
-
-### Install Vitest with npm, yarn, pnpm, bun, or deno
-
-Source: https://main.vitest.dev/guide
-
-Install Vitest using your preferred package manager. The yarn command also installs Vite. Vitest requires Vite >=v6.4.0 and Node >=v22.12.0.
-
-```bash
-npm install -D vitest
-```
-
-```bash
-yarn add -D vitest vite
-```
-
-```bash
-pnpm add -D vitest
-```
-
-```bash
-bun add -D vitest
-```
-
-```bash
-deno add -D vitest
-```
-
---------------------------------
-
-### Provide data to tests via inject (example.test.ts)
-
-Source: https://main.vitest.dev/config/globalsetup
-
-Shows how to read data provided by global setup in a test file using the 'inject' function from vitest. The test asserts that the provided value equals 3000.
-
-```ts
-import { inject } from 'vitest'
-
-inject('wsPort') === 3000
-```
-
---------------------------------
-
-### onTestsRerun usage example
-
-Source: https://main.vitest.dev/api/advanced/test-project
-
-Example usage of onTestsRerun, logging the specs when tests are scheduled to rerun.
-
-```ts
-project.onTestsRerun((specs) => {
-  console.log(specs)
-})
-```
-
---------------------------------
-
-### Start the Playwright Docker server
-
-Source: https://main.vitest.dev/config/browser/playwright
-
-Command to start the Docker Compose services defined in docker-compose.yml.
-
-```sh
-docker compose up -d
-```
-
---------------------------------
-
-### onHookStart(beforeAll)
+### onInit
 
 Source: https://main.vitest.dev/api/advanced/reporters
 
-Called when a beforeAll hook starts. This method is part of the reporter lifecycle.
+Called when Vitest is initiated or started, before tests are filtered. Use it to store a reference to the Vitest instance or perform setup.
 
 ```APIDOC
-## onHookStart(beforeAll)
+## onInit
 
 ### Description
-Called when a beforeAll hook starts.
-
-### Method
-Reporter lifecycle method
-
-### Parameters
-None
-
-### Response
-None
-```
-
---------------------------------
-
-### Answer class example
-
-Source: https://main.vitest.dev/guide/mocking/modules
-
-Example class used to demonstrate state sharing between instances and prototypes when mocked.
-
-```ts
-export class Answer {
-  constructor(value) {
-    this._value = value
-  }
-
-  value() {
-    return this._value
-  }
-}
-```
-
---------------------------------
-
-### vi.runAllTimers example
-
-Source: https://main.vitest.dev/api/vi
-
-Example usage of vi.runAllTimers. It runs all timers, including the interval that clears itself after three logs.
-
-```ts
-let i = 0
-setTimeout(() => console.log(++i))
-const interval = setInterval(() => {
-  console.log(++i)
-  if (i === 3) {
-    clearInterval(interval)
-  }
-}, 50)
-
-vi.runAllTimers()
-
-// log: 1
-// log: 2
-// log: 3
-```
-
---------------------------------
-
-### Istanbul provider instrumentation example
-
-Source: https://main.vitest.dev/guide/coverage
-
-Shows how Istanbul instruments source code by adding coverage counters for branches and functions, and stores them in globalThis.__VITEST_COVERAGE__. The example includes a simplified getUsername function that increments counters on invocation and branch conditions.
-
-```javascript
-// Simplified example of branch and function coverage counters
-const coverage = { // [!code ++]
-  branches: { 1: [0, 0] }, // [!code ++]
-  functions: { 1: 0 }, // [!code ++]
-} // [!code ++]
-
-export function getUsername(id) {
-  // Function coverage increased when this is invoked  // [!code ++]
-  coverage.functions['1']++ // [!code ++]
-
-  if (id == null) {
-    // Branch coverage increased when this is invoked  // [!code ++]
-    coverage.branches['1'][0]++ // [!code ++]
-
-    throw new Error('User ID is required')
-  }
-  // Implicit else coverage increased when if-statement condition not met  // [!code ++]
-  coverage.branches['1'][1]++ // [!code ++]
-
-  return database.getUser(id)
-}
-
-globalThis.__VITEST_COVERAGE__ ||= {} // [!code ++]
-globalThis.__VITEST_COVERAGE__[filename] = coverage // [!code ++]
-```
-
---------------------------------
-
-### elements() usage examples
-
-Source: https://main.vitest.dev/api/browser/locators
-
-Examples of elements() calls that always succeed, including the empty array case.
-
-```ts
-page.getByText('Hello World').elements() // ✅ [HTMLElement]
-page.getByText('World').elements() // ✅ [HTMLElement]
-page.getByText('Hello', { exact: true }).elements() // ✅ [HTMLElement]
-page.getByText('Hello').elements() // ✅ [HTMLElement, HTMLElement]
-page.getByText('Hello USA').elements() // ✅ []
-```
-
---------------------------------
-
-### Install OpenTelemetry packages
-
-Source: https://main.vitest.dev/guide/open-telemetry
-
-Install the required OpenTelemetry packages before configuring Vitest's OpenTelemetry integration.
-
-```shell
-npm i @opentelemetry/sdk-node @opentelemetry/auto-instrumentations-node @opentelemetry/exporter-trace-otlp-proto
-```
-
---------------------------------
-
-### onBrowserInit
-
-Source: https://main.vitest.dev/api/advanced/reporters
-
-Called when the browser instance is initiated. Receives the project for which the browser is initiated.
-
-```APIDOC
-## onBrowserInit
-
-### Description
-Called when the browser instance is initiated. Receives the project for which the browser is initiated.
+Called when Vitest is initiated or started, before tests are filtered. Use it to store a reference to the Vitest instance or perform setup.
 
 ### Method
 function
 
 ### Signature
-`function onBrowserInit(project: TestProject): Awaitable<void>`
+`function onInit(vitest: Vitest): Awaitable<void>`
 
 ### Parameters
-- **project** (TestProject) - Required - The project for which the browser is initiated. `project.browser` will always be defined when this method is called.
+- **vitest** (Vitest) - Required - The Vitest instance.
+
+### Returns
+- **Awaitable<void>** - A promise or void.
+
+### Request Example
+```ts
+import type { Reporter, TestSpecification, Vitest } from 'vitest/node'
+
+class MyReporter implements Reporter {
+  private vitest!: Vitest
+
+  onInit(vitest: Vitest) {
+    this.vitest = vitest
+  }
+
+  onTestRunStart(specifications: TestSpecification[]) {
+    console.log(
+      specifications.length,
+      'test files will run in',
+      this.vitest.config.root,
+    )
+  }
+}
+
+export default new MyReporter()
+```
+```
+
+--------------------------------
+
+### Global setup with createRandom and provide
+
+Source: https://main.vitest.dev/guide/recipes/seeded-database
+
+In a global setup file, use TestProject's createRandom to generate seeded data and pass it to tests via provide. The project name is part of the seed, so values may differ for named projects. Always pass values with provide.
+
+```TypeScript
+import type { TestProject } from 'vitest/node'
+
+export default async function setup({ createRandom, provide }: TestProject) {
+  const random = createRandom('tenants')
+  const tenantIds = [random.uuid(), random.uuid()]
+  await db.tenants.insertMany(tenantIds.map(id => ({ id })))
+  provide('tenantIds', tenantIds)
+}
+
+declare module 'vitest' {
+  export interface ProvidedContext {
+    tenantIds: string[]
+  }
+}
+```
+
+```TypeScript
+import { expect, inject, test } from 'vitest'
+
+test('a tenant has no orders at the start', async () => {
+  const [tenantId] = inject('tenantIds')
+  expect(await db.orders.count({ tenantId })).toBe(0)
+})
+```
+
+--------------------------------
+
+### Verbose reporter output with --includeTaskLocation
+
+Source: https://main.vitest.dev/guide/reporters
+
+Example output when --includeTaskLocation is enabled, showing the file and line number for each test.
+
+```bash
+✓ __tests__/file1.test.ts:2 > first test file > 2 + 2 should equal 4 1ms
+✓ __tests__/file1.test.ts:3 > first test file > 4 - 2 should equal 2 1ms
+✓ __tests__/file2.test.ts:2 > second test file > 1 + 1 should equal 2 1ms
+✓ __tests__/file2.test.ts:3 > second test file > 2 - 1 should equal 1 1ms
+
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Start at  12:34:32
+   Duration  1.26s (transform 35ms, setup 1ms, collect 90ms, tests 1.47s, environment 0ms, prepare 267ms)
+```
+
+--------------------------------
+
+### Default reporter final output
+
+Source: https://main.vitest.dev/guide/reporters
+
+Example output of the default reporter after all tests have finished, showing the summary of passed and skipped tests.
+
+```bash
+ ✓ test/example-1.test.ts (5 tests | 1 skipped) 306ms
+ ✓ test/example-2.test.ts (5 tests | 1 skipped) 307ms
+ ✓ test/example-3.test.ts (5 tests | 1 skipped) 307ms
+ ✓ test/example-4.test.ts (5 tests | 1 skipped) 307ms
+
+ Test Files  4 passed (4)
+      Tests  16 passed | 4 skipped (20)
+   Start at  12:34:32
+   Duration  1.26s (transform 35ms, setup 1ms, collect 90ms, tests 1.47s, environment 0ms, prepare 267ms)
+```
+
+--------------------------------
+
+### Preview HTML report locally
+
+Source: https://main.vitest.dev/guide/ui
+
+Use vite preview to serve the default report output directory .vitest for local review.
+
+```sh
+npx vite preview --outDir .vitest
+```
+
+--------------------------------
+
+### Worker-scoped fixture for expensive config
+
+Source: https://main.vitest.dev/guide/test-context
+
+Worker-scoped fixtures are initialized once per worker process. This example loads an expensive configuration once.
+
+```ts
+const test = baseTest
+  .extend('config', { scope: 'worker' }, () => {
+    return await loadExpensiveConfig()
+  })
+```
+
+--------------------------------
+
+### Export default function returning teardown
+
+Source: https://main.vitest.dev/config/globalsetup
+
+Global setup file exporting a `default` function that returns a teardown function. The `setup` function receives a test project as the first argument. The global setup runs before test workers are created and only if at least one test is queued; teardown runs after all test files finish.
+
+```javascript
+export default function setup(project) {
+  console.log('setup')
+
+  return function teardown() {
+    console.log('teardown')
+  }
+}
+```
+
+--------------------------------
+
+### userEvent.setup function signature
+
+Source: https://main.vitest.dev/api/browser/interactivity
+
+Declares the setup function that creates a new user event instance, useful for maintaining keyboard state across press and release actions.
+
+```ts
+function setup(): UserEvent
+```
+
+--------------------------------
+
+### createVitest
+
+Source: https://main.vitest.dev/guide/advanced/
+
+Creates a Vitest instance without starting tests or validating installed packages. Returns the same Vitest instance as startVitest.
+
+```APIDOC
+## createVitest
+
+### Description
+Creates a Vitest instance without starting tests or validating installed packages. Returns the same Vitest instance as startVitest.
+
+### Method
+createVitest
+
+### Endpoint
+createVitest(options, viteOverrides?, vitestOptions?)
+
+### Parameters
+#### Function Parameters
+- **options** (CliOptions) - Required - CLI options for Vitest.
+- **viteOverrides** (ViteUserConfig) - Optional - Vite configuration overrides. Defaults to {}.
+- **vitestOptions** (VitestOptions) - Optional - Additional Vitest options. Defaults to {}.
+
+### Response
+#### Success Response
+Returns a Promise that resolves to a Vitest instance.
+
+### Request Example
+```js
+import { createVitest } from 'vitest/node'
+
+const vitest = await createVitest('test', {
+  watch: false,
+})
+```
+```
+
+--------------------------------
+
+### Example of Values row for fake timers
+
+Source: https://main.vitest.dev/guide/seeded-tests/shrinking
+
+Shows the Values row output when a test has no labeled random values, displaying the fake timer start time.
+
+```text
+Values  fakeTimers.now → 2024-01-30T00:00:00.000Z
+```
+
+--------------------------------
+
+### sum.js - Function to add two numbers
+
+Source: https://main.vitest.dev/guide/
+
+Defines the sum function that adds two numbers. This is the function under test in the accompanying test file.
+
+```javascript
+export function sum(a, b) {
+  return a + b
+}
 ```
