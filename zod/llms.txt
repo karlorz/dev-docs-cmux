@@ -454,6 +454,18 @@ z.parse(User, { name: "Colin", age: 30 });
 
 --------------------------------
 
+### Extract allowed values from literal schema (Zod)
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+
+In Zod, access the .values property to get a Set of allowed literal values.
+
+```ts
+colors.values; // => Set<"red" | "green" | "blue">
+```
+
+--------------------------------
+
 ### Use async and safe variants of decode
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/codecs.mdx
@@ -472,18 +484,6 @@ stringToDate.safeDecode("2024-01-15T10:30:00.000Z");
 
 stringToDate.safeDecodeAsync("2024-01-15T10:30:00.000Z"); 
 // => Promise<{ success: true, data: Date } | { success: false, error: ZodError }>
-```
-
---------------------------------
-
-### Extract allowed values from literal schema (Zod)
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-In Zod, access the .values property to get a Set of allowed literal values.
-
-```ts
-colors.values; // => Set<"red" | "green" | "blue">
 ```
 
 --------------------------------
@@ -540,6 +540,20 @@ const stringToDate = z.codec(
 
 --------------------------------
 
+### Set preload for zod/compile in nub.jsonc
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/introducing-z-compile.mdx
+
+Configure the preload option in nub.jsonc (or bunfig.toml) to load zod/compile before schemas are defined.
+
+```jsonc
+{
+  "preload": ["zod/compile"]
+}
+```
+
+--------------------------------
+
 ### Parse values with z.coerce.string
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
@@ -553,20 +567,6 @@ schema.parse("tuna");    // => "tuna"
 schema.parse(42);        // => "42"
 schema.parse(true);      // => "true"
 schema.parse(null);      // => "null"
-```
-
---------------------------------
-
-### Set preload for zod/compile in nub.jsonc
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/introducing-z-compile.mdx
-
-Configure the preload option in nub.jsonc (or bunfig.toml) to load zod/compile before schemas are defined.
-
-```jsonc
-{
-  "preload": ["zod/compile"]
-}
 ```
 
 --------------------------------
@@ -988,20 +988,6 @@ z.toZod<Player>()(
 
 --------------------------------
 
-### Verifying in-place instance validation result
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/zod-4-6.mdx
-
-Parses an instance with okResponse to return the untouched input object reference. The prototype survives and methods remain accessible.
-
-```ts
-const res = await fetch("/api/user");
-
-okResponse.parse(res) === res; // ✅ true
-```
-
---------------------------------
-
 ### Custom format error output
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
@@ -1018,6 +1004,20 @@ myFormat.parse("invalid input!");
 //     "message": "Invalid cool-id"
 //   }
 // ]
+```
+
+--------------------------------
+
+### Verifying in-place instance validation result
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/zod-4-6.mdx
+
+Parses an instance with okResponse to return the untouched input object reference. The prototype survives and methods remain accessible.
+
+```ts
+const res = await fetch("/api/user");
+
+okResponse.parse(res) === res; // ✅ true
 ```
 
 --------------------------------
@@ -1283,6 +1283,26 @@ z.string().check(z.normalize()); // normalize unicode characters
 
 --------------------------------
 
+### Convert file schema with size and MIME constraints
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/json-schema.mdx
+
+Converts size and MIME checks on `z.file()` to `minLength`, `maxLength`, and `contentMediaType` in JSON Schema.
+
+```ts
+z.file().min(1).max(1024 * 1024).mime("image/png");
+// => {
+//   type: "string",
+//   format: "binary",
+//   contentEncoding: "binary",
+//   contentMediaType: "image/png",
+//   minLength: 1,
+//   maxLength: 1048576,
+// }
+```
+
+--------------------------------
+
 ### z.templateLiteral with various literals and schemas
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
@@ -1304,26 +1324,6 @@ z.templateLiteral([ z.nullable(z.literal("grassy")) ]);
 
 z.templateLiteral([ z.number(), z.enum(["px", "em", "rem"]) ]);
 // `${number}px` | `${number}em` | `${number}rem`
-```
-
---------------------------------
-
-### Convert file schema with size and MIME constraints
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/json-schema.mdx
-
-Converts size and MIME checks on `z.file()` to `minLength`, `maxLength`, and `contentMediaType` in JSON Schema.
-
-```ts
-z.file().min(1).max(1024 * 1024).mime("image/png");
-// => {
-//   type: "string",
-//   format: "binary",
-//   contentEncoding: "binary",
-//   contentMediaType: "image/png",
-//   minLength: 1,
-//   maxLength: 1048576,
-// }
 ```
 
 --------------------------------
