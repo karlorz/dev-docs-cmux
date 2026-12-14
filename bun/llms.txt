@@ -56,6 +56,22 @@ import { Header } from "./header.js";
 
 --------------------------------
 
+### Import and use node:http createServer and fetch
+
+Source: https://github.com/oven-sh/bun/blob/main/test/aot/trimmed-is-whole/cases/built-in-modules.js.txt
+
+Starts an HTTP server on a random port, fetches it, then closes the server.
+
+```javascript
+import http from "node:http";
+const server = http.createServer((request, response) => response.end("ok"));
+await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+console.log(await (await fetch(`http://127.0.0.1:${server.address().port}/`)).text());
+server.close();
+```
+
+--------------------------------
+
 ### Example output when using .prettierrc with plugins
 
 Source: https://github.com/oven-sh/bun/blob/main/docs/guides/format/migrate-from-prettier.mdx
@@ -138,29 +154,6 @@ console.log(`Server running at ${server.url}`);
 
 --------------------------------
 
-### Install Bun in GitHub Actions with setup-bun
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/guides/install/cicd.mdx
-
-Use the official oven-sh/setup-bun action in a GitHub Actions runner step to install Bun and execute commands like bun install.
-
-```yaml
-name: my-workflow
-jobs:
-  my-job:
-    name: my-job
-    runs-on: ubuntu-latest
-    steps:
-      # ...
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2 # [!code ++]
-
-      # run any `bun` or `bunx` command
-      - run: bun install # [!code ++]
-```
-
---------------------------------
-
 ### Valid label references without whitespace
 
 Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/markdown/no-invalid-label-refs.mdx
@@ -171,22 +164,6 @@ These examples are not reported because they use valid label reference syntax: `
 Read the [guide][], the [guide], or [this][guide].
 
 [guide]: https://example.com/guide
-```
-
---------------------------------
-
-### Set up toolchains and run homepage benchmarks
-
-Source: https://github.com/oven-sh/bun/blob/main/bench/site/README.md
-
-Sets up required toolchains and repositories, then executes the benchmark suite using a specified Bun binary under test. Supports running full suites, specific sub-benchmarks, or quick smoke tests via environment variables.
-
-```sh
-bench/site/setup-toolchains.sh                      # node, deno, pnpm/yarn/npm, bun release + canary -> $SITEBENCH_HOME/toolchains
-bench/site/setup-repos.sh                           # rolldown/benchmarks clone + deps of bench/express, bench/websocket-server, bench/postgres
-BUN=/abs/path/to/bun bench/site/run-all.sh          # everything: bundler http ws postgres install (~30 min with RUNS=3)
-BUN=/abs/path/to/bun bench/site/run-all.sh http ws  # a subset
-RUNS=1 BUN=... bench/site/run-all.sh                # quick smoke run
 ```
 
 --------------------------------
@@ -215,23 +192,30 @@ cowsay "Bun!"
 
 --------------------------------
 
-### Reported useless path segments example setup
+### Set up toolchains and run homepage benchmarks
 
-Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/import/no-useless-path-segments.mdx
+Source: https://github.com/oven-sh/bun/blob/main/bench/site/README.md
 
-Demonstrates redundant path segments in src/pages/home.js importing from src/format.js and src/pages/header.js.
+Sets up required toolchains and repositories, then executes the benchmark suite using a specified Bun binary under test. Supports running full suites, specific sub-benchmarks, or quick smoke tests via environment variables.
 
-```js
-export function formatDate() {}
+```sh
+bench/site/setup-toolchains.sh                      # node, deno, pnpm/yarn/npm, bun release + canary -> $SITEBENCH_HOME/toolchains
+bench/site/setup-repos.sh                           # rolldown/benchmarks clone + deps of bench/express, bench/websocket-server, bench/postgres
+BUN=/abs/path/to/bun bench/site/run-all.sh          # everything: bundler http ws postgres install (~30 min with RUNS=3)
+BUN=/abs/path/to/bun bench/site/run-all.sh http ws  # a subset
+RUNS=1 BUN=... bench/site/run-all.sh                # quick smoke run
 ```
 
-```js
-export function Header() {}
-```
+--------------------------------
 
-```js
-import { formatDate } from "./../format.js";
-import { Header } from "../pages/header.js";
+### Reset to a blank starter project
+
+Source: https://github.com/oven-sh/bun/blob/main/test/integration/expo-app/README.md
+
+Moves starter code into the app-example directory and creates a clean app directory for development.
+
+```bash
+npm run reset-project
 ```
 
 --------------------------------
@@ -249,14 +233,23 @@ The [install] section configures the behavior of bun install. Use this as a star
 
 --------------------------------
 
-### Reset to a blank starter project
+### Reported useless path segments example setup
 
-Source: https://github.com/oven-sh/bun/blob/main/test/integration/expo-app/README.md
+Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/import/no-useless-path-segments.mdx
 
-Moves starter code into the app-example directory and creates a clean app directory for development.
+Demonstrates redundant path segments in src/pages/home.js importing from src/format.js and src/pages/header.js.
 
-```bash
-npm run reset-project
+```js
+export function formatDate() {}
+```
+
+```js
+export function Header() {}
+```
+
+```js
+import { formatDate } from "./../format.js";
+import { Header } from "../pages/header.js";
 ```
 
 --------------------------------
@@ -288,25 +281,6 @@ bun install --production
 
 --------------------------------
 
-### Output of globally installed cowsay
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/pm/cli/add.mdx
-
-Example output produced by running the globally installed cowsay command.
-
-```txt
- ______
-< Bun! >
- ------
-        \   ^__^
-         \  (oo)\_______
-            (__)\       )\/\
-                ||----w |
-                ||     ||
-```
-
---------------------------------
-
 ### Initialize project and install Drizzle and Neon dependencies
 
 Source: https://github.com/oven-sh/bun/blob/main/docs/guides/ecosystem/neon-drizzle.mdx
@@ -323,17 +297,21 @@ bun add -D drizzle-kit
 
 --------------------------------
 
-### Install Scoop and Required Tools for x64 Build
+### Output of globally installed cowsay
 
-Source: https://github.com/oven-sh/bun/blob/main/docs/project/building-windows.mdx
+Source: https://github.com/oven-sh/bun/blob/main/docs/pm/cli/add.mdx
 
-Installs Scoop and then installs Node.js LTS, Go, Rustup, NASM, Ruby, ccache, and LLVM 23.1.1. LLVM is installed separately because Scoop may be buggy when installing it with other packages.
+Example output produced by running the globally installed cowsay command.
 
-```ps1
-irm https://get.scoop.sh | iex
-scoop install nodejs-lts go rustup nasm ruby ccache
-# scoop seems to be buggy if you install llvm and the rest at the same time
-scoop install llvm@23.1.1
+```txt
+ ______
+< Bun! >
+ ------
+        \   ^__^
+         \  (oo)\_______
+            (__)\       )\/\
+                ||----w |
+                ||     ||
 ```
 
 --------------------------------
@@ -373,22 +351,6 @@ test("starts empty", () => {
 
 --------------------------------
 
-### Correct test title starting with lowercase letter
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/jest/prefer-lowercase-title.mdx
-
-An example of a test title starting with a lowercase letter, which complies with the rule.
-
-```ts
-import { expect, test } from "@jest/globals";
-
-test("adds an item", () => {
-  expect(cart.add(item)).toBe(1);
-});
-```
-
---------------------------------
-
 ### Setup scripts in package.json
 
 Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/templating/create.mdx
@@ -414,18 +376,33 @@ Specify pre- and post-install setup scripts in the `"bun-create"` section of you
 
 --------------------------------
 
-### Incorrect test title starting with uppercase letter
+### Correct test title starting with lowercase letter
 
 Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/jest/prefer-lowercase-title.mdx
 
-An example of a test title starting with an uppercase letter, which is reported by the rule.
+An example of a test title starting with a lowercase letter, which complies with the rule.
 
 ```ts
 import { expect, test } from "@jest/globals";
 
-test("Adds an item", () => {
+test("adds an item", () => {
   expect(cart.add(item)).toBe(1);
 });
+```
+
+--------------------------------
+
+### Install Scoop and Required Tools for x64 Build
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/project/building-windows.mdx
+
+Installs Scoop and then installs Node.js LTS, Go, Rustup, NASM, Ruby, ccache, and LLVM 23.1.1. LLVM is installed separately because Scoop may be buggy when installing it with other packages.
+
+```ps1
+irm https://get.scoop.sh | iex
+scoop install nodejs-lts go rustup nasm ruby ccache
+# scoop seems to be buggy if you install llvm and the rest at the same time
+scoop install llvm@23.1.1
 ```
 
 --------------------------------
@@ -439,6 +416,22 @@ Creates a new Bun project directory and navigates into the project root.
 ```sh
 bun init bun-upstash-redis
 cd bun-upstash-redis
+```
+
+--------------------------------
+
+### Incorrect test title starting with uppercase letter
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/jest/prefer-lowercase-title.mdx
+
+An example of a test title starting with an uppercase letter, which is reported by the rule.
+
+```ts
+import { expect, test } from "@jest/globals";
+
+test("Adds an item", () => {
+  expect(cart.add(item)).toBe(1);
+});
 ```
 
 --------------------------------
@@ -501,6 +494,21 @@ const mode = flags | Mode.Write;
 
 --------------------------------
 
+### Configure bun:test/require-top-level-describe options in bunfig.toml
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/bun-test/require-top-level-describe.mdx
+
+Demonstrates the full options structure with defaults in bunfig.toml.
+
+```toml
+[lint.rules]
+"bun:test/require-top-level-describe" = ["error", {
+  # maxNumberOfTopLevelDescribes = <number>,
+}]
+```
+
+--------------------------------
+
 ### Explicit setup within test without hooks
 
 Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/vitest/no-hooks.mdx
@@ -514,21 +522,6 @@ test("starts empty", () => {
   const cart = createCart();
   expect(cart.items).toEqual([]);
 });
-```
-
---------------------------------
-
-### Configure bun:test/require-top-level-describe options in bunfig.toml
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/bun-test/require-top-level-describe.mdx
-
-Demonstrates the full options structure with defaults in bunfig.toml.
-
-```toml
-[lint.rules]
-"bun:test/require-top-level-describe" = ["error", {
-  # maxNumberOfTopLevelDescribes = <number>,
-}]
 ```
 
 --------------------------------
@@ -577,36 +570,6 @@ bun add -d @testing-library/react @testing-library/jest-dom
 
 --------------------------------
 
-### Valid comments example
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/eslint/capitalized-comments.mdx
-
-Demonstrates allowed comments: starting with an uppercase letter, starting with a number, containing a URL, or matching tool directives like eslint-disable.
-
-```js
-// Retry once, then give up
-await send(message);
-
-// 3 attempts at most
-// https://example.com/retries explains why
-/* eslint-disable-next-line no-console */
-console.log("sent");
-```
-
---------------------------------
-
-### Install a security scanner package with bun add
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/bunfig.mdx
-
-Installs a security scanner as a development dependency. Replace the example package name with the actual scanner package; most scanners are installed with `bun add`.
-
-```bash
-bun add -d @oven/bun-security-scanner
-```
-
---------------------------------
-
 ### Create a SvelteKit project with Bun
 
 Source: https://github.com/oven-sh/bun/blob/main/docs/guides/ecosystem/sveltekit.mdx
@@ -649,6 +612,59 @@ bunx sv create my-app
 ├──────────────────────────────────────────────────────────────────────────╯
 │
 └  You're all set!
+```
+
+--------------------------------
+
+### Valid comments example
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/eslint/capitalized-comments.mdx
+
+Demonstrates allowed comments: starting with an uppercase letter, starting with a number, containing a URL, or matching tool directives like eslint-disable.
+
+```js
+// Retry once, then give up
+await send(message);
+
+// 3 attempts at most
+// https://example.com/retries explains why
+/* eslint-disable-next-line no-console */
+console.log("sent");
+```
+
+--------------------------------
+
+### Install Bun in GitHub Actions with setup-bun
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/guides/install/cicd.mdx
+
+Use the official oven-sh/setup-bun action in a GitHub Actions runner step to install Bun and execute commands like bun install.
+
+```yaml
+name: my-workflow
+jobs:
+  my-job:
+    name: my-job
+    runs-on: ubuntu-latest
+    steps:
+      # ...
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2 # [!code ++]
+
+      # run any `bun` or `bunx` command
+      - run: bun install # [!code ++]
+```
+
+--------------------------------
+
+### Install a security scanner package with bun add
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/bunfig.mdx
+
+Installs a security scanner as a development dependency. Replace the example package name with the actual scanner package; most scanners are installed with `bun add`.
+
+```bash
+bun add -d @oven/bun-security-scanner
 ```
 
 --------------------------------
@@ -733,6 +749,19 @@ bun test test/js/bun/secrets.test.ts
 
 --------------------------------
 
+### Extend expect with custom matchers using expect.extend
+
+Source: https://github.com/oven-sh/bun/blob/main/test/aot/suites-as-people-write-them/one-file.txt
+
+Starts defining a custom matcher by calling expect.extend. The example is incomplete in the source.
+
+```typescript
+import { test, expect } from "bun:test";
+expect.extend({
+```
+
+--------------------------------
+
 ### Example TOML Configuration File
 
 Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/toml.mdx
@@ -753,19 +782,6 @@ port = 6379
 auth = true
 rateLimit = true
 analytics = false
-```
-
---------------------------------
-
-### Extend expect with custom matchers using expect.extend
-
-Source: https://github.com/oven-sh/bun/blob/main/test/aot/suites-as-people-write-them/one-file.txt
-
-Starts defining a custom matcher by calling expect.extend. The example is incomplete in the source.
-
-```typescript
-import { test, expect } from "bun:test";
-expect.extend({
 ```
 
 --------------------------------
@@ -834,14 +850,21 @@ console.log(`Listening on ${server.url}`);
 
 --------------------------------
 
-### Install dependencies
+### Configure bunfig.toml and run Fullstack Dev Server
 
-Source: https://github.com/oven-sh/bun/blob/main/bench/postgres/README.md
+Source: https://github.com/oven-sh/bun/blob/main/packages/bun-plugin-svelte/README.md
 
-Installs the required package dependencies for the benchmark suite.
+Register bun-plugin-svelte under serve.static plugins in bunfig.toml, then run the dev server with an HTML entrypoint.
 
-```bash
-bun install
+```toml
+[serve.static]
+plugins = ["bun-plugin-svelte"]
+
+```
+
+```sh
+$ bun index.html
+
 ```
 
 --------------------------------
@@ -876,25 +899,6 @@ bun pm pkg fix                                    # auto-fix common issues
 
 --------------------------------
 
-### Configure bunfig.toml and run Fullstack Dev Server
-
-Source: https://github.com/oven-sh/bun/blob/main/packages/bun-plugin-svelte/README.md
-
-Register bun-plugin-svelte under serve.static plugins in bunfig.toml, then run the dev server with an HTML entrypoint.
-
-```toml
-[serve.static]
-plugins = ["bun-plugin-svelte"]
-
-```
-
-```sh
-$ bun index.html
-
-```
-
---------------------------------
-
 ### Get nanoseconds since process start with Bun.nanoseconds()
 
 Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/utils.mdx
@@ -916,6 +920,50 @@ Runs the WebSocket chat server benchmark in Deno using Deno.serve with full perm
 
 ```bash
 deno run -A ./chat-server.deno.mjs
+```
+
+--------------------------------
+
+### Install dependencies
+
+Source: https://github.com/oven-sh/bun/blob/main/bench/postgres/README.md
+
+Installs the required package dependencies for the benchmark suite.
+
+```bash
+bun install
+```
+
+--------------------------------
+
+### Compare esbuild and bun build CLI commands
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/bundler/esbuild.mdx
+
+Shows the equivalent esbuild and bun build commands for bundling an entrypoint to an output directory. Bun bundles by default, so the --bundle flag is omitted.
+
+```bash
+# esbuild
+esbuild <entrypoint> --outdir=out --bundle
+
+# bun
+bun build <entrypoint> --outdir=out
+```
+
+--------------------------------
+
+### Valid interface with grouped overloads
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/typescript/adjacent-overload-signatures.mdx
+
+Example not reported by the rule because all overload signatures for get are grouped consecutively.
+
+```ts
+interface Storage {
+  get(key: string): string;
+  get(key: string, fallback: string): string;
+  clear(): void;
+}
 ```
 
 --------------------------------
@@ -943,38 +991,6 @@ brew install bun
 # with Docker
 docker pull oven/bun
 docker run --rm --init --ulimit memlock=-1:-1 oven/bun
-```
-
---------------------------------
-
-### Valid interface with grouped overloads
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/typescript/adjacent-overload-signatures.mdx
-
-Example not reported by the rule because all overload signatures for get are grouped consecutively.
-
-```ts
-interface Storage {
-  get(key: string): string;
-  get(key: string, fallback: string): string;
-  clear(): void;
-}
-```
-
---------------------------------
-
-### Compare esbuild and bun build CLI commands
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/bundler/esbuild.mdx
-
-Shows the equivalent esbuild and bun build commands for bundling an entrypoint to an output directory. Bun bundles by default, so the --bundle flag is omitted.
-
-```bash
-# esbuild
-esbuild <entrypoint> --outdir=out --bundle
-
-# bun
-bun build <entrypoint> --outdir=out
 ```
 
 --------------------------------
@@ -1028,6 +1044,36 @@ Example of compliant string slicing using `slice()` specifying the start and end
 ```js
 const year = date.slice(0, 4);
 const month = date.slice(5, 7); // 7 is the end
+```
+
+--------------------------------
+
+### Reported: unused link definition
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/markdown/no-unused-definitions.mdx
+
+This example is reported because the [guide] definition is never referenced by a link or image in the document.
+
+```md
+Read the guide.
+
+[guide]: https://example.com/guide
+```
+
+--------------------------------
+
+### Reported warning comments example
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/eslint/no-warning-comments.mdx
+
+Shows invalid comments that trigger the default `no-warning-comments` rule at the start of a comment.
+
+```js
+// TODO: handle an empty list
+function total(items) {
+  /* fixme: rounding */
+  return items.length * 1.1;
+}
 ```
 
 --------------------------------
@@ -1113,32 +1159,14 @@ bun bd
 
 --------------------------------
 
-### Reported: unused link definition
+### Reported regular expression starting with `=`
 
-Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/markdown/no-unused-definitions.mdx
+Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/eslint/no-div-regex.mdx
 
-This example is reported because the [guide] definition is never referenced by a link or image in the document.
-
-```md
-Read the guide.
-
-[guide]: https://example.com/guide
-```
-
---------------------------------
-
-### Reported warning comments example
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/eslint/no-warning-comments.mdx
-
-Shows invalid comments that trigger the default `no-warning-comments` rule at the start of a comment.
+Example of regular expression syntax reported by `no-div-regex` due to ambiguity with `/=`.
 
 ```js
-// TODO: handle an empty list
-function total(items) {
-  /* fixme: rounding */
-  return items.length * 1.1;
-}
+const value = line.replace(/=\s*/, "");
 ```
 
 --------------------------------
@@ -1156,18 +1184,6 @@ Demonstrates all options configured with their default values in bunfig.toml.
   allow = "always", # "always" or "as-needed"
   ignoreFilesWithoutCode = false,
 }]
-```
-
---------------------------------
-
-### Install without creating a lockfile with --no-save
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/pm/lockfile.mdx
-
-Use `bun install --no-save` to install without creating a lockfile.
-
-```bash
-bun install --no-save
 ```
 
 --------------------------------
@@ -1196,18 +1212,6 @@ builder.onStart(() => {
   console.log('Bundle started');
 });
 ```
-```
-
---------------------------------
-
-### Reported regular expression starting with `=`
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/eslint/no-div-regex.mdx
-
-Example of regular expression syntax reported by `no-div-regex` due to ambiguity with `/=`.
-
-```js
-const value = line.replace(/=\s*/, "");
 ```
 
 --------------------------------
@@ -1256,19 +1260,14 @@ junit = "./reports/junit.xml"
 
 --------------------------------
 
-### Run index.ts with bun run
+### Install without creating a lockfile with --no-save
 
-Source: https://github.com/oven-sh/bun/blob/main/docs/quickstart.mdx
+Source: https://github.com/oven-sh/bun/blob/main/docs/pm/lockfile.mdx
 
-Execute the default entry point file with Bun.
+Use `bun install --no-save` to install without creating a lockfile.
 
 ```bash
-cd my-app
-bun run index.ts
-```
-
-```txt
-Hello via Bun!
+bun install --no-save
 ```
 
 --------------------------------
@@ -1285,22 +1284,19 @@ bunx [flags] <package>[@version] [flags and arguments for the package]
 
 --------------------------------
 
-### Example project structure for concurrent and sequential test files
+### Run index.ts with bun run
 
-Source: https://github.com/oven-sh/bun/blob/main/docs/guides/test/concurrent-test-glob.mdx
+Source: https://github.com/oven-sh/bun/blob/main/docs/quickstart.mdx
 
-Shows an example directory layout organizing sequential unit tests and concurrent integration test files.
+Execute the default entry point file with Bun.
 
-```sh
-my-project/
-├── bunfig.toml
-├── tests/
-│   ├── unit/
-│   │   ├── math.test.ts          # Sequential
-│   │   └── utils.test.ts         # Sequential
-│   └── integration/
-│       ├── concurrent-api.test.ts     # Concurrent
-│       └── concurrent-database.test.ts # Concurrent
+```bash
+cd my-app
+bun run index.ts
+```
+
+```txt
+Hello via Bun!
 ```
 
 --------------------------------
@@ -1340,6 +1336,61 @@ This example is reported because `[guide][ ]` contains whitespace between bracke
 Read the [guide][ ].
 
 [guide]: https://example.com/guide
+```
+
+--------------------------------
+
+### Example project structure for concurrent and sequential test files
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/guides/test/concurrent-test-glob.mdx
+
+Shows an example directory layout organizing sequential unit tests and concurrent integration test files.
+
+```sh
+my-project/
+├── bunfig.toml
+├── tests/
+│   ├── unit/
+│   │   ├── math.test.ts          # Sequential
+│   │   └── utils.test.ts         # Sequential
+│   └── integration/
+│       ├── concurrent-api.test.ts     # Concurrent
+│       └── concurrent-database.test.ts # Concurrent
+```
+
+--------------------------------
+
+### Reported usage of beforeEach hook
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/jest/no-hooks.mdx
+
+Example of test setup using `beforeEach` that triggers the `jest/no-hooks` lint rule violation.
+
+```ts
+import { beforeEach, expect, test } from "@jest/globals";
+
+let cart;
+
+beforeEach(() => {
+  cart = createCart();
+});
+
+test("starts empty", () => {
+  expect(cart.items).toEqual([]);
+});
+```
+
+--------------------------------
+
+### Import and use node:child_process execFileSync
+
+Source: https://github.com/oven-sh/bun/blob/main/test/aot/trimmed-is-whole/cases/built-in-modules.js.txt
+
+Runs /bin/echo with execFileSync from node:child_process.
+
+```javascript
+import { execFileSync } from "node:child_process";
+console.log(execFileSync("/bin/echo", ["hi"]).toString().trim());
 ```
 
 --------------------------------
@@ -1407,28 +1458,6 @@ eslint --init
 
 --------------------------------
 
-### Reported usage of beforeEach hook
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/jest/no-hooks.mdx
-
-Example of test setup using `beforeEach` that triggers the `jest/no-hooks` lint rule violation.
-
-```ts
-import { beforeEach, expect, test } from "@jest/globals";
-
-let cart;
-
-beforeEach(() => {
-  cart = createCart();
-});
-
-test("starts empty", () => {
-  expect(cart.items).toEqual([]);
-});
-```
-
---------------------------------
-
 ### Build and run the TanStack Start server
 
 Source: https://github.com/oven-sh/bun/blob/main/docs/guides/ecosystem/tanstack-start.mdx
@@ -1438,6 +1467,35 @@ Builds the application and starts the custom server. The server listens on port 
 ```sh
 bun run build
 bun run start
+```
+
+--------------------------------
+
+### Valid comments example
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/eslint/no-warning-comments.mdx
+
+Shows valid comments that do not trigger the rule because warning terms are not matching whole words at the start.
+
+```js
+// An empty list gives 0.
+function total(items) {
+  // Todos are counted like any other item.
+  return items.length * 1.1;
+}
+```
+
+--------------------------------
+
+### Disallowed javascript: URL assignments
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/eslint/no-script-url.mdx
+
+Examples reported by the rule where strings or simple template literals start with 'javascript:' in any case.
+
+```js
+link.href = "javascript:void(0)";
+location.href = `JavaScript:save()`;
 ```
 
 --------------------------------
@@ -1472,59 +1530,6 @@ pages
 
 --------------------------------
 
-### Valid comments example
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/eslint/no-warning-comments.mdx
-
-Shows valid comments that do not trigger the rule because warning terms are not matching whole words at the start.
-
-```js
-// An empty list gives 0.
-function total(items) {
-  // Todos are counted like any other item.
-  return items.length * 1.1;
-}
-```
-
---------------------------------
-
-### Source LLDB Configuration Using init.lldb
-
-Source: https://github.com/oven-sh/bun/blob/main/misctools/lldb/README.md
-
-Execute LLDB initialization commands from the provided init.lldb file.
-
-```lldb
-command source /path/to/bun/misctools/lldb/init.lldb
-```
-
---------------------------------
-
-### Disallowed javascript: URL assignments
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/eslint/no-script-url.mdx
-
-Examples reported by the rule where strings or simple template literals start with 'javascript:' in any case.
-
-```js
-link.href = "javascript:void(0)";
-location.href = `JavaScript:save()`;
-```
-
---------------------------------
-
-### Start a development server with bun dev
-
-Source: https://github.com/oven-sh/bun/blob/main/src/runtime/cli/init/README2.default.md
-
-Starts the project's development server.
-
-```bash
-bun dev
-```
-
---------------------------------
-
 ### Reported lowercase comment example
 
 Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/eslint/capitalized-comments.mdx
@@ -1553,41 +1558,14 @@ writeFileSync(`/var/tmp/${name}.log`, lines.join("\n"));
 
 --------------------------------
 
-### bun init --react preset examples
+### Source LLDB Configuration Using init.lldb
 
-Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/templating/init.mdx
+Source: https://github.com/oven-sh/bun/blob/main/misctools/lldb/README.md
 
-Examples of the --react flag with no value, the tailwind preset, and the shadcn preset.
+Execute LLDB initialization commands from the provided init.lldb file.
 
-```bash
-bun init --react
-bun init --react=tailwind
-bun init --react=shadcn
-```
-
---------------------------------
-
-### Install and run Bun in a GitHub Actions workflow
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/guides/runtime/cicd.mdx
-
-Use the oven-sh/setup-bun@v2 action to install Bun in a GitHub Actions runner and execute bun or bunx commands.
-
-```yaml
-name: my-workflow
-jobs:
-  my-job:
-    name: my-job
-    runs-on: ubuntu-latest
-    steps:
-      # ...
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2 # [!code ++]
-
-      # run any `bun` or `bunx` command
-      - run: bun install # [!code ++]
-      - run: bun index.ts # [!code ++]
-      - run: bun run build # [!code ++]
+```lldb
+command source /path/to/bun/misctools/lldb/init.lldb
 ```
 
 --------------------------------
@@ -1602,6 +1580,30 @@ This Markdown is reported because #usage does not match the only heading, "Getti
 # Getting started
 
 See [usage](#usage).
+```
+
+--------------------------------
+
+### Preconnect at startup with --fetch-preconnect
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/networking/fetch.mdx
+
+Pass `--fetch-preconnect` to preconnect to a host at startup. Similar to `<link rel="preconnect">` in HTML. Not implemented on Windows.
+
+```shell
+bun --fetch-preconnect https://bun.com ./my-script.ts
+```
+
+--------------------------------
+
+### Start a development server with bun dev
+
+Source: https://github.com/oven-sh/bun/blob/main/src/runtime/cli/init/README2.default.md
+
+Starts the project's development server.
+
+```bash
+bun dev
 ```
 
 --------------------------------
@@ -1648,6 +1650,87 @@ function formatTime(date) {}
 
 --------------------------------
 
+### bun init --react preset examples
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/templating/init.mdx
+
+Examples of the --react flag with no value, the tailwind preset, and the shadcn preset.
+
+```bash
+bun init --react
+bun init --react=tailwind
+bun init --react=shadcn
+```
+
+--------------------------------
+
+### Restricted modifier example (reported)
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/bun-test/no-restricted-matchers.mdx
+
+Demonstrates that restricting a modifier such as `{ resolves = "" }` causes all chains starting with `resolves` to be reported.
+
+```ts
+import { expect, test } from "bun:test";
+
+test("loads the user", async () => {
+  await expect(loadUser(1)).resolves.toEqual({ id: 1 });
+  await expect(loadUser(2)).resolves.not.toBeNull();
+});
+```
+
+--------------------------------
+
+### Install and run Bun in a GitHub Actions workflow
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/guides/runtime/cicd.mdx
+
+Use the oven-sh/setup-bun@v2 action to install Bun in a GitHub Actions runner and execute bun or bunx commands.
+
+```yaml
+name: my-workflow
+jobs:
+  my-job:
+    name: my-job
+    runs-on: ubuntu-latest
+    steps:
+      # ...
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2 # [!code ++]
+
+      # run any `bun` or `bunx` command
+      - run: bun install # [!code ++]
+      - run: bun index.ts # [!code ++]
+      - run: bun run build # [!code ++]
+```
+
+--------------------------------
+
+### Redirect imports with onResolve
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/bundler/plugins.mdx
+
+Example of using onResolve to redirect all imports starting with 'images/' to './public/images/'.
+
+```typescript
+import { plugin } from "bun";
+
+plugin({
+  name: "onResolve example",
+  setup(build) {
+    build.onResolve({ filter: /.*/, namespace: "file" }, args => {
+      if (args.path.startsWith("images/")) {
+        return {
+          path: args.path.replace("images/", "./public/images/"),
+        };
+      }
+    });
+  },
+});
+```
+
+--------------------------------
+
 ### Add start script to package.json
 
 Source: https://github.com/oven-sh/bun/blob/main/docs/quickstart.mdx
@@ -1674,19 +1757,18 @@ Configure a start script in package.json to run the TypeScript entrypoint with B
 
 --------------------------------
 
-### Restricted modifier example (reported)
+### Chain Bun.cron.parse calls to get upcoming times
 
-Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/bun-test/no-restricted-matchers.mdx
+Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/cron.mdx
 
-Demonstrates that restricting a modifier such as `{ resolves = "" }` causes all chains starting with `resolves` to be reported.
+Call Bun.cron.parse repeatedly with the previous result as the relativeDate to get a sequence of upcoming times. The example logs the next three top-of-hour boundaries.
 
-```ts
-import { expect, test } from "bun:test";
-
-test("loads the user", async () => {
-  await expect(loadUser(1)).resolves.toEqual({ id: 1 });
-  await expect(loadUser(2)).resolves.not.toBeNull();
-});
+```typescript
+let cursor: Date | number = Date.now();
+for (let i = 0; i < 3; i++) {
+  cursor = Bun.cron.parse("0 * * * *", cursor)!;
+  console.log(cursor.toLocaleString()); // next three top-of-hour boundaries
+}
 ```
 
 --------------------------------
@@ -1701,6 +1783,25 @@ Initialize a new Elysia application in Bun, enter the project directory, and sta
 bun create elysia myapp
 cd myapp
 bun run dev
+```
+
+--------------------------------
+
+### New-or-call pattern
+
+Source: https://github.com/oven-sh/bun/blob/main/test/aot/perf/everyday/downleveled.txt
+
+Constructor returns a new instance if called without new. The prototype has a get method.
+
+```typescript
+function V(this: any, x: number): any {
+  if (!(this instanceof V)) return new (V as any)(x);
+  (this as any).x = x;
+}
+V.prototype.get = function () { return this.x + 1; };
+function turn(i: number): number {
+  return (V as any)(i & 7).get();
+}
 ```
 
 --------------------------------
@@ -1729,27 +1830,16 @@ BUN=path/to/bun bun run ffi
 
 --------------------------------
 
-### Redirect imports with onResolve
+### Allow uppercase prefixes with allowedPrefixes option
 
-Source: https://github.com/oven-sh/bun/blob/main/docs/bundler/plugins.mdx
+Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/jest/prefer-lowercase-title.mdx
 
-Example of using onResolve to redirect all imports starting with 'images/' to './public/images/'.
+Uses `allowedPrefixes` to allow titles starting with immutable names or HTTP methods such as `GET` and `POST`.
 
-```typescript
-import { plugin } from "bun";
+```ts
+import { test } from "@jest/globals";
 
-plugin({
-  name: "onResolve example",
-  setup(build) {
-    build.onResolve({ filter: /.*/, namespace: "file" }, args => {
-      if (args.path.startsWith("images/")) {
-        return {
-          path: args.path.replace("images/", "./public/images/"),
-        };
-      }
-    });
-  },
-});
+test("GET /users returns a list", () => {});
 ```
 
 --------------------------------
@@ -1839,84 +1929,6 @@ bun create qwik
 
 --------------------------------
 
-### Chain Bun.cron.parse calls to get upcoming times
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/cron.mdx
-
-Call Bun.cron.parse repeatedly with the previous result as the relativeDate to get a sequence of upcoming times. The example logs the next three top-of-hour boundaries.
-
-```typescript
-let cursor: Date | number = Date.now();
-for (let i = 0; i < 3; i++) {
-  cursor = Bun.cron.parse("0 * * * *", cursor)!;
-  console.log(cursor.toLocaleString()); // next three top-of-hour boundaries
-}
-```
-
---------------------------------
-
-### New-or-call pattern
-
-Source: https://github.com/oven-sh/bun/blob/main/test/aot/perf/everyday/downleveled.txt
-
-Constructor returns a new instance if called without new. The prototype has a get method.
-
-```typescript
-function V(this: any, x: number): any {
-  if (!(this instanceof V)) return new (V as any)(x);
-  (this as any).x = x;
-}
-V.prototype.get = function () { return this.x + 1; };
-function turn(i: number): number {
-  return (V as any)(i & 7).get();
-}
-```
-
---------------------------------
-
-### Install express with bun add
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/guides/deployment/render.mdx
-
-Install the Express library into the project using Bun package manager.
-
-```sh
-bun add express
-```
-
---------------------------------
-
-### Add start script to package.json
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/guides/ecosystem/tanstack-start.mdx
-
-Adds a start script to package.json to run the custom server script with Bun alongside the build script.
-
-```json
-{
-  "scripts": {
-    "build": "bun --bun vite build",
-    "start": "bun run server.ts" // [!code ++]
-  }
-}
-```
-
---------------------------------
-
-### Allow uppercase prefixes with allowedPrefixes option
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/jest/prefer-lowercase-title.mdx
-
-Uses `allowedPrefixes` to allow titles starting with immutable names or HTTP methods such as `GET` and `POST`.
-
-```ts
-import { test } from "@jest/globals";
-
-test("GET /users returns a list", () => {});
-```
-
---------------------------------
-
 ### Report unused exports across multiple files
 
 Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/import/no-unused-modules.mdx
@@ -1945,6 +1957,66 @@ export function formatTime(date) {}
 
 --------------------------------
 
+### Babel createClass with getter
+
+Source: https://github.com/oven-sh/bun/blob/main/test/aot/perf/everyday/downleveled.txt
+
+Babel-transpiled class using _createClass and _classCallCheck. The get method returns this.x + 1.
+
+```typescript
+  function V(this: any, x: number) { _classCallCheck(this, V); this.x = x; }
+  return _createClass(V, [{ key: "get", value: function get(this: any) { return this.x + 1; } }]);
+})();
+function turn(i: number): number {
+  return new V(i & 7).get();
+}
+```
+
+--------------------------------
+
+### Install express with bun add
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/guides/deployment/render.mdx
+
+Install the Express library into the project using Bun package manager.
+
+```sh
+bun add express
+```
+
+--------------------------------
+
+### Worker postMessage false positive example
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/unicorn/require-post-message-target-origin.mdx
+
+Demonstrates worker postMessage calls that get reported because the rule cannot distinguish worker instances from window instances.
+
+```js
+const worker = new Worker("./resize.js");
+worker.postMessage(image);
+
+```
+
+--------------------------------
+
+### Add start script to package.json
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/guides/ecosystem/tanstack-start.mdx
+
+Adds a start script to package.json to run the custom server script with Bun alongside the build script.
+
+```json
+{
+  "scripts": {
+    "build": "bun --bun vite build",
+    "start": "bun run server.ts" // [!code ++]
+  }
+}
+```
+
+--------------------------------
+
 ### Install dependencies with Bun
 
 Source: https://github.com/oven-sh/bun/blob/main/bench/expect-to-equal/README.md
@@ -1967,103 +2039,6 @@ Initializes a new Bun project and installs drizzle-orm along with drizzle-kit de
 bun init -y
 bun add drizzle-orm
 bun add -D drizzle-kit
-```
-
---------------------------------
-
-### Babel createClass with getter
-
-Source: https://github.com/oven-sh/bun/blob/main/test/aot/perf/everyday/downleveled.txt
-
-Babel-transpiled class using _createClass and _classCallCheck. The get method returns this.x + 1.
-
-```typescript
-  function V(this: any, x: number) { _classCallCheck(this, V); this.x = x; }
-  return _createClass(V, [{ key: "get", value: function get(this: any) { return this.x + 1; } }]);
-})();
-function turn(i: number): number {
-  return new V(i & 7).get();
-}
-```
-
---------------------------------
-
-### Worker postMessage false positive example
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/unicorn/require-post-message-target-origin.mdx
-
-Demonstrates worker postMessage calls that get reported because the rule cannot distinguish worker instances from window instances.
-
-```js
-const worker = new Worker("./resize.js");
-worker.postMessage(image);
-
-```
-
---------------------------------
-
-### Install postject globally with npm
-
-Source: https://github.com/oven-sh/bun/blob/main/test/js/node/test/fixtures/postject-copy/node_modules/postject/README.markdown
-
-Install the postject command-line interface globally using npm.
-
-```sh
-npm i -g postject
-```
-
---------------------------------
-
-### Initialize a new Bun project directory
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/guides/ecosystem/mongoose.mdx
-
-Creates a new directory named mongoose-app and initializes it with Bun.
-
-```sh
-mkdir mongoose-app
-cd mongoose-app
-bun init
-```
-
---------------------------------
-
-### Import and use node:http createServer and fetch
-
-Source: https://github.com/oven-sh/bun/blob/main/test/aot/trimmed-is-whole/cases/built-in-modules.js.txt
-
-Starts an HTTP server on a random port, fetches it, then closes the server.
-
-```javascript
-import http from "node:http";
-const server = http.createServer((request, response) => response.end("ok"));
-await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-console.log(await (await fetch(`http://127.0.0.1:${server.address().port}/`)).text());
-server.close();
-```
-
---------------------------------
-
-### View Pretty-Printed String Format Examples
-
-Source: https://github.com/oven-sh/bun/blob/main/misctools/lldb/README.md
-
-Shows example output and metadata tags produced by the pretty printer for bun.String, WTFStringImpl, and ZigString data structures.
-
-```text
-# bun.String examples:
-"Hello, World!" [latin1]          # Regular ZigString
-"UTF-8 String 🎉" [utf8]          # UTF-8 encoded
-"Static content" [latin1 static]  # Static string
-""                                # Empty string
-<dead>                            # Dead/invalid string
-
-# WTFStringImpl examples:
-"WebKit String"                   # Shows the actual string content
-
-# ZigString examples:
-"Some text" [utf16 global]        # UTF16 globally allocated
-"ASCII text" [latin1]             # Latin1 encoded
 ```
 
 --------------------------------
@@ -2096,34 +2071,28 @@ export default myPlugin;
 
 --------------------------------
 
-### Production Build and Run Commands
+### Install postject globally with npm
 
-Source: https://github.com/oven-sh/bun/blob/main/docs/bundler/fullstack.mdx
+Source: https://github.com/oven-sh/bun/blob/main/test/js/node/test/fixtures/postject-copy/node_modules/postject/README.markdown
 
-Commands to build the application for production and execute the resulting bundle.
+Install the postject command-line interface globally using npm.
 
-```bash
-# Build for production
-bun build --target=bun --production --outdir=dist ./server/index.ts
-
-# Run production server
-NODE_ENV=production bun dist/index.js
+```sh
+npm i -g postject
 ```
 
 --------------------------------
 
-### Creating a Bun.WebView instance with viewport and URL options
+### Initialize a new Bun project directory
 
-Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/webview.mdx
+Source: https://github.com/oven-sh/bun/blob/main/docs/guides/ecosystem/mongoose.mdx
 
-Instantiates a view with custom viewport dimensions and begins navigation immediately. The constructor runs synchronously and background processes initialize prior to the first awaited operation.
+Creates a new directory named mongoose-app and initializes it with Bun.
 
-```ts
-const view = new Bun.WebView({
-  width: 1280, // viewport width in CSS pixels (1-16384, default 800)
-  height: 720, // viewport height in CSS pixels (1-16384, default 600)
-  url: "https://bun.com", // optional: start navigating immediately
-});
+```sh
+mkdir mongoose-app
+cd mongoose-app
+bun init
 ```
 
 --------------------------------
@@ -2144,35 +2113,26 @@ function turn(i: number): number {
 
 --------------------------------
 
-### Initialize a SolidStart project with create-solid
+### View Pretty-Printed String Format Examples
 
-Source: https://github.com/oven-sh/bun/blob/main/docs/guides/ecosystem/solidstart.mdx
+Source: https://github.com/oven-sh/bun/blob/main/misctools/lldb/README.md
 
-Scaffold a new SolidStart project with TypeScript enabled. When prompted, choose version 2 (Stable) and the basic template.
+Shows example output and metadata tags produced by the pretty printer for bun.String, WTFStringImpl, and ZigString data structures.
 
-```sh
-bun create solid my-app --solidstart --ts
-```
+```text
+# bun.String examples:
+"Hello, World!" [latin1]          # Regular ZigString
+"UTF-8 String 🎉" [utf8]          # UTF-8 encoded
+"Static content" [latin1 static]  # Static string
+""                                # Empty string
+<dead>                            # Dead/invalid string
 
-```txt
-┌
- Create-Solid v0.9.0
-│
-◇  Which version of SolidStart?
-│  2 (Stable)
-│
-◇  Which template would you like to use?
-│  basic
-│
-◇  Project created 🎉
-│
-◇  To get started, run: ─╮
-│                        │
-│  cd my-app             │
-│  bun install           │
-│  bun dev               │
-│                        │
-├────────────────────────╯
+# WTFStringImpl examples:
+"WebKit String"                   # Shows the actual string content
+
+# ZigString examples:
+"Some text" [utf16 global]        # UTF16 globally allocated
+"ASCII text" [latin1]             # Latin1 encoded
 ```
 
 --------------------------------
@@ -2215,26 +2175,34 @@ afterEach(() => { (globalThis as any).fixtures.users.length = 2; });
 
 --------------------------------
 
-### Create public/index.html entry point for fullstack Bun app
+### Production Build and Run Commands
 
 Source: https://github.com/oven-sh/bun/blob/main/docs/bundler/fullstack.mdx
 
-HTML entry point that loads the stylesheet and mounts the React client from src/main.tsx into the #root element.
+Commands to build the application for production and execute the resulting bundle.
 
-```html
-<!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Fullstack Bun App</title>
-    <link rel="stylesheet" href="../src/styles.css" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="../src/main.tsx"></script>
-  </body>
-</html>
+```bash
+# Build for production
+bun build --target=bun --production --outdir=dist ./server/index.ts
+
+# Run production server
+NODE_ENV=production bun dist/index.js
+```
+
+--------------------------------
+
+### Creating a Bun.WebView instance with viewport and URL options
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/webview.mdx
+
+Instantiates a view with custom viewport dimensions and begins navigation immediately. The constructor runs synchronously and background processes initialize prior to the first awaited operation.
+
+```ts
+const view = new Bun.WebView({
+  width: 1280, // viewport width in CSS pixels (1-16384, default 800)
+  height: 720, // viewport height in CSS pixels (1-16384, default 600)
+  url: "https://bun.com", // optional: start navigating immediately
+});
 ```
 
 --------------------------------
@@ -2251,12 +2219,48 @@ bun add -d @types/bun
 
 --------------------------------
 
-### Run the Bun fullstack dev server
+### Escape block quote marker for literal setext heading
 
-Source: https://github.com/oven-sh/bun/blob/main/docs/bundler/fullstack.mdx
+Source: https://github.com/oven-sh/bun/blob/main/test/js/bun/md/spec.txt
 
-Run the app.ts file with Bun to start the fullstack dev server.
+Use backslash escapes when literal text starting with a block quote marker is intended as a setext heading.
 
-```bash
-bun run app.ts
+```example
+\> foo
+------
+.
+<h2>&gt; foo</h2>
+```
+
+--------------------------------
+
+### Initialize a SolidStart project with create-solid
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/guides/ecosystem/solidstart.mdx
+
+Scaffold a new SolidStart project with TypeScript enabled. When prompted, choose version 2 (Stable) and the basic template.
+
+```sh
+bun create solid my-app --solidstart --ts
+```
+
+```txt
+┌
+ Create-Solid v0.9.0
+│
+◇  Which version of SolidStart?
+│  2 (Stable)
+│
+◇  Which template would you like to use?
+│  basic
+│
+◇  Project created 🎉
+│
+◇  To get started, run: ─╮
+│                        │
+│  cd my-app             │
+│  bun install           │
+│  bun dev               │
+│                        │
+├────────────────────────╯
 ```

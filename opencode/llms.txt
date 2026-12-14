@@ -11,32 +11,6 @@ OPENAI_API_KEY=... bun examples/basics/text.effect.ts
 
 --------------------------------
 
-### Rust: spawn a task and wait for confirm, fetch, and alert
-
-Source: https://github.com/anomalyco/opencode/blob/dev/packages/cli-rs/docs/plugins.md
-
-Use `Setup::tasks()` to get a `Tasks` handle and `tasks.spawn(host, f)` to start a task. The task waits on `cx.confirm`, `cx.fetch`, and `cx.alert`; `cx.with` lends the host to a closure for a toast.
-
-```rust
-fn setup(setup: &mut Setup) -> Result<(), String> {
-    let tasks = setup.tasks();
-    setup.command(Command::new("x.clear").palette(), move |host, _| tasks.spawn(host, clear));
-    Ok(())
-}
-
-async fn clear(cx: Cx) {
-    if cx.confirm(Confirm::ask("Clear?", "Clear the list?")).await != Some(true) {
-        return;
-    }
-    match cx.fetch(Fetch::new("DELETE", "/api/x")).await {
-        Ok(_) => cx.with(|host| host.toast(Toast::new(Variant::Success, "Cleared"))),
-        Err(error) => cx.alert(Alert::new("Clear failed", error)).await,
-    }
-}
-```
-
---------------------------------
-
 ### Start the SolidStart development server with npm run dev
 
 Source: https://github.com/anomalyco/opencode/blob/dev/services/site/README.md
@@ -52,52 +26,6 @@ npm run dev -- --open
 
 --------------------------------
 
-### Example directory tree for config precedence
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/config.mdx
-
-For example, start OpenCode from /home/user/projects/acme/packages/web.
-
-```text
-/etc/opencode/opencode.json
-~/.config/opencode/opencode.json
-
-/home/user/projects/acme/
-├── opencode.json
-└── packages/
-    └── web/
-        ├── opencode.json
-        └── src/
-```
-
---------------------------------
-
-### Start Ollama and pull a model
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/providers.mdx
-
-Run these commands to start the Ollama server and download the qwen3:8b model. OpenCode automatically discovers completion models from the local Ollama instance at http://127.0.0.1:11434.
-
-```bash
-ollama serve
-ollama pull qwen3:8b
-```
-
---------------------------------
-
-### Install dependencies and start development server
-
-Source: https://github.com/anomalyco/opencode/blob/dev/packages/desktop/README.md
-
-Run these commands to install dependencies and launch the OpenCode Desktop app in development mode.
-
-```bash
-bun install
-bun dev
-```
-
---------------------------------
-
 ### Run Hermes model setup
 
 Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/console/harnesses/hermes.mdx
@@ -106,6 +34,41 @@ Starts the interactive model setup. Select OpenCode Zen for pay-as-you-go or Ope
 
 ```bash
 hermes model
+```
+
+--------------------------------
+
+### Start Ollama and pull a model
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/providers.mdx
+
+Run these commands to start the Ollama server and download the qwen3:8b model. OpenCode automatically discovers completion models from http://127.0.0.1:11434.
+
+```bash
+ollama serve
+ollama pull qwen3:8b
+```
+
+--------------------------------
+
+### Install OpenCode via curl, npm, brew, pacman, paru, mise, or nix
+
+Source: https://github.com/anomalyco/opencode/blob/dev/README.md
+
+Install OpenCode using the YOLO script or various package managers. Remove versions older than 0.1.x before installing.
+
+```bash
+# YOLO
+curl -fsSL https://opencode.ai/v2/install | bash
+
+# Package managers
+npm i -g @opencode/cli@latest      # or bun/pnpm/yarn
+brew install anomalyco/tap/opencode-v2 # macOS and Linux (recommended, always up to date)
+brew install opencode              # macOS and Linux (official brew formula, updated less)
+sudo pacman -S opencode            # Arch Linux (Stable)
+paru -S opencode-beta              # Arch Linux (Latest from AUR)
+mise use -g opencode               # Any OS
+nix run github:anomalyco/opencode  # Nix
 ```
 
 --------------------------------
@@ -159,6 +122,18 @@ import type { Plugin } from "@opencode/plugin/gui"
 export const main: Plugin.MainSetup = (ctx) => {
   ctx.log.write("info", "acme started")
 }
+```
+
+--------------------------------
+
+### Start fixture server with bun
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/desktop/perf/README.md
+
+The bench starts the app with --server and requires a fixture server. Set OPENCODE_LAUNCH_FIXTURE to this script; it is started once per size with the given arguments.
+
+```shell
+bun <script> --port <p> --projects <n> --sessions <n> --messages <n>
 ```
 
 --------------------------------
@@ -222,6 +197,19 @@ export default Plugin.define({
 
 --------------------------------
 
+### Install OpenCode Desktop via Homebrew
+
+Source: https://github.com/anomalyco/opencode/blob/dev/README.md
+
+Install the OpenCode desktop application on macOS using Homebrew. This is for the BETA desktop app.
+
+```bash
+# macOS (Homebrew)
+brew install --cask opencode-desktop
+```
+
+--------------------------------
+
 ### Install OpenCode CLI via npm
 
 Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/index.mdx
@@ -242,18 +230,6 @@ Install the OpenCode CLI globally using pnpm. The --allow-build flag explicitly 
 
 ```bash
 pnpm add -g --allow-build=@opencode/cli @opencode/cli
-```
-
---------------------------------
-
-### Run OpenCode with Vertex project and location environment variables
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/providers.mdx
-
-Set GOOGLE_CLOUD_PROJECT and GOOGLE_VERTEX_LOCATION to provide the project and location via environment variables when starting OpenCode.
-
-```bash
-GOOGLE_CLOUD_PROJECT=my-project GOOGLE_VERTEX_LOCATION=europe-west4 opencode --standalone
 ```
 
 --------------------------------
@@ -302,143 +278,38 @@ $ opencode serve
 
 --------------------------------
 
-### Create a GUI plugin main setup with pairing service and screen blocker
+### Run OpenCode with Google Vertex project and location environment variables
 
-Source: https://github.com/anomalyco/opencode/blob/dev/packages/gui-plugins/README.md
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/providers.mdx
 
-Defines a Plugin.MainSetup that provides the Pairing service, manages a power save blocker, and runs CLI service commands. Use as a starting point for a GUI plugin that coordinates remote pairing and display sleep prevention.
+Set GOOGLE_CLOUD_PROJECT and GOOGLE_VERTEX_LOCATION to provide the project and location when starting OpenCode.
 
-```typescript
-import { execFile } from "node:child_process"
-import { powerSaveBlocker } from "electron"
-import { Schema } from "effect"
-import { builtinMainContext } from "@opencode/plugin/gui/builtin"
-import type { Plugin } from "@opencode/plugin/gui/main"
-import { Pairing } from "./contract"
-import { createDispatch } from "./dispatch"
-import {
-  createPairingMainState,
-  pairingMainEffectFailed,
-  selectBlocker,
-  transitionPairingMain,
-  type PairingMainEffect,
-  type ServiceRequest,
-} from "./main-machine"
+```bash
+GOOGLE_CLOUD_PROJECT=my-project GOOGLE_VERTEX_LOCATION=europe-west4 opencode --standalone
+```
 
-type Waiter = { resolve: (value: boolean | undefined) => void; reject: (error: Error) => void }
+--------------------------------
 
-const setup: Plugin.MainSetup = (ctx) => {
-  // Whether main keeps the display awake; stored before in the desktop's own settings namespace.
-  const stored = builtinMainContext(ctx).storage.store("keepScreenActive", {
-    schema: Schema.Boolean,
-    initial: false,
-    from: { state: ["opencode.settings", "keepScreenActive"] },
-  })
+### Install @opencode/ai with bun
 
-  const cli = ctx.cli
-  const log = ctx.log
-  const current = { state: createPairingMainState(), waiter: 0 }
-  // Each running command's abort controller, and each caller waiting on a command.
-  const commands = new Map<number, AbortController>()
-  const waiters = new Map<number, Waiter>()
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/ai/index.mdx
 
-  const dispatch = createDispatch({
-    read: () => current.state,
-    write: (state) => {
-      current.state = state
-    },
-    transition: transitionPairingMain,
-    run: (effect: PairingMainEffect) => run(effect),
-    failed: pairingMainEffectFailed,
-  })
+Install the @opencode/ai package using bun.
 
-  // The OS can drop the blocker, so whether main holds it is asked each time.
-  const screenActive = () => {
-    const id = selectBlocker(current.state)
+```sh
+bun add @opencode/ai
+```
 
-    return id !== undefined && powerSaveBlocker.isStarted(id)
-  }
+--------------------------------
 
-  const run = (effect: PairingMainEffect) => {
-    if (effect.type === "blocker.start")
-      return dispatch({ type: "blocker.started", id: powerSaveBlocker.start("prevent-display-sleep") })
+### Build session-view standalone examples
 
-    if (effect.type === "blocker.stop") {
-      if (powerSaveBlocker.isStarted(effect.id)) powerSaveBlocker.stop(effect.id)
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/desktop/AGENTS.md
 
-      return
-    }
+Slow compile check run separately to keep session-view's standalone examples building.
 
-    if (effect.type === "persist.screen") return stored.set(effect.enabled)
-
-    if (effect.type === "service.abort") {
-      commands.get(effect.attempt)?.abort()
-      commands.delete(effect.attempt)
-
-      return
-    }
-
-    if (effect.type === "waiter.resolve" || effect.type === "waiter.reject") {
-      const waiter = waiters.get(effect.waiter)
-
-      waiters.delete(effect.waiter)
-
-      if (effect.type === "waiter.resolve") return waiter?.resolve(effect.value)
-
-      return waiter?.reject(new Error(effect.message))
-    }
-
-    // Remote access is a setting of the background service, so it changes through the CLI the app runs, as with
-    // `opencode pair --remote`. A hung command ends at its timeout, so the next one always runs.
-    const attempt = effect.attempt
-    const controller = new AbortController()
-
-    commands.set(attempt, controller)
-    execFile(
-      cli.command[0] ?? "opencode",
-      [...cli.command.slice(1), "service", ...effect.args],
-      { signal: AbortSignal.any([ctx.signal, controller.signal]), timeout: effect.timeoutMs, windowsHide: true },
-      (error, stdout, stderr) => {
-        commands.delete(attempt)
-
-        if (!error) return dispatch({ type: "service.succeeded", attempt, stdout: stdout.trim() })
-        log.write("error", "pairing service command failed", { args: effect.args, error: error.message, stderr })
-        dispatch({ type: "service.failed", attempt, message: error.message })
-      },
-    )
-  }
-
-  // Queues a command. A read stops when its caller goes away; a change goes on.
-  const service = (request: ServiceRequest, signal?: AbortSignal) => {
-    current.waiter += 1
-    const waiter = current.waiter
-    const cancel = () => dispatch({ type: "waiter.cancelled", waiter })
-
-    return new Promise<boolean | undefined>((resolve, reject) => {
-      waiters.set(waiter, { resolve, reject })
-      signal?.addEventListener("abort", cancel, { once: true })
-      dispatch({ type: "service.requested", waiter, request })
-
-      if (signal?.aborted) cancel()
-    }).finally(() => signal?.removeEventListener("abort", cancel))
-  }
-
-  if (stored.value) dispatch({ type: "screen.set", enabled: true, started: false })
-  ctx.onCleanup(() => dispatch({ type: "disposed" }))
-
-  ctx.provide(Pairing, {
-    remote: async (_, caller) => (await service({ kind: "get-remote" }, caller.signal)) === true,
-    // Changing the setting stops the service, and starting it again brings it back. A window that closes meanwhile
-    // does not cancel the change.
-    setRemote: async (enabled) => {
-      await service({ kind: "set-remote", enabled })
-    },
-    screenActive,
-    setScreenActive: (enabled) => dispatch({ type: "screen.set", enabled, started: screenActive() }),
-  })
-}
-
-export default setup
+```shell
+cargo check -p session-view --examples
 ```
 
 --------------------------------
@@ -479,28 +350,6 @@ bun add @opencode/sdk
 
 --------------------------------
 
-### Install OpenCode via curl, npm, Homebrew, pacman, mise, or Nix
-
-Source: https://github.com/anomalyco/opencode/blob/dev/README.md
-
-Install OpenCode using the YOLO script or various package managers. Remove versions older than 0.1.x before installing.
-
-```bash
-# YOLO
-curl -fsSL https://opencode.ai/v2/install | bash
-
-# Package managers
-npm i -g @opencode/cli@latest      # or bun/pnpm/yarn
-brew install anomalyco/tap/opencode-v2 # macOS and Linux (recommended, always up to date)
-brew install opencode              # macOS and Linux (official brew formula, updated less)
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # Any OS
-nix run github:anomalyco/opencode  # Nix
-```
-
---------------------------------
-
 ### Initial load and background plugin boot flow
 
 Source: https://github.com/anomalyco/opencode/blob/dev/specs/v2/catalog-config-plugin-lifecycle.md
@@ -533,6 +382,30 @@ PluginBoot background fiber
 
 --------------------------------
 
+### Install OpenCode CLI via Homebrew
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/index.mdx
+
+Install the OpenCode CLI using Homebrew. This is one of several supported installation methods.
+
+```bash
+brew install anomalyco/tap/opencode-v2
+```
+
+--------------------------------
+
+### Install OpenCode CLI via AUR
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/index.mdx
+
+Install the OpenCode CLI from the AUR using paru. This is one of several supported installation methods.
+
+```bash
+paru -S opencode-beta
+```
+
+--------------------------------
+
 ### Playground example session
 
 Source: https://github.com/anomalyco/opencode/blob/dev/packages/process-daemon/README.md
@@ -555,38 +428,26 @@ quit
 
 --------------------------------
 
-### Install OpenCode CLI via Homebrew
+### Install OpenCode CLI via Yarn
 
 Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/index.mdx
 
-Install the OpenCode CLI using Homebrew. This is one of several supported installation methods.
+Install the OpenCode CLI globally using Yarn. This is one of several supported installation methods.
 
 ```bash
-brew install anomalyco/tap/opencode-v2
+yarn global add @opencode/cli
 ```
 
 --------------------------------
 
-### Compare desktop startup with strobe bench startup.bench.ts --target desktop
+### Generate startup order from raw profiles
 
-Source: https://github.com/anomalyco/opencode/blob/dev/packages/app/perf/README.md
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/desktop/apps/desktop/pgo/README.md
 
-Runs the desktop startup benchmark comparing app:opencode and app:opencode-beta. Requires two installed desktop channels.
-
-```sh
-strobe bench packages/desktop/perf/startup.bench.ts --target desktop --base app:opencode --head app:opencode-beta
-```
-
---------------------------------
-
-### Install OpenCode CLI via AUR
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/index.mdx
-
-Install the OpenCode CLI from the AUR using paru. This is one of several supported installation methods.
+Run startup-order.sh with the raw profile files and the llvm-profdata from the toolchain that built the executable. Commit the resulting startup-order.txt from a branch of dev.
 
 ```bash
-paru -S opencode-beta
+apps/desktop/scripts/startup-order.sh <dir>/launch-*.profraw
 ```
 
 --------------------------------
@@ -605,23 +466,39 @@ Install the plugin like any other plugin by adding it to the `plugins` array in 
 
 --------------------------------
 
-### Install OpenCode CLI via Yarn
+### Main setup with async cleanup
 
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/index.mdx
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/gui/index.mdx
 
-Install the OpenCode CLI globally using Yarn. This is one of several supported installation methods.
+main may be async. Return or resolve to a cleanup function, or register it with ctx.onCleanup(fn).
 
-```bash
-yarn global add @opencode/cli
+```ts
+async main(ctx) {
+  const socket = await connect(ctx.options)
+
+  ctx.onCleanup(() => socket.close())
+}
 ```
 
 --------------------------------
 
-### Connect to a provider and select a model
+### Install OpenCode CLI via curl
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/index.mdx
+
+Install the OpenCode CLI using the curl script. This is one of several supported installation methods.
+
+```bash
+curl -fsSL https://opencode.ai/v2/install | bash
+```
+
+--------------------------------
+
+### Connect and Select a Provider
 
 Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/providers.mdx
 
-Run /connect to choose a provider and enter credentials, then run /models to select a model. This is the general setup flow for most providers.
+Run /connect to choose a provider and enter credentials, then run /models to select a model. Use this for most providers after connecting an account.
 
 ```text
 /connect
@@ -643,32 +520,6 @@ import { main } from "./gui/main"
 import { setup } from "./gui/window"
 
 export default Plugin.define({ ...definition, setup, main })
-```
-
---------------------------------
-
-### Connect to OpenCode Go and select a model
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/providers.mdx
-
-Subscribe to OpenCode Go in the console, then connect your OpenCode account. Select OpenCode during /connect and sign in with your OpenCode account.
-
-```text
-/connect
-# Select OpenCode, then sign in with your OpenCode account.
-/models
-```
-
---------------------------------
-
-### Install OpenCode CLI via curl
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/index.mdx
-
-Install the OpenCode CLI using the curl script. This is one of several supported installation methods.
-
-```bash
-curl -fsSL https://opencode.ai/v2/install | bash
 ```
 
 --------------------------------
@@ -721,22 +572,6 @@ export default {
 
 --------------------------------
 
-### Main setup with async cleanup
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/gui/index.mdx
-
-main may be async. Return or resolve to a cleanup function, or register it with ctx.onCleanup(fn).
-
-```ts
-async main(ctx) {
-  const socket = await connect(ctx.options)
-
-  ctx.onCleanup(() => socket.close())
-}
-```
-
---------------------------------
-
 ### Create a new SolidStart project with npm init solid
 
 Source: https://github.com/anomalyco/opencode/blob/dev/services/site/README.md
@@ -761,18 +596,6 @@ Install the ws package to run the Node.js WebSocket example.
 
 ```bash
 npm install ws
-```
-
---------------------------------
-
-### Install a plugin and add it to global configuration
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/commands.mdx
-
-Installs a plugin and adds it to the global configuration.
-
-```bash
-$ opencode plugin add @example/opencode-tui
 ```
 
 --------------------------------
@@ -826,6 +649,30 @@ async fn main() -> Result<()> {
 
 --------------------------------
 
+### Install a plugin and add it to global configuration
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/commands.mdx
+
+Installs a plugin and adds it to the global configuration.
+
+```bash
+$ opencode plugin add @example/opencode-tui
+```
+
+--------------------------------
+
+### Launch training executable with LLVM profile output
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/desktop/apps/desktop/pgo/README.md
+
+Launch the training build a few times to its content, each with LLVM_PROFILE_FILE set to a directory and pattern. The profile is written at exit.
+
+```bash
+LLVM_PROFILE_FILE=<dir>/launch-%p.profraw
+```
+
+--------------------------------
+
 ### Install the Figma plugin via CLI
 
 Source: https://github.com/anomalyco/opencode/blob/dev/packages/plugins/figma/README.md
@@ -838,14 +685,22 @@ opencode plugin add 'git+https://github.com/anomalyco/opencode.git#path:packages
 
 --------------------------------
 
-### Install @opencode/ai-sdk-provider and ai
+### Example directory tree for config discovery
 
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/console/api/ai-sdk.mdx
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/config.mdx
 
-Install the OpenCode AI SDK provider and the AI SDK core package. Use this command to add the dependencies to your project.
+OpenCode searches from the current directory to the filesystem root. For example, start OpenCode from /home/user/projects/acme/packages/web.
 
-```bash
-npm install @opencode/ai-sdk-provider ai
+```text
+/etc/opencode/opencode.json
+~/.config/opencode/opencode.json
+
+/home/user/projects/acme/
+├── opencode.json
+└── packages/
+    └── web/
+        ├── opencode.json
+        └── src/
 ```
 
 --------------------------------
@@ -864,27 +719,18 @@ const messages = await ctx.session.context({ sessionID })
 
 --------------------------------
 
-### Script plugin: command and footer slot in init.js
+### Build Linux x86_64 with PGO temporal instrumentation and no link order
 
-Source: https://github.com/anomalyco/opencode/blob/dev/packages/cli-rs/docs/plugins.md
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/desktop/apps/desktop/pgo/README.md
 
-Defines a command 'hello.greet' available in the palette and as /hello, and a home footer slot that runs the command on click. Place this file in a plugin directory under ~/.config/opencode/plugins/hello/.
+Set RUSTFLAGS to enable profile generation and temporal instrumentation, and OPENCODE_RUNE_LINK_ORDER=0 to disable link order. Use this to regenerate startup-order-linux.txt.
 
-```javascript
-// @ts-check
-// The quick start: a command in the palette and as `/hello`, and a line in the home footer that runs it.
-import { click, define, show, span, text } from "opencode:plugin"
+```bash
+RUSTFLAGS="-Cprofile-generate -Cllvm-args=-pgo-temporal-instrumentation"
+```
 
-export default define((setup) => {
-  // A command in the palette and as `/hello`.
-  setup.command({ name: "hello.greet", title: "Say hello", slash: "hello", palette: true }, (host) => {
-    host.toast({ variant: "success", message: "Hello from a plugin" })
-  })
-  // A line at the end of the home screen's footer; a click runs the command.
-  setup.slot({ path: "home.footer" }, () =>
-    show(text([span("hello", { fg: "text.muted" })], { on_click: click("hello.greet") })),
-  )
-})
+```bash
+OPENCODE_RUNE_LINK_ORDER=0
 ```
 
 --------------------------------
@@ -897,42 +743,6 @@ Starts and owns a new daemon named 'play'. It cannot adopt an already running da
 
 ```sh
 cargo run -- play --name play
-```
-
---------------------------------
-
-### Make a GET request to the OpenCode server API
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/commands.mdx
-
-Makes a request to the running server. Example performs a GET request to `/api/session`.
-
-```bash
-$ opencode api GET /api/session
-```
-
---------------------------------
-
-### Compare two installed desktop channels with strobe bench desktop.bench.ts
-
-Source: https://github.com/anomalyco/opencode/blob/dev/packages/app/perf/README.md
-
-Runs the desktop benchmark comparing app:opencode and app:opencode-beta. Requires two installed desktop channels.
-
-```sh
-strobe bench packages/app/perf/desktop.bench.ts --base app:opencode --head app:opencode-beta
-```
-
---------------------------------
-
-### Example storage path on Linux
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/references.mdx
-
-On a typical Linux installation, `Effect-TS/effect` is stored at this path.
-
-```text
-~/.local/share/opencode/repos/github.com/Effect-TS/effect
 ```
 
 --------------------------------
@@ -987,6 +797,103 @@ let outcome = match client
 
 --------------------------------
 
+### Make a GET request to the OpenCode server API
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/commands.mdx
+
+Makes a request to the running server. Example performs a GET request to `/api/session`.
+
+```bash
+$ opencode api GET /api/session
+```
+
+--------------------------------
+
+### Generate Linux startup order from raw profiles
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/desktop/apps/desktop/pgo/README.md
+
+Set OPENCODE_RUNE_ORDER_OUT to the output file and run startup-order.sh with the raw profile files to produce startup-order-linux.txt.
+
+```bash
+OPENCODE_RUNE_ORDER_OUT=apps/desktop/pgo/startup-order-linux.txt apps/desktop/scripts/startup-order.sh <dir>/*.profraw
+```
+
+--------------------------------
+
+### Install @opencode/ai and effect
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/ai/effect.mdx
+
+Install the Effect-native AI package along with the required Effect version. Use this setup before running any Effect AI program.
+
+```sh
+bun add @opencode/ai effect@4.1.0
+```
+
+--------------------------------
+
+### Run Linux launches with profile output and launch trace quit
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/desktop/apps/desktop/pgo/README.md
+
+Run launches across Wayland/X11 and Vulkan/CPU with LLVM_PROFILE_FILE set and --launch-trace-quit 2000 to capture profiles for startup order generation.
+
+```bash
+LLVM_PROFILE_FILE=<dir>/launch-%p.profraw
+```
+
+```bash
+--launch-trace-quit 2000
+```
+
+--------------------------------
+
+### Example storage path on Linux
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/references.mdx
+
+On a typical Linux installation, `Effect-TS/effect` is stored at this path.
+
+```text
+~/.local/share/opencode/repos/github.com/Effect-TS/effect
+```
+
+--------------------------------
+
+### Queued image jobs with client.image().start(), status(), result(), cancel()
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/ai-rs/README.md
+
+Queued image routes (such as Google Interactions images) take the same job calls as video. Inline and streamed image routes fail with an Unsupported reason before sending anything. Use start to create a job, then status, result, or cancel.
+
+```rust
+// Queued image routes (such as Google Interactions images) take the same job calls as video.
+// Inline and streamed image routes fail with an `Unsupported` reason before sending anything.
+let model = provider.image("gpt-image-2");
+let outcome = match client
+    .image()
+    .start(ImageRequest::new(model.clone(), "A lighthouse"))
+    .await
+{
+    Ok(job) => {
+        let status = client.image().status(&model, &job.id).await?;
+        if status.is_completed() {
+            let _ = client.image().result(&model, &job.id).await?;
+        } else {
+            client.image().cancel(&model, &job.id).await?;
+        }
+        status.label().to_owned()
+    }
+    Err(err) => match err.reason() {
+        AiErrorReason::Unsupported { operation, .. } => operation.clone(),
+        _ => return Err(err),
+    },
+};
+```
+
+--------------------------------
+
 ### TextNode Range Methods
 
 Source: https://github.com/anomalyco/opencode/blob/dev/packages/plugins/figma/skills/figma-use-figjam/references/edit-text.md
@@ -1028,104 +935,6 @@ textNode.setRangeFontSize(6, 11, 24);
 const fontAtStart = textNode.getRangeFontName(0, 1);
 const sizeAtEnd = textNode.getRangeFontSize(10, 11);
 ```
-```
-
---------------------------------
-
-### createLatest example with fetchSummary
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/gui/index.mdx
-
-createLatest fetches whenever source changes, aborts stale requests, and never suspends. The latest result is kept while a newer request runs.
-
-```ts
-const summary = createLatest(
-  () => ctx.sessions.current()?.directory,
-  (directory, signal) => fetchSummary(directory, signal),
-)
-const text = () => summary.latest ?? ""
-```
-
---------------------------------
-
-### Create a budget policy response
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/console/api/budget-policies.mdx
-
-Example JSON response from creating a budget policy. Each new rule gets a generated ID.
-
-```json
-{
-  "id": "policy_9f2b1c44-7a3e-4f5d-8b6e-1c2d3e4f5a6b",
-  "audience": { "mode": "only", "tags": ["platform"] },
-  "rules": [
-    {
-      "id": "rule_4d7c2a90-1b2e-4c5f-9a8d-0e1f2a3b4c5d",
-      "kind": "budget",
-      "limitDollars": 250,
-      "period": "month",
-      "scope": "each",
-      "per": "set",
-      "selector": { "includeUnknownPrice": false }
-    }
-  ],
-  "createdAt": "2026-12-11T09:14:02.881Z",
-  "updatedAt": "2026-12-11T09:14:02.881Z"
-}
-```
-
---------------------------------
-
-### Queued image jobs with client.image().start(), status(), result(), cancel()
-
-Source: https://github.com/anomalyco/opencode/blob/dev/packages/ai-rs/README.md
-
-Queued image routes (such as Google Interactions images) take the same job calls as video. Inline and streamed image routes fail with an Unsupported reason before sending anything. Use start to create a job, then status, result, or cancel.
-
-```rust
-// Queued image routes (such as Google Interactions images) take the same job calls as video.
-// Inline and streamed image routes fail with an `Unsupported` reason before sending anything.
-let model = provider.image("gpt-image-2");
-let outcome = match client
-    .image()
-    .start(ImageRequest::new(model.clone(), "A lighthouse"))
-    .await
-{
-    Ok(job) => {
-        let status = client.image().status(&model, &job.id).await?;
-        if status.is_completed() {
-            let _ = client.image().result(&model, &job.id).await?;
-        } else {
-            client.image().cancel(&model, &job.id).await?;
-        }
-        status.label().to_owned()
-    }
-    Err(err) => match err.reason() {
-        AiErrorReason::Unsupported { operation, .. } => operation.clone(),
-        _ => return Err(err),
-    },
-};
-```
-
---------------------------------
-
-### GET /api/vcs/base
-
-Source: https://github.com/anomalyco/opencode/blob/dev/packages/core/src/plugin/skill/opencode/api.md
-
-Retrieves the base commit or reference for version control review. This is used to determine the starting point for diffs and reviews.
-
-```APIDOC
-## GET /api/vcs/base
-
-### Description
-Retrieves the base commit or reference for version control review. This is used to determine the starting point for diffs and reviews.
-
-### Method
-GET
-
-### Endpoint
-/api/vcs/base
 ```
 
 --------------------------------
@@ -1184,21 +993,51 @@ GITHUB_TOKEN=$(gh auth token) bun ./script/github-snapshot.ts
 
 --------------------------------
 
-### Read plugin options from ctx.options
+### Create a budget policy response
 
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/server.mdx
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/console/api/budget-policies.mdx
 
-Access the options passed in `opencode.json(c)` via `ctx.options` during `setup`. For example, check if `strict` is true.
+Example JSON response from creating a budget policy. Each new rule gets a generated ID.
 
-```typescript
-import { Plugin } from "@opencode/plugin"
+```json
+{
+  "id": "policy_9f2b1c44-7a3e-4f5d-8b6e-1c2d3e4f5a6b",
+  "audience": { "mode": "only", "tags": ["platform"] },
+  "rules": [
+    {
+      "id": "rule_4d7c2a90-1b2e-4c5f-9a8d-0e1f2a3b4c5d",
+      "kind": "budget",
+      "limitDollars": 250,
+      "period": "month",
+      "scope": "each",
+      "per": "set",
+      "selector": { "includeUnknownPrice": false }
+    }
+  ],
+  "createdAt": "2026-12-11T09:14:02.881Z",
+  "updatedAt": "2026-12-11T09:14:02.881Z"
+}
+```
 
-export default Plugin.define({
-  id: "company",
-  setup(ctx) {
-    const strict = ctx.options.strict === true
-  },
-})
+--------------------------------
+
+### GET /api/vcs/base
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/core/src/plugin/skill/opencode/api.md
+
+Retrieves the base commit or reference for version control review. This is used to determine the starting point for diffs and reviews.
+
+```APIDOC
+## GET /api/vcs/base
+
+### Description
+Retrieves the base commit or reference for version control review. This is used to determine the starting point for diffs and reviews.
+
+### Method
+GET
+
+### Endpoint
+/api/vcs/base
 ```
 
 --------------------------------
@@ -1256,18 +1095,6 @@ export const setup: Plugin.Setup<typeof definition> = (ctx) => {
 
 --------------------------------
 
-### Add a request header to OpenCode API call
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/commands.mdx
-
-Adds a request header to an API call. Example adds `accept: application/json` to a GET request.
-
-```bash
-$ opencode api GET /api/session -H "accept: application/json"
-```
-
---------------------------------
-
 ### View CLI help documentation
 
 Source: https://github.com/anomalyco/opencode/blob/dev/packages/plugins/figma/skills/figma-code-connect/references/api.md
@@ -1282,18 +1109,21 @@ npx figma connect unpublish --help
 
 --------------------------------
 
-### Access OpenCode Web Interface with opencode pair
+### Read plugin options from ctx.options
 
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/index.mdx
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/server.mdx
 
-Run this command to open a link to connect to the OpenCode web interface. The link works once and expires in 5 minutes.
+Access the options passed in `opencode.json(c)` via `ctx.options` during `setup`. For example, check if `strict` is true.
 
-```bash
-$ opencode pair
+```typescript
+import { Plugin } from "@opencode/plugin"
 
-  Open a link to connect. Links work once and expire in 5 minutes.
-
-  http://127.0.0.1:49374/auth/connect/...
+export default Plugin.define({
+  id: "company",
+  setup(ctx) {
+    const strict = ctx.options.strict === true
+  },
+})
 ```
 
 --------------------------------
@@ -1360,18 +1190,30 @@ let job = client
 
 --------------------------------
 
-### Retry with with_retries
+### Add a request header to OpenCode API call
 
-Source: https://github.com/anomalyco/opencode/blob/dev/packages/ai-rs/README.md
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/commands.mdx
 
-Use to retry requests that the provider indicates may succeed when sent again, after the delay it asked for. The example wraps client.text in with_retries(3, ...).
+Adds a request header to an API call. Example adds `accept: application/json` to a GET request.
 
-```rust
-// Retry what the provider says may succeed when sent again, after the delay it asked for.
-let answer = with_retries(3, || {
-    client.text(Request::prompt(provider.model("gpt-4.1-mini"), "Say ok."))
-})
-.await?;
+```bash
+$ opencode api GET /api/session -H "accept: application/json"
+```
+
+--------------------------------
+
+### Access OpenCode Web Interface with opencode pair
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/index.mdx
+
+Run this command to open a link to connect to the OpenCode web interface. The link works once and expires in 5 minutes.
+
+```bash
+$ opencode pair
+
+  Open a link to connect. Links work once and expire in 5 minutes.
+
+  http://127.0.0.1:49374/auth/connect/...
 ```
 
 --------------------------------
@@ -1393,6 +1235,37 @@ Returns `true` once the stored layout has loaded.
 
 ### Response
 - **boolean** - Whether the stored layout has loaded.
+```
+
+--------------------------------
+
+### Retry with with_retries
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/ai-rs/README.md
+
+Use to retry requests that the provider indicates may succeed when sent again, after the delay it asked for. The example wraps client.text in with_retries(3, ...).
+
+```rust
+// Retry what the provider says may succeed when sent again, after the delay it asked for.
+let answer = with_retries(3, || {
+    client.text(Request::prompt(provider.model("gpt-4.1-mini"), "Say ok."))
+})
+.await?;
+```
+
+--------------------------------
+
+### Plugin folder layout example
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/desktop/crates/opencode-plugin-spec/docs/writing-a-plugin.md
+
+Example directory structure for a plugin named session-stats, showing the required plugin.toml and init.js, plus an optional format.js module.
+
+```text
+plugins/session-stats/
+  plugin.toml
+  init.js
+  format.js
 ```
 
 --------------------------------
@@ -1459,64 +1332,6 @@ GET
 
 --------------------------------
 
-### Expose V1 server() and V2 setup() from one default export
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/migrate-v1.mdx
-
-A package can temporarily expose both implementations from one default export. V1 calls `server()` and V2 calls `setup()`. The APIs remain separate; this shape does not translate hooks automatically.
-
-```ts
-import { Plugin } from "@opencode/plugin"
-
-export default {
-  ...Plugin.define({
-    id: "example",
-    async setup(ctx) {
-      await ctx.tool.hook("execute.before", () => {
-        console.log("A tool is about to run")
-      })
-    },
-  }),
-  async server() {
-    return {
-      "tool.execute.before": async () => {
-        console.log("A tool is about to run")
-      },
-    }
-  },
-}
-```
-
---------------------------------
-
-### Failed OpenRouter video job response
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/console/api/videos.mdx
-
-Example JSON response for a failed video generation job. Shows status and an error string; a safety filter's message starts with 'content policy'.
-
-```json
-{
-  "id": "gen-vid-01HZX9Q2R7",
-  "status": "failed",
-  "error": "content policy: Video generation was blocked by safety filters"
-}
-```
-
---------------------------------
-
-### Sign in to Azure CLI with az login
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/providers.mdx
-
-Run this command to sign in to the Azure CLI before connecting Azure using Microsoft Entra ID. The Azure CLI must be installed first.
-
-```bash
-az login
-```
-
---------------------------------
-
 ### Build and serve production build with perf/serve.ts
 
 Source: https://github.com/anomalyco/opencode/blob/dev/services/site/AGENTS.md
@@ -1533,16 +1348,18 @@ bun perf/serve.ts --port 4300
 
 --------------------------------
 
-### Run Playwright E2E tests locally
+### Failed OpenRouter video job response
 
-Source: https://github.com/anomalyco/opencode/blob/dev/packages/app/README.md
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/console/api/videos.mdx
 
-Install the Chromium browser and run the local E2E test suite. Playwright starts the Vite dev server automatically or reuses one at the configured address.
+Example JSON response for a failed video generation job. Shows status and an error string; a safety filter's message starts with 'content policy'.
 
-```bash
-bunx playwright install chromium
-bun run test:e2e:local
-bun run test:e2e:local -- --grep "settings"
+```json
+{
+  "id": "gen-vid-01HZX9Q2R7",
+  "status": "failed",
+  "error": "content policy: Video generation was blocked by safety filters"
+}
 ```
 
 --------------------------------
@@ -1615,14 +1432,24 @@ let bad_key = match client
 
 --------------------------------
 
-### Enter GitHub Enterprise deployment URL or domain
+### ctx.layout.project(server, title)
 
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/providers.mdx
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/gui/index.mdx
 
-When connecting GitHub Copilot for GitHub Enterprise, provide the deployment URL or domain at the prompt.
+Opens a project's directory picker and a new draft.
 
-```text
-company.ghe.com
+```APIDOC
+## ctx.layout.project(server, title)
+
+### Description
+Opens a project's directory picker and a new draft.
+
+### Method
+`project`
+
+### Parameters
+- **server** (string) - Required - The server identifier.
+- **title** (string) - Required - The title.
 ```
 
 --------------------------------
@@ -1660,28 +1487,6 @@ effect: (ctx) =>
 
 --------------------------------
 
-### ctx.layout.project(server, title)
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/gui/index.mdx
-
-Opens a project's directory picker and a new draft.
-
-```APIDOC
-## ctx.layout.project(server, title)
-
-### Description
-Opens a project's directory picker and a new draft.
-
-### Method
-`project`
-
-### Parameters
-- **server** (string) - Required - The server identifier.
-- **title** (string) - Required - The title.
-```
-
---------------------------------
-
 ### Handle AiErrorReason::Incomplete from text
 
 Source: https://github.com/anomalyco/opencode/blob/dev/packages/ai-rs/README.md
@@ -1713,23 +1518,16 @@ let partial = match client
 
 --------------------------------
 
-### Run startup benchmark with strobe bench
+### Connect OpenCode Go Subscription
 
-Source: https://github.com/anomalyco/opencode/blob/dev/packages/desktop/README.md
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/providers.mdx
 
-Times a launch with strobe from process spawn to what a person waits for. Use the packaged builds, installed channels, install, or dev targets as shown; each launch runs in a private home and never touches the developer's app, profile, or live service.
+Subscribe to OpenCode Go in the console, then run /connect and select OpenCode to sign in with your OpenCode account. Run /models to select a model.
 
-```bash
-# A returning user's launches of two packaged builds (pack each with OPENCODE_CHANNEL=beta or prod), or two installed
-# channels.
-strobe bench perf/startup.bench.ts --target desktop --base exe:<old>/OpenCode.exe --head exe:<new>/OpenCode.exe
-strobe bench perf/startup.bench.ts --target desktop --base app:opencode --head app:opencode-beta
-
-# The first launch after an install.
-strobe bench perf/startup.bench.ts --target install --base app:opencode --head app:opencode-beta
-
-# The dev loop's cold start, dev against this checkout.
-strobe bench perf/startup.bench.ts --target dev --base origin/dev --head .
+```text
+/connect
+# Select OpenCode, then sign in with your OpenCode account.
+/models
 ```
 
 --------------------------------
@@ -1762,6 +1560,35 @@ if response.finish.reason == FinishReason::Length {
 
 --------------------------------
 
+### Set headers and body on a model or variant
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/providers.mdx
+
+headers and body can also be set on a model or variant when only part of a provider's traffic needs the override. This example sets a header on the gpt-6.1-sol model and a body field on its batch variant.
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "openai": {
+      "models": {
+        "gpt-6.1-sol": {
+          "headers": { "X-Model-Tier": "coding" },
+          "variants": [
+            {
+              "id": "batch",
+              "body": { "service_tier": "flex" },
+            },
+          ],
+        },
+      },
+    },
+  },
+}
+```
+
+--------------------------------
+
 ### Run cargo check through the package script
 
 Source: https://github.com/anomalyco/opencode/blob/dev/packages/cli-rs/AGENTS.md
@@ -1770,6 +1597,54 @@ Use this command to run cargo check for the opencode-api crate. It installs Open
 
 ```shell
 bun run --cwd packages/cli-rs cargo check -p opencode-api
+```
+
+--------------------------------
+
+### Cold and warm launch benchmarking with loopback fixture server
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/desktop/perf/README.md
+
+Runs strobe bench launch.bench.ts for cold and warm launch cases against base and head executables. Requires a loopback fixture server and sets LOCALAPPDATA and OPENCODE_LAUNCH_SCRATCH environment variables.
+
+```powershell
+Push-Location perf
+try {
+    $env:LOCALAPPDATA = "$work\strobe-state"
+    $env:OPENCODE_LAUNCH_SCRATCH = "$work\launch"
+    foreach ($case in 'cold', 'warm') {
+        bunx --no-install strobe bench launch.bench.ts --base "exe:$offExe" --head "exe:$newExe" --filter $case --target small --pairs 12
+        bunx --no-install strobe bench launch.bench.ts --base "exe:$oldExe" --head "exe:$newExe" --filter $case --target small --pairs 12
+    }
+} finally { Pop-Location }
+```
+
+--------------------------------
+
+### Use ctx.use(Browser) to access Live state and enable a command
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/gui/index.mdx
+
+Use ctx.use(token) to get an accessor for a reactive Live<T> state. The example shows a command that is enabled only when the provider is active and a session exists, and calls live.value.open when run.
+
+```ts
+import { Browser } from "@opencode/plugin/gui/browser"
+
+const browser = ctx.use(Browser)
+
+ctx.add(Command, () => {
+  const live = browser()
+  const session = ctx.sessions.current()
+
+  return {
+    id: "preview",
+    title: ctx.t("command.preview"),
+    enabled: live.status === "active" && !!session,
+    run: () => {
+      if (live.status === "active" && session) live.value.open(session, "http://localhost:3000")
+    },
+  }
+})
 ```
 
 --------------------------------
@@ -1819,30 +1694,55 @@ Returns a Promise that resolves when the launch is complete.
 
 --------------------------------
 
-### Use ctx.use(Browser) to access Live state and enable a command
+### POST /api/session/{sessionID}/prompt
 
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/gui/index.mdx
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/core/src/plugin/skill/opencode/api/session/prompt.md
 
-Use ctx.use(token) to get an accessor for a reactive Live<T> state. The example shows a command that is enabled only when the provider is active and a session exists, and calls live.value.open when run.
+Send a user message and start the agent unless resume is false. Returns once the message is queued, not when the agent finishes: wait with POST /api/experimental/session/:sessionID/wait or the session.execution.* events, then read the reply with GET /api/session/:sessionID/message.
 
-```ts
-import { Browser } from "@opencode/plugin/gui/browser"
+```APIDOC
+## POST /api/session/{sessionID}/prompt
 
-const browser = ctx.use(Browser)
+### Description
+Send a user message and start the agent unless resume is false. Returns once the message is queued, not when the agent finishes: wait with POST /api/experimental/session/:sessionID/wait or the session.execution.* events, then read the reply with GET /api/session/:sessionID/message.
 
-ctx.add(Command, () => {
-  const live = browser()
-  const session = ctx.sessions.current()
+### Method
+POST
 
-  return {
-    id: "preview",
-    title: ctx.t("command.preview"),
-    enabled: live.status === "active" && !!session,
-    run: () => {
-      if (live.status === "active" && session) live.value.open(session, "http://localhost:3000")
-    },
-  }
-})
+### Endpoint
+/api/session/{sessionID}/prompt
+
+### Parameters
+
+#### Path Parameters
+- **sessionID** (string) - Required - The session identifier.
+
+#### Request Body
+- **id** (string) - Optional - Sending the same ID again returns the original item instead of adding a second one, so retries are safe. Reusing it in another session or for another kind of item fails with 409.
+- **text** (string) - Required - The user message text.
+- **files** (PromptInput.FileAttachment[]) - Optional - File attachments.
+- **agents** (Prompt.AgentAttachment[]) - Optional - Agent attachments.
+- **skills** (PromptInput.SkillAttachment[]) - Optional - Skill attachments.
+- **metadata** (Record<string, unknown>) - Optional - Stored on the message. The model doesn't see it.
+- **delivery** ("steer" | "queue") - Optional - steer delivers before the agent's next model call, even mid-work. queue waits until the agent finishes its current work, then delivers one queued item at a time. Sending defaults to steer.
+- **resume** (boolean) - Optional - false adds the message to the inbox without starting the agent; it is delivered the next time the session runs.
+
+### Response
+
+#### Success Response (200)
+- **data** (Session.Inbox.User) - The queued user message item.
+
+### Types
+
+- **Prompt.AgentAttachment**: `{ name: string; mention?: Prompt.Mention }` An agent @-mentioned in the prompt, such as @explore, to suggest the model use it. Only the @name in text reaches the model; this records which agent it names and doesn't change the session's own agent.
+- **Prompt.FileAttachment**: `{ data: string; mime: string; source: Prompt.FileSource; name?: string; description?: string; mention?: Prompt.Mention }`
+- **Prompt.FileSource**: `{ type: "inline" } | { type: "uri"; uri: string }`
+- **Prompt.Mention**: `{ start: number; end: number; text: string }`
+- **Prompt.SkillAttachment**: `{ id: string; name: string; text?: string; mention?: Prompt.Mention }`
+- **PromptInput.FileAttachment**: `{ uri: string; source?: Prompt.FileSource; name?: string; description?: string; mention?: Prompt.Mention }`
+- **PromptInput.SkillAttachment**: `{ id: string; mention?: Prompt.Mention }`
+- **Session.Inbox.User**: `{ id: string; sessionID: string; time: { created }; type: "user"; payload: Session.Inbox.UserPayload; delivery: "steer" | "queue" }`
+- **Session.Inbox.UserPayload**: `{ text: string; files?: Prompt.FileAttachment[]; agents?: Prompt.AgentAttachment[]; skills?: Prompt.SkillAttachment[]; metadata?: Record<string, unknown> }`
 ```
 
 --------------------------------
@@ -1855,22 +1755,6 @@ Begins a minimal session using the specified model and an initial prompt.
 
 ```bash
 $ opencode mini --model anthropic/claude-sonnet-5-5 --prompt "Summarize this repository"
-```
-
---------------------------------
-
-### Set server authentication environment variables for V1 and V2
-
-Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/migrate-v1.mdx
-
-Use these commands to start the OpenCode server with authentication. V1 requires OPENCODE_SERVER_USERNAME and OPENCODE_SERVER_PASSWORD; V2 uses OPENCODE_PASSWORD and always uses the username 'opencode'.
-
-```bash
-# V1
-OPENCODE_SERVER_USERNAME=alice OPENCODE_SERVER_PASSWORD=secret opencode serve
-
-# V2
-OPENCODE_PASSWORD=secret opencode serve
 ```
 
 --------------------------------
@@ -1904,6 +1788,22 @@ Add a provider when its API is not already in the catalog. This example defines 
 
 --------------------------------
 
+### Set server authentication environment variables for V1 and V2
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/migrate-v1.mdx
+
+Use these commands to start the OpenCode server with authentication. V1 requires OPENCODE_SERVER_USERNAME and OPENCODE_SERVER_PASSWORD; V2 uses OPENCODE_PASSWORD and always uses the username 'opencode'.
+
+```bash
+# V1
+OPENCODE_SERVER_USERNAME=alice OPENCODE_SERVER_PASSWORD=secret opencode serve
+
+# V2
+OPENCODE_PASSWORD=secret opencode serve
+```
+
+--------------------------------
+
 ### ctx.layout.settings(page?)
 
 Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/gui/index.mdx
@@ -1925,12 +1825,105 @@ Opens Settings.
 
 --------------------------------
 
-### Install dependencies with bun install in sdks/vscode
+### Configure Kong AI Gateway provider in opencode.jsonc
 
-Source: https://github.com/anomalyco/opencode/blob/dev/sdks/vscode/README.md
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/providers.mdx
 
-Run inside the sdks/vscode directory to install the extension's dependencies before debugging.
+Set the Kong route URL as baseURL and list model IDs under models. Models known to models.dev get their limits and capabilities; configured values win. The key goes in the apikey header by default.
 
-```shell
-bun install
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "kong": {
+      "settings": { "baseURL": "https://kong.example.com/openai" },
+      "models": {
+        "gpt-5.2": {},
+        "coder": { "modelID": "house-coder", "limit": { "context": 128000, "output": 16000 } },
+      },
+    },
+  },
+}
+```
+
+--------------------------------
+
+### Configure Anthropic prompt caching with CachePolicy::None
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/ai-rs/README.md
+
+Use this example to opt out of prompt caching or to set per-target cache breakpoints and lifetimes. The first call writes the cache; the second identical call reads it back, and cache_read_input_tokens reports the read count.
+
+```rust
+let model = anthropic::Anthropic::from_env()
+    .api_key("fixture")
+    .model("claude-haiku-4-5-20251001");
+
+let req = Request::prompt(model, "Say hi.")
+    .system_parts([SystemPart::new(SENTENCE.repeat(250)).cache(CacheHint::ephemeral())])
+    .cache(CachePolicy::None)
+    .max_tokens(16)
+    .temperature(0.0);
+
+// First call writes the cache; second identical call reads it back.
+let _first = client.generate(req.clone()).await?;
+let second = client.generate(req).await?;
+let cache_read = second
+    .usage
+    .and_then(|u| u.cache_read_input_tokens)
+    .unwrap_or(0);
+```
+
+--------------------------------
+
+### Define complete Q1 launch roadmap Gantt diagram
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/plugins/figma/skills/figma-generate-diagram/references/gantt.md
+
+Demonstrates a realistic product-launch roadmap with phases, state tags, task dependencies, and milestone tracking.
+
+```mermaid
+gantt
+    title Q1 Launch Plan
+    dateFormat YYYY-MM-DD
+    section Discovery
+    User research   :done, r1, 2026-01-05, 2w
+    Synthesis       :done, s1, after r1, 1w
+    section Design
+    Concepts        :active, d1, after s1, 2w
+    Design review   :d2, after d1, 3d
+    Hi-fi designs   :d3, after d2, 2w
+    section Build
+    API scaffolding :b1, after d2, 2w
+    UI build        :b2, after d3, 3w
+    Integration     :b3, after b2, 1w
+    section Launch
+    Internal beta   :l1, after b3, 1w
+    Fixes           :crit, l2, after l1, 5d
+    Ship            :milestone, after l2, 0d
+```
+
+--------------------------------
+
+### Example prompt to explain authentication
+
+Source: https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/tui.mdx
+
+Type a request in the prompt and press Enter to send it. This example asks OpenCode to explain how authentication works in the project.
+
+```text
+Explain how authentication works in this project
+```
+
+--------------------------------
+
+### Run OpenCode Desktop from source with cargo
+
+Source: https://github.com/anomalyco/opencode/blob/dev/packages/desktop/README.md
+
+Run from the packages/desktop directory or use bun run dev:desktop from the monorepo root. The --live flag enables live mode.
+
+```sh
+cd packages/desktop
+cargo run -p opencode-desktop -- --live
 ```
