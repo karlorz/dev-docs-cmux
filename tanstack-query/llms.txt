@@ -165,6 +165,21 @@ bun add @tanstack/react-query-devtools
 
 --------------------------------
 
+### QueryCache.get() example
+
+Source: https://github.com/tanstack/query/blob/main/docs/framework/lit/reference/classes/QueryCache.md
+
+Example of using get to retrieve a query by its hash.
+
+```ts
+const queryCache = queryClient.getQueryCache()
+const queryHash = hashKey(['posts'])
+
+const query = queryCache.get(queryHash)
+```
+
+--------------------------------
+
 ### Install dependencies with pnpm install
 
 Source: https://github.com/tanstack/query/blob/main/CONTRIBUTING.md
@@ -173,6 +188,20 @@ Run from the repository root to install all dependencies. TanStack/query uses pn
 
 ```bash
 pnpm install
+```
+
+--------------------------------
+
+### QueryCache.findAll() example
+
+Source: https://github.com/tanstack/query/blob/main/docs/framework/lit/reference/classes/QueryCache.md
+
+Example of using findAll to get queries matching a query key.
+
+```ts
+const queryCache = queryClient.getQueryCache()
+
+const queries = queryCache.findAll({ queryKey: ['posts'] })
 ```
 
 --------------------------------
@@ -582,21 +611,6 @@ pnpm --dir examples/lit/ssr run dev
 
 --------------------------------
 
-### QueryCache.get() example
-
-Source: https://github.com/tanstack/query/blob/main/docs/framework/lit/reference/classes/QueryCache.md
-
-Example of using get to retrieve a query by its hash.
-
-```ts
-const queryCache = queryClient.getQueryCache()
-const queryHash = hashKey(['posts'])
-
-const query = queryCache.get(queryHash)
-```
-
---------------------------------
-
 ### Install @tanstack/vue-query with bun
 
 Source: https://github.com/tanstack/query/blob/main/packages/vue-query/README.md
@@ -609,40 +623,16 @@ $ bun add @tanstack/vue-query
 
 --------------------------------
 
-### Install @tanstack/react-query with bun
-
-Source: https://github.com/tanstack/query/blob/main/docs/framework/react/installation.md
-
-Install the React Query package using bun. Use this when your project uses bun as the package manager.
-
-```sh
-bun add @tanstack/react-query
-```
-
---------------------------------
-
-### QueryCache.findAll() example
+### QueryCache.getAll() example
 
 Source: https://github.com/tanstack/query/blob/main/docs/framework/lit/reference/classes/QueryCache.md
 
-Example of using findAll to get queries matching a query key.
+Example of using getAll to retrieve all queries from the cache.
 
 ```ts
 const queryCache = queryClient.getQueryCache()
 
-const queries = queryCache.findAll({ queryKey: ['posts'] })
-```
-
---------------------------------
-
-### Install @tanstack/eslint-plugin-query with bun
-
-Source: https://github.com/tanstack/query/blob/main/docs/framework/react/installation.md
-
-Install the ESLint plugin for React Query using bun as a dev dependency. Recommended to catch bugs and inconsistencies.
-
-```sh
-bun add -D @tanstack/eslint-plugin-query
+const queries = queryCache.getAll()
 ```
 
 --------------------------------
@@ -838,6 +828,18 @@ try {
 
 --------------------------------
 
+### useQueryClient function signature
+
+Source: https://github.com/tanstack/query/blob/main/docs/framework/vue/reference/functions/useQueryClient.md
+
+Retrieves the QueryClient installed by VueQueryPlugin via Vue's inject. Must be called inside setup() or another function that supports an injection context. Throws if called outside an injection context or if no QueryClient was installed via VueQueryPlugin.
+
+```ts
+function useQueryClient(id?: string): QueryClient;
+```
+
+--------------------------------
+
 ### Set up QueryClientProvider with useQuery and useMutation in Preact
 
 Source: https://github.com/tanstack/query/blob/main/docs/framework/preact/quick-start.md
@@ -906,18 +908,6 @@ function Todos() {
 }
 
 render(<App />, document.getElementById('root'))
-```
-
---------------------------------
-
-### useQueryClient function signature
-
-Source: https://github.com/tanstack/query/blob/main/docs/framework/vue/reference/functions/useQueryClient.md
-
-Retrieves the QueryClient installed by VueQueryPlugin via Vue's inject. Must be called inside setup() or another function that supports an injection context. Throws if called outside an injection context or if no QueryClient was installed via VueQueryPlugin.
-
-```ts
-function useQueryClient(id?: string): QueryClient;
 ```
 
 --------------------------------
@@ -1186,41 +1176,6 @@ function AddTodos() {
 
 --------------------------------
 
-### Reset Mutation State with mutation.reset() in React
-
-Source: https://github.com/tanstack/query/blob/main/docs/framework/react/guides/mutations.md
-
-Use the reset function to clear the error or data of a mutation request. The example shows a form that calls mutation.reset() when the error message is clicked.
-
-```tsx
-const CreateTodo = () => {
-  const [title, setTitle] = useState('')
-  const mutation = useMutation({ mutationFn: createTodo })
-
-  const onCreateTodo = (e) => {
-    e.preventDefault()
-    mutation.mutate({ title })
-  }
-
-  return (
-    <form onSubmit={onCreateTodo}>
-      {mutation.error && (
-        <h5 onClick={() => mutation.reset()}>{mutation.error}</h5>
-      )}
-      <input
-        type="text"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-      />
-      <br />
-      <button type="submit">Create Todo</button>
-    </form>
-  )
-}
-```
-
---------------------------------
-
 ### createInfiniteQueryController
 
 Source: https://github.com/tanstack/query/blob/main/docs/framework/lit/reference/functions/createInfiniteQueryController.md
@@ -1299,25 +1254,37 @@ class ProjectsView extends LitElement {
 
 --------------------------------
 
-### setEventListener() method signature and example
+### Reset Mutation State with mutation.reset() in React
 
-Source: https://github.com/tanstack/query/blob/main/docs/framework/react/reference/interfaces/OnlineManager.md
+Source: https://github.com/tanstack/query/blob/main/docs/framework/react/guides/mutations.md
 
-`setEventListener` can be used to set a custom event listener that will be used to determine the online state. The provided `setup` function receives a `setOnline` callback that should be called with a `boolean` whenever the online state changes.
+Use the reset function to clear the error or data of a mutation request. The example shows a form that calls mutation.reset() when the error message is clicked.
 
-```ts
-setEventListener(setup: SetupFn): void;
-```
+```tsx
+const CreateTodo = () => {
+  const [title, setTitle] = useState('')
+  const mutation = useMutation({ mutationFn: createTodo })
 
-```ts
-import NetInfo from '@react-native-community/netinfo'
-import { onlineManager } from '@tanstack/query-core'
+  const onCreateTodo = (e) => {
+    e.preventDefault()
+    mutation.mutate({ title })
+  }
 
-onlineManager.setEventListener((setOnline) => {
-  return NetInfo.addEventListener((state) => {
-    setOnline(!!state.isConnected)
-  })
-})
+  return (
+    <form onSubmit={onCreateTodo}>
+      {mutation.error && (
+        <h5 onClick={() => mutation.reset()}>{mutation.error}</h5>
+      )}
+      <input
+        type="text"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+      />
+      <br />
+      <button type="submit">Create Todo</button>
+    </form>
+  )
+}
 ```
 
 --------------------------------
@@ -1337,46 +1304,24 @@ SSR_HOST=0.0.0.0 pnpm --dir examples/lit/ssr run dev
 
 --------------------------------
 
-### Nuxt 3 Vue Query plugin setup (vue-query.ts)
+### setEventListener() method signature and example
 
-Source: https://github.com/tanstack/query/blob/main/docs/framework/vue/guides/ssr.md
+Source: https://github.com/tanstack/query/blob/main/docs/framework/react/reference/interfaces/OnlineManager.md
 
-Create this file in the `plugins` directory to set up Vue Query with SSR in Nuxt 3. It dehydrates the query client on the server and hydrates it on the client.
+`setEventListener` can be used to set a custom event listener that will be used to determine the online state. The provided `setup` function receives a `setOnline` callback that should be called with a `boolean` whenever the online state changes.
 
 ```ts
-import {
-  VueQueryPlugin,
-  QueryClient,
-  hydrate,
-  dehydrate,
-} from '@tanstack/vue-query'
-// Nuxt 3 app aliases
-import { defineNuxtPlugin, useState } from '#imports'
-import type {
-  DehydratedState,
-  VueQueryPluginOptions,
-} from '@tanstack/vue-query'
+setEventListener(setup: SetupFn): void;
+```
 
-export default defineNuxtPlugin((nuxt) => {
-  const vueQueryState = useState<DehydratedState | null>('vue-query')
+```ts
+import NetInfo from '@react-native-community/netinfo'
+import { onlineManager } from '@tanstack/query-core'
 
-  // Modify your Vue Query global settings here
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { staleTime: 5 * 1000 } },
+onlineManager.setEventListener((setOnline) => {
+  return NetInfo.addEventListener((state) => {
+    setOnline(!!state.isConnected)
   })
-  const options: VueQueryPluginOptions = { queryClient }
-
-  nuxt.vueApp.use(VueQueryPlugin, options)
-
-  if (import.meta.server) {
-    nuxt.hooks.hook('app:rendered', () => {
-      vueQueryState.value = dehydrate(queryClient)
-    })
-  }
-
-  if (import.meta.client && vueQueryState.value !== null) {
-    hydrate(queryClient, vueQueryState.value)
-  }
 })
 ```
 
@@ -1451,6 +1396,51 @@ customElements.define('todos-view', TodosView)
 <app-query-provider>
   <todos-view></todos-view>
 </app-query-provider>
+```
+
+--------------------------------
+
+### Nuxt 3 Vue Query plugin setup (vue-query.ts)
+
+Source: https://github.com/tanstack/query/blob/main/docs/framework/vue/guides/ssr.md
+
+Create this file in the `plugins` directory to set up Vue Query with SSR in Nuxt 3. It dehydrates the query client on the server and hydrates it on the client.
+
+```ts
+import {
+  VueQueryPlugin,
+  QueryClient,
+  hydrate,
+  dehydrate,
+} from '@tanstack/vue-query'
+// Nuxt 3 app aliases
+import { defineNuxtPlugin, useState } from '#imports'
+import type {
+  DehydratedState,
+  VueQueryPluginOptions,
+} from '@tanstack/vue-query'
+
+export default defineNuxtPlugin((nuxt) => {
+  const vueQueryState = useState<DehydratedState | null>('vue-query')
+
+  // Modify your Vue Query global settings here
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { staleTime: 5 * 1000 } },
+  })
+  const options: VueQueryPluginOptions = { queryClient }
+
+  nuxt.vueApp.use(VueQueryPlugin, options)
+
+  if (import.meta.server) {
+    nuxt.hooks.hook('app:rendered', () => {
+      vueQueryState.value = dehydrate(queryClient)
+    })
+  }
+
+  if (import.meta.client && vueQueryState.value !== null) {
+    hydrate(queryClient, vueQueryState.value)
+  }
+})
 ```
 
 --------------------------------
@@ -1638,6 +1628,18 @@ await queryClient.query({ queryKey: ['posts'] })
 
 --------------------------------
 
+### Install @testing-library/preact
+
+Source: https://github.com/tanstack/query/blob/main/docs/framework/preact/guides/testing.md
+
+Install @testing-library/preact as a development dependency to access renderHook and DOM testing utilities.
+
+```sh
+npm install @testing-library/preact --save-dev
+```
+
+--------------------------------
+
 ### Wait for asynchronous mutation HTTP request with vi.waitFor before flushing
 
 Source: https://github.com/tanstack/query/blob/main/docs/framework/angular/guides/testing.md
@@ -1662,18 +1664,6 @@ await TestBed.inject(ApplicationRef).whenStable()
 
 expect(mutation.isSuccess()).toBe(true)
 httpCtrl.verify()
-```
-
---------------------------------
-
-### Install @testing-library/preact
-
-Source: https://github.com/tanstack/query/blob/main/docs/framework/preact/guides/testing.md
-
-Install @testing-library/preact as a development dependency to access renderHook and DOM testing utilities.
-
-```sh
-npm install @testing-library/preact --save-dev
 ```
 
 --------------------------------
@@ -1855,18 +1845,6 @@ bun add @tanstack/vue-query
 
 --------------------------------
 
-### Install @tanstack/vue-query with yarn
-
-Source: https://github.com/tanstack/query/blob/main/docs/framework/vue/installation.md
-
-Alternative package manager install of Vue Query using yarn.
-
-```sh
-yarn add @tanstack/vue-query
-```
-
---------------------------------
-
 ### Prefetch query in SolidStart route.preload with queryClient.query
 
 Source: https://github.com/tanstack/query/blob/main/docs/framework/solid/guides/ssr.md
@@ -1887,6 +1865,18 @@ export default function Posts() {
   const query = useQuery(() => postsQueryOptions())
   // ...
 }
+```
+
+--------------------------------
+
+### Install @tanstack/vue-query with yarn
+
+Source: https://github.com/tanstack/query/blob/main/docs/framework/vue/installation.md
+
+Alternative package manager install of Vue Query using yarn.
+
+```sh
+yarn add @tanstack/vue-query
 ```
 
 --------------------------------
@@ -1956,6 +1946,18 @@ function Example() {
 
 --------------------------------
 
+### Install @tanstack/solid-query with yarn
+
+Source: https://github.com/tanstack/query/blob/main/docs/framework/solid/installation.md
+
+Installs Solid Query using yarn as an alternative package manager.
+
+```sh
+yarn add @tanstack/solid-query
+```
+
+--------------------------------
+
 ### queryOptions usage example
 
 Source: https://github.com/tanstack/query/blob/main/docs/framework/lit/reference/functions/queryOptions.md
@@ -1970,18 +1972,6 @@ const todosOptions = queryOptions({
   queryFn: fetchTodos,
   initialData: [],
 })
-```
-
---------------------------------
-
-### Install @tanstack/solid-query with yarn
-
-Source: https://github.com/tanstack/query/blob/main/docs/framework/solid/installation.md
-
-Installs Solid Query using yarn as an alternative package manager.
-
-```sh
-yarn add @tanstack/solid-query
 ```
 
 --------------------------------

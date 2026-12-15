@@ -150,16 +150,16 @@ Installs a global post-processor that wraps every newly-constructed schema with 
 Installs a global post-processor that wraps every newly-constructed schema with a one-shot lazy compile shim. Backed by a subpath export whose backing module is marked `sideEffects: true` in `package.json`.
 
 ### Method
-import
+Import
 
 ### Endpoint
-zod/compile
+import "zod/compile"
 
 ### Parameters
 None.
 
 ### Response
-Installs a global post-processor.
+None.
 ```
 
 --------------------------------
@@ -423,21 +423,6 @@ const simba: Cat = pluto; // works fine
 
 --------------------------------
 
-### Extract enum values with .enum (Zod)
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-In Zod, use the .enum property to get an enum-like object of the schema's values.
-
-```ts
-const FishEnum = z.enum(["Salmon", "Tuna", "Trout"]);
-
-FishEnum.enum;
-// => { Salmon: "Salmon", Tuna: "Tuna", Trout: "Trout" }
-```
-
---------------------------------
-
 ### Define and parse schemas using @zod/mini
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/mini/README.md
@@ -457,14 +442,17 @@ z.parse(User, { name: "Colin", age: 30 });
 
 --------------------------------
 
-### Extract allowed values from literal schema (Zod)
+### Extract enum values with .enum (Zod)
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
 
-In Zod, access the .values property to get a Set of allowed literal values.
+In Zod, use the .enum property to get an enum-like object of the schema's values.
 
 ```ts
-colors.values; // => Set<"red" | "green" | "blue">
+const FishEnum = z.enum(["Salmon", "Tuna", "Trout"]);
+
+FishEnum.enum;
+// => { Salmon: "Salmon", Tuna: "Tuna", Trout: "Trout" }
 ```
 
 --------------------------------
@@ -487,6 +475,18 @@ stringToDate.safeDecode("2024-01-15T10:30:00.000Z");
 
 stringToDate.safeDecodeAsync("2024-01-15T10:30:00.000Z"); 
 // => Promise<{ success: true, data: Date } | { success: false, error: ZodError }>
+```
+
+--------------------------------
+
+### Extract allowed values from literal schema (Zod)
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+
+In Zod, access the .values property to get a Set of allowed literal values.
+
+```ts
+colors.values; // => Set<"red" | "green" | "blue">
 ```
 
 --------------------------------
@@ -1139,6 +1139,45 @@ z.file();
 
 --------------------------------
 
+### import "zod/compile"
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/compile.mdx
+
+Enables compilation globally. Every schema constructed after this import is compiled automatically the first time it parses. Compilation is lazy, so only schemas actually parsed get compiled. This import is for applications, not libraries.
+
+```APIDOC
+## import "zod/compile"
+
+### Description
+Enables compilation globally. Every schema constructed *after* this import is compiled automatically the first time it parses. Compilation is lazy, so only the schemas you actually parse with get compiled. This import is for applications, not libraries.
+
+### Usage
+```ts
+import "zod/compile"; // must come before modules that define schemas
+import * as z from "zod";
+
+const schema = z.object({ name: z.string() });
+schema.parse({ name: "ok" }); // compiled on first parse
+```
+
+### CLI Flags
+```sh
+node --import zod/compile app.js   # ESM
+node --require zod/compile app.cjs # CommonJS
+```
+
+### Preload Configuration
+Set `preload` in `bunfig.toml` or `nub.jsonc`.
+
+```jsonc title="nub.jsonc"
+{
+  "preload": ["zod/compile"]
+}
+```
+```
+
+--------------------------------
+
 ### .describe()
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/metadata.mdx
@@ -1179,45 +1218,6 @@ z.email().check(z.meta({ description: "An email address" }));
 
 --------------------------------
 
-### import "zod/compile"
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/compile.mdx
-
-Enables compilation globally. Every schema constructed after this import is compiled automatically the first time it parses. Compilation is lazy, so only schemas actually parsed get compiled. This import is for applications, not libraries.
-
-```APIDOC
-## import "zod/compile"
-
-### Description
-Enables compilation globally. Every schema constructed *after* this import is compiled automatically the first time it parses. Compilation is lazy, so only the schemas you actually parse with get compiled. This import is for applications, not libraries.
-
-### Usage
-```ts
-import "zod/compile"; // must come before modules that define schemas
-import * as z from "zod";
-
-const schema = z.object({ name: z.string() });
-schema.parse({ name: "ok" }); // compiled on first parse
-```
-
-### CLI Flags
-```sh
-node --import zod/compile app.js   # ESM
-node --require zod/compile app.cjs # CommonJS
-```
-
-### Preload Configuration
-Set `preload` in `bunfig.toml` or `nub.jsonc`.
-
-```jsonc title="nub.jsonc"
-{
-  "preload": ["zod/compile"]
-}
-```
-```
-
---------------------------------
-
 ### Check multiple properties with z.properties (Zod Mini)
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
@@ -1252,6 +1252,21 @@ z.toJSONSchema(schema, {
 
 --------------------------------
 
+### Simple string transforms (Zod Mini)
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+
+In Zod Mini, use .check() with transform functions like trim, toLowerCase, toUpperCase, and normalize.
+
+```ts
+z.string().check(z.trim()); // trim whitespace
+z.string().check(z.toLowerCase()); // toLowerCase
+z.string().check(z.toUpperCase()); // toUpperCase
+z.string().check(z.normalize()); // normalize unicode characters
+```
+
+--------------------------------
+
 ### Use exactOptional() to disallow explicit undefined (Zod)
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
@@ -1267,21 +1282,6 @@ const User = z.object({
 
 User.parse({ name: undefined }); // ✅
 User.parse({ nick: undefined }); // ❌
-```
-
---------------------------------
-
-### Simple string transforms (Zod Mini)
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-In Zod Mini, use .check() with transform functions like trim, toLowerCase, toUpperCase, and normalize.
-
-```ts
-z.string().check(z.trim()); // trim whitespace
-z.string().check(z.toLowerCase()); // toLowerCase
-z.string().check(z.toUpperCase()); // toUpperCase
-z.string().check(z.normalize()); // normalize unicode characters
 ```
 
 --------------------------------
@@ -1331,25 +1331,6 @@ z.templateLiteral([ z.number(), z.enum(["px", "em", "rem"]) ]);
 
 --------------------------------
 
-### Use exactOptional() to disallow explicit undefined (Zod Mini)
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-Use z.exactOptional() to allow an absent key without allowing an explicit undefined, per TypeScript's exactOptionalPropertyTypes. In the example, parsing { name: undefined } succeeds, but parsing { nick: undefined } fails.
-
-```ts
-const User = z.object({
-  name: z.optional(z.string()),
-  nick: z.exactOptional(z.string()),
-});
-// { name?: string | undefined; nick?: string }
-
-z.parse(User, { name: undefined }); // ✅
-z.parse(User, { nick: undefined }); // ❌
-```
-
---------------------------------
-
 ### Using when to control refinement execution with Zod Mini
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
@@ -1381,6 +1362,25 @@ schema.parse({
   confirmPassword: "asdf",
   anotherField: 1234 // ❌ this error will prevent the password check from running
 });
+```
+
+--------------------------------
+
+### Use exactOptional() to disallow explicit undefined (Zod Mini)
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+
+Use z.exactOptional() to allow an absent key without allowing an explicit undefined, per TypeScript's exactOptionalPropertyTypes. In the example, parsing { name: undefined } succeeds, but parsing { nick: undefined } fails.
+
+```ts
+const User = z.object({
+  name: z.optional(z.string()),
+  nick: z.exactOptional(z.string()),
+});
+// { name?: string | undefined; nick?: string }
+
+z.parse(User, { name: undefined }); // ✅
+z.parse(User, { nick: undefined }); // ❌
 ```
 
 --------------------------------
