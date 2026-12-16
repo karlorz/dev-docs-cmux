@@ -423,6 +423,21 @@ const simba: Cat = pluto; // works fine
 
 --------------------------------
 
+### Extract enum values with .enum (Zod)
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+
+In Zod, use the .enum property to get an enum-like object of the schema's values.
+
+```ts
+const FishEnum = z.enum(["Salmon", "Tuna", "Trout"]);
+
+FishEnum.enum;
+// => { Salmon: "Salmon", Tuna: "Tuna", Trout: "Trout" }
+```
+
+--------------------------------
+
 ### Define and parse schemas using @zod/mini
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/mini/README.md
@@ -438,21 +453,6 @@ const User = z.object({
 });
 
 z.parse(User, { name: "Colin", age: 30 });
-```
-
---------------------------------
-
-### Extract enum values with .enum (Zod)
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-In Zod, use the .enum property to get an enum-like object of the schema's values.
-
-```ts
-const FishEnum = z.enum(["Salmon", "Tuna", "Trout"]);
-
-FishEnum.enum;
-// => { Salmon: "Salmon", Tuna: "Tuna", Trout: "Trout" }
 ```
 
 --------------------------------
@@ -543,20 +543,6 @@ const stringToDate = z.codec(
 
 --------------------------------
 
-### Set preload for zod/compile in nub.jsonc
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/introducing-z-compile.mdx
-
-Configure the preload option in nub.jsonc (or bunfig.toml) to load zod/compile before schemas are defined.
-
-```jsonc
-{
-  "preload": ["zod/compile"]
-}
-```
-
---------------------------------
-
 ### Parse values with z.coerce.string
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
@@ -570,6 +556,20 @@ schema.parse("tuna");    // => "tuna"
 schema.parse(42);        // => "42"
 schema.parse(true);      // => "true"
 schema.parse(null);      // => "null"
+```
+
+--------------------------------
+
+### Set preload for zod/compile in nub.jsonc
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/introducing-z-compile.mdx
+
+Configure the preload option in nub.jsonc (or bunfig.toml) to load zod/compile before schemas are defined.
+
+```jsonc
+{
+  "preload": ["zod/compile"]
+}
 ```
 
 --------------------------------
@@ -897,19 +897,6 @@ z.toJSONSchema(emailSchema);
 
 --------------------------------
 
-### Define a template literal schema with z.templateLiteral
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-Use z.templateLiteral to create a schema for a template literal string. The example shows a schema matching strings like `hello, ${string}!`.
-
-```ts
-const schema = z.templateLiteral([ "hello, ", z.string(), "!" ]);
-// `hello, ${string}!`
-```
-
---------------------------------
-
 ### Upgrade Zod using npm
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/reducing-memory-footprint.mdx
@@ -922,20 +909,15 @@ npm upgrade zod@latest
 
 --------------------------------
 
-### Configure peerDependencies to support Zod 3 and Zod 4
+### Define a template literal schema with z.templateLiteral
 
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/library-authors.mdx
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
 
-Widen your package.json peer dependency to span both Zod 3 and Zod 4 ranges. The zod/v4 subpath is available starting in version 3.25.0.
+Use z.templateLiteral to create a schema for a template literal string. The example shows a schema matching strings like `hello, ${string}!`.
 
-```json
-// package.json
-{
-  // ...
-  "peerDependencies": {
-    "zod": "^3.25.0 || ^4.0.0"
-  }
-}
+```ts
+const schema = z.templateLiteral([ "hello, ", z.string(), "!" ]);
+// `hello, ${string}!`
 ```
 
 --------------------------------
@@ -956,6 +938,24 @@ const Event = z.object({ name: z.string(), at: isoDate });
 
 z.input(Event).parse({ name: "launch", at: "2024-01-01T00:00:00Z" }); // ✅
 z.output(Event).parse({ name: "launch", at: new Date() });            // ✅
+```
+
+--------------------------------
+
+### Configure peerDependencies to support Zod 3 and Zod 4
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/library-authors.mdx
+
+Widen your package.json peer dependency to span both Zod 3 and Zod 4 ranges. The zod/v4 subpath is available starting in version 3.25.0.
+
+```json
+// package.json
+{
+  // ...
+  "peerDependencies": {
+    "zod": "^3.25.0 || ^4.0.0"
+  }
+}
 ```
 
 --------------------------------
@@ -1252,21 +1252,6 @@ z.toJSONSchema(schema, {
 
 --------------------------------
 
-### Simple string transforms (Zod Mini)
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-In Zod Mini, use .check() with transform functions like trim, toLowerCase, toUpperCase, and normalize.
-
-```ts
-z.string().check(z.trim()); // trim whitespace
-z.string().check(z.toLowerCase()); // toLowerCase
-z.string().check(z.toUpperCase()); // toUpperCase
-z.string().check(z.normalize()); // normalize unicode characters
-```
-
---------------------------------
-
 ### Use exactOptional() to disallow explicit undefined (Zod)
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
@@ -1286,22 +1271,17 @@ User.parse({ nick: undefined }); // ❌
 
 --------------------------------
 
-### Convert file schema with size and MIME constraints
+### Simple string transforms (Zod Mini)
 
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/json-schema.mdx
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
 
-Converts size and MIME checks on `z.file()` to `minLength`, `maxLength`, and `contentMediaType` in JSON Schema.
+In Zod Mini, use .check() with transform functions like trim, toLowerCase, toUpperCase, and normalize.
 
 ```ts
-z.file().min(1).max(1024 * 1024).mime("image/png");
-// => {
-//   type: "string",
-//   format: "binary",
-//   contentEncoding: "binary",
-//   contentMediaType: "image/png",
-//   minLength: 1,
-//   maxLength: 1048576,
-// }
+z.string().check(z.trim()); // trim whitespace
+z.string().check(z.toLowerCase()); // toLowerCase
+z.string().check(z.toUpperCase()); // toUpperCase
+z.string().check(z.normalize()); // normalize unicode characters
 ```
 
 --------------------------------
@@ -1327,6 +1307,45 @@ z.templateLiteral([ z.nullable(z.literal("grassy")) ]);
 
 z.templateLiteral([ z.number(), z.enum(["px", "em", "rem"]) ]);
 // `${number}px` | `${number}em` | `${number}rem`
+```
+
+--------------------------------
+
+### Convert file schema with size and MIME constraints
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/json-schema.mdx
+
+Converts size and MIME checks on `z.file()` to `minLength`, `maxLength`, and `contentMediaType` in JSON Schema.
+
+```ts
+z.file().min(1).max(1024 * 1024).mime("image/png");
+// => {
+//   type: "string",
+//   format: "binary",
+//   contentEncoding: "binary",
+//   contentMediaType: "image/png",
+//   minLength: 1,
+//   maxLength: 1048576,
+// }
+```
+
+--------------------------------
+
+### Use exactOptional() to disallow explicit undefined (Zod Mini)
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+
+Use z.exactOptional() to allow an absent key without allowing an explicit undefined, per TypeScript's exactOptionalPropertyTypes. In the example, parsing { name: undefined } succeeds, but parsing { nick: undefined } fails.
+
+```ts
+const User = z.object({
+  name: z.optional(z.string()),
+  nick: z.exactOptional(z.string()),
+});
+// { name?: string | undefined; nick?: string }
+
+z.parse(User, { name: undefined }); // ✅
+z.parse(User, { nick: undefined }); // ❌
 ```
 
 --------------------------------
@@ -1366,25 +1385,6 @@ schema.parse({
 
 --------------------------------
 
-### Use exactOptional() to disallow explicit undefined (Zod Mini)
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-Use z.exactOptional() to allow an absent key without allowing an explicit undefined, per TypeScript's exactOptionalPropertyTypes. In the example, parsing { name: undefined } succeeds, but parsing { nick: undefined } fails.
-
-```ts
-const User = z.object({
-  name: z.optional(z.string()),
-  nick: z.exactOptional(z.string()),
-});
-// { name?: string | undefined; nick?: string }
-
-z.parse(User, { name: undefined }); // ✅
-z.parse(User, { nick: undefined }); // ❌
-```
-
---------------------------------
-
 ### z.input() / z.output()
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/zod-4-5.mdx
@@ -1420,21 +1420,6 @@ z.output(Event).parse({ name: "launch", at: new Date() });            // ✅
 
 --------------------------------
 
-### safeExtend with assignable and non-assignable schemas
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-Use .safeExtend() to extend an object schema without overwriting existing properties with non-assignable schemas. The result's inferred type extends the original. The third example shows a type error when trying to overwrite with a non-assignable schema.
-
-```ts
-z.object({ a: z.string() }).safeExtend({ a: z.string().min(5) }); // ✅
-z.object({ a: z.string() }).safeExtend({ a: z.any() }); // ✅
-z.object({ a: z.string() }).safeExtend({ a: z.number() });
-//                                       ^  ❌ ZodNumber is not assignable 
-```
-
---------------------------------
-
 ### Parse, decode, and encode with standard Zod schema methods
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/codecs.mdx
@@ -1450,6 +1435,21 @@ type Output = z.output<typeof schema>;  // string
 schema.parse("asdf");   // => "asdf"
 schema.decode("asdf");  // => "asdf"
 schema.encode("asdf");  // => "asdf"
+```
+
+--------------------------------
+
+### safeExtend with assignable and non-assignable schemas
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+
+Use .safeExtend() to extend an object schema without overwriting existing properties with non-assignable schemas. The result's inferred type extends the original. The third example shows a type error when trying to overwrite with a non-assignable schema.
+
+```ts
+z.object({ a: z.string() }).safeExtend({ a: z.string().min(5) }); // ✅
+z.object({ a: z.string() }).safeExtend({ a: z.any() }); // ✅
+z.object({ a: z.string() }).safeExtend({ a: z.number() });
+//                                       ^  ❌ ZodNumber is not assignable 
 ```
 
 --------------------------------
