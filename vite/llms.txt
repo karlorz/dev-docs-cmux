@@ -157,30 +157,6 @@ pnpm run docs
 
 --------------------------------
 
-### Preview the Built App Locally with npm run preview
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/static-deploy.md
-
-Starts a local static web server to test the production build. The server serves files from `dist` at `http://localhost:4173`.
-
-```bash
-$ npm run preview
-```
-
---------------------------------
-
-### Install Cloudflare Vite Plugin
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/static-deploy.md
-
-Install the @cloudflare/vite-plugin as a dev dependency to integrate Cloudflare Workers with Vite.
-
-```bash
-$ npm install --save-dev @cloudflare/vite-plugin
-```
-
---------------------------------
-
 ### Start Vite dev server with vite command
 
 Source: https://github.com/vitejs/vite/blob/main/docs/guide/cli.md
@@ -237,6 +213,31 @@ $ deno run -A npm:vite
 
 --------------------------------
 
+### Test the app locally with npm run preview
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/static-deploy.md
+
+After building, run this command to start a local static web server that serves the `dist` folder at http://localhost:4173. Use it to verify the production build locally.
+
+```bash
+$ npm run preview
+```
+
+--------------------------------
+
+### Importing as URL
+
+Source: https://github.com/vitejs/vite/blob/main/playground/wasm/index.html
+
+Imports a wasm module as a URL and displays it. Used for the importing as URL example.
+
+```javascript
+import lightUrl from './light.wasm?url'
+text('.url', lightUrl)
+```
+
+--------------------------------
+
 ### Run vite preview to locally preview the production build
 
 Source: https://github.com/vitejs/vite/blob/main/docs/guide/cli.md
@@ -257,19 +258,6 @@ Starts interactive scaffolding for a new Vite project using Bun.
 
 ```bash
 bun create vite
-```
-
---------------------------------
-
-### Importing as URL
-
-Source: https://github.com/vitejs/vite/blob/main/playground/wasm/index.html
-
-Imports a wasm module as a URL and displays it. Used for the importing as URL example.
-
-```javascript
-import lightUrl from './light.wasm?url'
-text('.url', lightUrl)
 ```
 
 --------------------------------
@@ -342,6 +330,18 @@ document
 
 --------------------------------
 
+### Install Cloudflare Vite Plugin
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/static-deploy.md
+
+Install the Cloudflare Vite plugin as a dev dependency to integrate Cloudflare Workers with Vite.
+
+```bash
+$ npm install --save-dev @cloudflare/vite-plugin
+```
+
+--------------------------------
+
 ### Import WebAssembly modules and worker
 
 Source: https://github.com/vitejs/vite/blob/main/playground/wasm/index.html
@@ -367,6 +367,68 @@ import myWorker from './worker?worker'
 
 --------------------------------
 
+### GitHub Actions workflow for deploying to GitHub Pages
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/static-deploy.md
+
+Sample workflow that installs dependencies with npm, builds the site, and deploys it to GitHub Pages on pushes to the `main` branch. Place this file at `.github/workflows/deploy.yml`.
+
+```yaml
+# Simple workflow for deploying static content to GitHub Pages
+name: Deploy static content to Pages
+
+on:
+  # Runs on pushes targeting the default branch
+  push:
+    branches: ['main']
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# Sets the GITHUB_TOKEN permissions to allow deployment to GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow one concurrent deployment
+concurrency:
+  group: 'pages'
+  cancel-in-progress: true
+
+jobs:
+  # Single deploy job since we're just deploying
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Setup Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          # Upload dist folder
+          path: './dist'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+```
+
+--------------------------------
+
 ### Scaffold a Vite Project with PNPM
 
 Source: https://github.com/vitejs/vite/blob/main/packages/create-vite/README.md
@@ -375,18 +437,6 @@ Starts interactive scaffolding for a new Vite project using PNPM.
 
 ```bash
 pnpm create vite
-```
-
---------------------------------
-
-### Install SWC decorator plugin with Deno
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/migration.md
-
-Install @rollup/plugin-swc and @swc/core as dev dependencies using Deno to lower native decorators.
-
-```bash
-$ deno add -D npm:@rollup/plugin-swc npm:@swc/core
 ```
 
 --------------------------------
@@ -406,6 +456,18 @@ async function testWasm(init, resultElement) {
   }).then((i) => i.exports)
   exported_func()
 }
+```
+
+--------------------------------
+
+### Install SWC decorator plugin with Deno
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/migration.md
+
+Install @rollup/plugin-swc and @swc/core as dev dependencies using Deno to lower native decorators.
+
+```bash
+$ deno add -D npm:@rollup/plugin-swc npm:@swc/core
 ```
 
 --------------------------------
@@ -449,41 +511,6 @@ $ bun add -D @rolldown/plugin-babel @babel/plugin-proposal-decorators
 
 --------------------------------
 
-### Render Static Site Build Command and Publish Directory
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/static-deploy.md
-
-Use these settings when creating a new Static Site on Render. The build command installs dependencies and builds the Vite app, and the publish directory specifies the output folder.
-
-```plaintext
-npm install && npm run build
-```
-
-```plaintext
-dist
-```
-
---------------------------------
-
-### Test source wasm with instantiate
-
-Source: https://github.com/vitejs/vite/blob/main/playground/wasm/index.html
-
-Helper function to instantiate a wasm module from source and call an exported function. Used for the import source example.
-
-```javascript
-async function testSourceWasm(module, resultElement) {
-  const instance = await WebAssembly.instantiate(module, {
-    imports: {
-      imported_func: (result) => (resultElement.textContent = result),
-    },
-  })
-  instance.exports.exported_func()
-}
-```
-
---------------------------------
-
 ### Scaffold a Vite Project with Yarn
 
 Source: https://github.com/vitejs/vite/blob/main/packages/create-vite/README.md
@@ -508,6 +535,43 @@ vite --configLoader native
 
 --------------------------------
 
+### Test source wasm with instantiate
+
+Source: https://github.com/vitejs/vite/blob/main/playground/wasm/index.html
+
+Helper function to instantiate a wasm module from source and call an exported function. Used for the import source example.
+
+```javascript
+async function testSourceWasm(module, resultElement) {
+  const instance = await WebAssembly.instantiate(module, {
+    imports: {
+      imported_func: (result) => (resultElement.textContent = result),
+    },
+  })
+  instance.exports.exported_func()
+}
+```
+
+--------------------------------
+
+### Multi-page app source code structure
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/build.md
+
+Example directory layout for a multi-page app with a nested HTML entry. During dev, navigate or link to /nested/ as with a normal static file server.
+
+```text
+├── package.json
+├── vite.config.js
+├── index.html
+├── main.js
+└── nested
+    ├── index.html
+    └── nested.js
+```
+
+--------------------------------
+
 ### Dynamic source phase import
 
 Source: https://github.com/vitejs/vite/blob/main/playground/wasm/index.html
@@ -523,6 +587,22 @@ Dynamically imports a wasm module using source phase and instantiates it, then d
     dynamicInstance.exports.add(3, 4),
   )
 })()
+```
+
+--------------------------------
+
+### ?init HMR test
+
+Source: https://github.com/vitejs/vite/blob/main/playground/wasm/index.html
+
+Initializes the hmr wasm module and sets up HMR acceptance to re-run the test when the module is replaced. Used for the ?init HMR example.
+
+```javascript
+import hmrInit from './hmr.wasm?init'
+testWasm(hmrInit, document.querySelector('.hmr-wasm .result'))
+import.meta.hot?.accept('./hmr.wasm?init', (m) => {
+  testWasm(m.default, document.querySelector('.hmr-wasm .result'))
+})
 ```
 
 --------------------------------
@@ -548,40 +628,6 @@ logger.warn = (msg, options) => {
 export default defineConfig({
   customLogger: logger,
 })
-```
-
---------------------------------
-
-### ?init HMR test
-
-Source: https://github.com/vitejs/vite/blob/main/playground/wasm/index.html
-
-Initializes the hmr wasm module and sets up HMR acceptance to re-run the test when the module is replaced. Used for the ?init HMR example.
-
-```javascript
-import hmrInit from './hmr.wasm?init'
-testWasm(hmrInit, document.querySelector('.hmr-wasm .result'))
-import.meta.hot?.accept('./hmr.wasm?init', (m) => {
-  testWasm(m.default, document.querySelector('.hmr-wasm .result'))
-})
-```
-
---------------------------------
-
-### Multi-page app source code structure
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/build.md
-
-Example directory layout for a multi-page app with a nested HTML entry. During dev, navigate or link to /nested/ as with a normal static file server.
-
-```text
-├── package.json
-├── vite.config.js
-├── index.html
-├── main.js
-└── nested
-    ├── index.html
-    └── nested.js
 ```
 
 --------------------------------
@@ -636,80 +682,6 @@ function text(el, text) {
 
 --------------------------------
 
-### GitHub Pages Deployment Workflow
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/static-deploy.md
-
-A sample GitHub Actions workflow that installs dependencies with npm, builds the site, and deploys it to GitHub Pages on pushes to the `main` branch. Requires enabling GitHub Pages with GitHub Actions as the source.
-
-```yaml
-# Simple workflow for deploying static content to GitHub Pages
-name: Deploy static content to Pages
-
-on:
-  # Runs on pushes targeting the default branch
-  push:
-    branches: ['main']
-
-  # Allows you to run this workflow manually from the Actions tab
-  workflow_dispatch:
-
-# Sets the GITHUB_TOKEN permissions to allow deployment to GitHub Pages
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-# Allow one concurrent deployment
-concurrency:
-  group: 'pages'
-  cancel-in-progress: true
-
-jobs:
-  # Single deploy job since we're just deploying
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: lts/*
-          cache: 'npm'
-      - name: Install dependencies
-        run: npm ci
-      - name: Build
-        run: npm run build
-      - name: Setup Pages
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          # Upload dist folder
-          path: './dist'
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-```
-
---------------------------------
-
-### Create entry index.html
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
-
-Create an entry point HTML file in the project root. Vite treats this file as source code and part of the module graph.
-
-```html
-<p>Hello Vite!</p>
-```
-
---------------------------------
-
 ### Scaffold a Vite Project with NPM
 
 Source: https://github.com/vitejs/vite/blob/main/packages/create-vite/README.md
@@ -741,6 +713,18 @@ export default defineConfig({
     },
   },
 })
+```
+
+--------------------------------
+
+### Create entry index.html
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
+
+Create an entry point HTML file in the project root. Vite treats this file as source code and part of the module graph.
+
+```html
+<p>Hello Vite!</p>
 ```
 
 --------------------------------
@@ -798,6 +782,22 @@ overrides:
 
 --------------------------------
 
+### Configure preview server port in package.json
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/static-deploy.md
+
+Set the `--port` flag in the `preview` script to change the port the preview server listens on. The example uses port 8080.
+
+```json
+{
+  "scripts": {
+    "preview": "vite preview --port 8080"
+  }
+}
+```
+
+--------------------------------
+
 ### Run Vite in Debug Mode with --debug Option
 
 Source: https://github.com/vitejs/vite/blob/main/CONTRIBUTING.md
@@ -844,6 +844,25 @@ text('.dir-vs-file', file)
 
 --------------------------------
 
+### Configure server.warmup with clientFiles and ssrFiles
+
+Source: https://github.com/vitejs/vite/blob/main/docs/config/server-options.md
+
+Use to warm up files to transform and cache results in advance, improving initial page load and preventing transform waterfalls. clientFiles are used in the client only, ssrFiles in SSR only; both accept file paths or tinyglobby patterns relative to root. Only add frequently used files to avoid overloading the dev server on startup.
+
+```js
+export default defineConfig({
+  server: {
+    warmup: {
+      clientFiles: ['./src/components/*.vue', './src/utils/big-utils.js'],
+      ssrFiles: ['./src/server/modules/*.js'],
+    },
+  },
+})
+```
+
+--------------------------------
+
 ### Install Vite CLI manually
 
 Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
@@ -872,25 +891,6 @@ $ deno add -D npm:vite
 
 --------------------------------
 
-### Configure server.warmup with clientFiles and ssrFiles
-
-Source: https://github.com/vitejs/vite/blob/main/docs/config/server-options.md
-
-Use to warm up files to transform and cache results in advance, improving initial page load and preventing transform waterfalls. clientFiles are used in the client only, ssrFiles in SSR only; both accept file paths or tinyglobby patterns relative to root. Only add frequently used files to avoid overloading the dev server on startup.
-
-```js
-export default defineConfig({
-  server: {
-    warmup: {
-      clientFiles: ['./src/components/*.vue', './src/utils/big-utils.js'],
-      ssrFiles: ['./src/server/modules/*.js'],
-    },
-  },
-})
-```
-
---------------------------------
-
 ### Configure server.fs.allow to allow serving files from parent directory
 
 Source: https://github.com/vitejs/vite/blob/main/docs/config/server-options.md
@@ -906,18 +906,6 @@ export default defineConfig({
     },
   },
 })
-```
-
---------------------------------
-
-### Build the App with npm run build
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/static-deploy.md
-
-Builds the production-ready app. By default, the build output is placed in the `dist` folder, which can be deployed to any preferred platform.
-
-```bash
-$ npm run build
 ```
 
 --------------------------------
@@ -972,6 +960,18 @@ $ npm create vite@latest
 
 --------------------------------
 
+### Build the app with npm run build
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/static-deploy.md
+
+Run this command to build the app for production. The build output is placed in the `dist` folder by default.
+
+```bash
+$ npm run build
+```
+
+--------------------------------
+
 ### Worker wasm result handling
 
 Source: https://github.com/vitejs/vite/blob/main/playground/wasm/index.html
@@ -995,6 +995,23 @@ Initializes a new Vite project interactively using Deno's npm package execution.
 
 ```bash
 $ deno init --npm vite
+```
+
+--------------------------------
+
+### Access environments via server.environments
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/api-environment-instances.md
+
+During dev, access available environments in a dev server using `server.environments`. Use `server.environments.client` to get the client environment and `server.environments.ssr.moduleGraph` to access the SSR module graph.
+
+```js
+// create the server, or get it from the configureServer hook
+const server = await createServer(/* options */)
+
+const clientEnvironment = server.environments.client
+clientEnvironment.transformRequest(url)
+console.log(server.environments.ssr.moduleGraph)
 ```
 
 --------------------------------
@@ -1026,19 +1043,17 @@ testSourceWasm(
 
 --------------------------------
 
-### Access environments via server.environments
+### Overview of .env file loading hierarchy
 
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/api-environment-instances.md
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/env-and-mode.md
 
-During dev, access available environments in a dev server using `server.environments`. Use `server.environments.client` to get the client environment and `server.environments.ssr.moduleGraph` to access the SSR module graph.
+Lists the standard .env filenames Vite loads depending on the current mode and local override status.
 
-```js
-// create the server, or get it from the configureServer hook
-const server = await createServer(/* options */)
-
-const clientEnvironment = server.environments.client
-clientEnvironment.transformRequest(url)
-console.log(server.environments.ssr.moduleGraph)
+```text
+.env                # loaded in all cases
+.env.local          # loaded in all cases, ignored by git
+.env.[mode]         # only loaded in specified mode
+.env.[mode].local   # only loaded in specified mode, ignored by git
 ```
 
 --------------------------------
@@ -1052,22 +1067,6 @@ Sets the text content of an element selected by a CSS selector. Used throughout 
 ```javascript
 function text(el, text) {
   document.querySelector(el).textContent = text
-}
-```
-
---------------------------------
-
-### Configure Preview Server Port in package.json
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/static-deploy.md
-
-Sets a custom port for the preview server using the `--port` flag. The preview command will then launch at `http://localhost:8080`.
-
-```json
-{
-  "scripts": {
-    "preview": "vite preview --port 8080"
-  }
 }
 ```
 
@@ -1095,50 +1094,6 @@ text('.exports-with-module', exportsWithModule)
 
 --------------------------------
 
-### Overview of .env file loading hierarchy
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/env-and-mode.md
-
-Lists the standard .env filenames Vite loads depending on the current mode and local override status.
-
-```text
-.env                # loaded in all cases
-.env.local          # loaded in all cases, ignored by git
-.env.[mode]         # only loaded in specified mode
-.env.[mode].local   # only loaded in specified mode, ignored by git
-```
-
---------------------------------
-
-### Install terser for legacy minification
-
-Source: https://github.com/vitejs/vite/blob/main/packages/plugin-legacy/README.md
-
-Installs terser as a development dependency. Required for minification when using Vite versions older than 8.1.4 or when build.minify is explicitly set to 'terser'.
-
-```sh
-npm add -D terser
-```
-
---------------------------------
-
-### Configure npm scripts for Vite build and preview
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/static-deploy.md
-
-Add these scripts to package.json to build and preview your Vite site. `vite preview` is for local preview only, not a production server.
-
-```json
-{
-  "scripts": {
-    "build": "vite build",
-    "preview": "vite preview"
-  }
-}
-```
-
---------------------------------
-
 ### Build for Staging Mode and Configure .env.staging
 
 Source: https://github.com/vitejs/vite/blob/main/docs/guide/env-and-mode.md
@@ -1151,6 +1106,18 @@ vite build --mode staging
 
 ```.env.staging
 VITE_APP_TITLE=My App (staging)
+```
+
+--------------------------------
+
+### Install terser for legacy minification
+
+Source: https://github.com/vitejs/vite/blob/main/packages/plugin-legacy/README.md
+
+Installs terser as a development dependency. Required for minification when using Vite versions older than 8.1.4 or when build.minify is explicitly set to 'terser'.
+
+```sh
+npm add -D terser
 ```
 
 --------------------------------
@@ -1206,18 +1173,6 @@ $ pnpm add -D @rollup/plugin-swc @swc/core
 
 --------------------------------
 
-### Install SWC decorator plugin with Yarn
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/migration.md
-
-Install @rollup/plugin-swc and @swc/core as dev dependencies using Yarn to lower native decorators.
-
-```bash
-$ yarn add -D @rollup/plugin-swc @swc/core
-```
-
---------------------------------
-
 ### Import public JSON as URL and fetch content
 
 Source: https://github.com/vitejs/vite/blob/main/playground/assets/index.html
@@ -1235,18 +1190,6 @@ text('.public-json-import', publicJsonUrl)
 
 --------------------------------
 
-### Install SWC decorator plugin with npm
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/migration.md
-
-Install @rollup/plugin-swc and @swc/core as dev dependencies using npm to lower native decorators.
-
-```bash
-$ npm install -D @rollup/plugin-swc @swc/core
-```
-
---------------------------------
-
 ### Scaffold Vite project using pnpm
 
 Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
@@ -1255,6 +1198,18 @@ Initializes a new Vite project interactively using pnpm. Follow the terminal pro
 
 ```bash
 $ pnpm create vite
+```
+
+--------------------------------
+
+### Install SWC decorator plugin with Yarn
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/migration.md
+
+Install @rollup/plugin-swc and @swc/core as dev dependencies using Yarn to lower native decorators.
+
+```bash
+$ yarn add -D @rollup/plugin-swc @swc/core
 ```
 
 --------------------------------
@@ -1271,6 +1226,18 @@ $ bun create vite my-vue-app --template vue
 
 --------------------------------
 
+### Install SWC decorator plugin with npm
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/migration.md
+
+Install @rollup/plugin-swc and @swc/core as dev dependencies using npm to lower native decorators.
+
+```bash
+$ npm install -D @rollup/plugin-swc @swc/core
+```
+
+--------------------------------
+
 ### Run vite optimize to pre-bundle dependencies
 
 Source: https://github.com/vitejs/vite/blob/main/docs/guide/cli.md
@@ -1283,14 +1250,19 @@ vite optimize [root]
 
 --------------------------------
 
-### Install Babel decorator plugin with pnpm
+### Configure npm scripts for Vite build and preview
 
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/migration.md
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/static-deploy.md
 
-Install @rolldown/plugin-babel and @babel/plugin-proposal-decorators as dev dependencies using pnpm to lower native decorators.
+Add these scripts to package.json to build and locally preview a Vite site. The preview command is for local testing only, not a production server.
 
-```bash
-$ pnpm add -D @rolldown/plugin-babel @babel/plugin-proposal-decorators
+```json
+{
+  "scripts": {
+    "build": "vite build",
+    "preview": "vite preview"
+  }
+}
 ```
 
 --------------------------------
@@ -1303,6 +1275,18 @@ Initializes a new Vite project interactively using Yarn. Follow the terminal pro
 
 ```bash
 $ yarn create vite
+```
+
+--------------------------------
+
+### Install Babel decorator plugin with pnpm
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/migration.md
+
+Install @rolldown/plugin-babel and @babel/plugin-proposal-decorators as dev dependencies using pnpm to lower native decorators.
+
+```bash
+$ pnpm add -D @rolldown/plugin-babel @babel/plugin-proposal-decorators
 ```
 
 --------------------------------
@@ -1408,18 +1392,6 @@ pnpm link # use your preferred package manager for this step
 
 --------------------------------
 
-### Direct wasm import of a global result
-
-Source: https://github.com/vitejs/vite/blob/main/playground/wasm/index.html
-
-Displays the value and type of a global imported from a wasm module. Used for the direct wasm import of a global example.
-
-```javascript
-text('.direct-wasm-global .result', `${answer} ${typeof answer}`)
-```
-
---------------------------------
-
 ### Import public JS as URL and fetch content
 
 Source: https://github.com/vitejs/vite/blob/main/playground/assets/index.html
@@ -1441,14 +1413,14 @@ text('.public-js-import', publicJsUrl)
 
 --------------------------------
 
-### Direct wasm import result
+### Direct wasm import of a global result
 
 Source: https://github.com/vitejs/vite/blob/main/playground/wasm/index.html
 
-Calls the add function from a directly imported wasm module and displays the result. Used for the direct wasm import example.
+Displays the value and type of a global imported from a wasm module. Used for the direct wasm import of a global example.
 
 ```javascript
-text('.direct-wasm .result', add(1, 2))
+text('.direct-wasm-global .result', `${answer} ${typeof answer}`)
 ```
 
 --------------------------------
@@ -1465,22 +1437,14 @@ $ deno init --npm vite my-vue-app --template vue
 
 --------------------------------
 
-### Install CSS pre-processors
+### Direct wasm import result
 
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/features.md
+Source: https://github.com/vitejs/vite/blob/main/playground/wasm/index.html
 
-Install the required pre-processor packages for Sass, Less, and Stylus. `sass-embedded` is recommended for performance; use `sass` if the platform is not supported.
+Calls the add function from a directly imported wasm module and displays the result. Used for the direct wasm import example.
 
-```bash
-# .scss and .sass
-npm add -D sass-embedded # recommended for performance
-npm add -D sass # if the platform is not supported
-
-# .less
-npm add -D less
-
-# .styl and .stylus
-npm add -D stylus
+```javascript
+text('.direct-wasm .result', add(1, 2))
 ```
 
 --------------------------------
@@ -1501,6 +1465,26 @@ export default defineConfig({
     },
   },
 })
+```
+
+--------------------------------
+
+### Install CSS pre-processors
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/features.md
+
+Install the required pre-processor packages for Sass, Less, and Stylus. `sass-embedded` is recommended for performance; use `sass` if the platform is not supported.
+
+```bash
+# .scss and .sass
+npm add -D sass-embedded # recommended for performance
+npm add -D sass # if the platform is not supported
+
+# .less
+npm add -D less
+
+# .styl and .stylus
+npm add -D stylus
 ```
 
 --------------------------------
@@ -1592,6 +1576,18 @@ export default defineConfig({
 
 --------------------------------
 
+### Instantiate Worker with import.meta.url
+
+Source: https://github.com/vitejs/vite/blob/main/playground/worker/index.html
+
+Demonstrates instantiating a Web Worker using a relative script path resolved against import.meta.url.
+
+```javascript
+const worker = new Worker(new URL('./worker.js', import.meta.url))
+```
+
+--------------------------------
+
 ### Direct wasm import with imports result
 
 Source: https://github.com/vitejs/vite/blob/main/playground/wasm/index.html
@@ -1625,14 +1621,19 @@ Instantiates a wasm module from source phase with imports and calls an exported 
 
 --------------------------------
 
-### Instantiate Worker with import.meta.url
+### Typical SSR application source file structure
 
-Source: https://github.com/vitejs/vite/blob/main/playground/worker/index.html
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/ssr.md
 
-Demonstrates instantiating a Web Worker using a relative script path resolved against import.meta.url.
+Shows the recommended directory and file layout for an SSR application, including server, universal code, client entry, and server entry files.
 
-```javascript
-const worker = new Worker(new URL('./worker.js', import.meta.url))
+```text
+- index.html
+- server.js # main application server
+- src/
+  - main.js          # exports env-agnostic (universal) app code
+  - entry-client.js  # mounts the app to a DOM element
+  - entry-server.js  # renders the app using the framework's SSR API
 ```
 
 --------------------------------
@@ -1645,6 +1646,24 @@ Calls getAnswerPlusOne from a wasm module that imports a global from another was
 
 ```javascript
 text('.direct-wasm-global-import .result', getAnswerPlusOne())
+```
+
+--------------------------------
+
+### Configure Qwik in CSR mode with Vite
+
+Source: https://github.com/vitejs/vite/blob/main/packages/create-vite/template-qwik-ts/README.md
+
+Sets up the qwikVite plugin with csr set to true for pure client-side rendering bootstrapped in the browser.
+
+```ts
+export default defineConfig({
+  plugins: [
+    qwikVite({
+      csr: true,
+    }),
+  ],
+})
 ```
 
 --------------------------------
@@ -1693,71 +1712,6 @@ After running vite build, a .vite/manifest.json file is generated alongside othe
     "css": ["assets/foo-5UjPuW-k.css"]
   }
 }
-```
-
---------------------------------
-
-### Typical SSR application source file structure
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/ssr.md
-
-Shows the recommended directory and file layout for an SSR application, including server, universal code, client entry, and server entry files.
-
-```text
-- index.html
-- server.js # main application server
-- src/
-  - main.js          # exports env-agnostic (universal) app code
-  - entry-client.js  # mounts the app to a DOM element
-  - entry-server.js  # renders the app using the framework's SSR API
-```
-
---------------------------------
-
-### Wasm reading a mutable global mutated by another wasm result
-
-Source: https://github.com/vitejs/vite/blob/main/playground/wasm/index.html
-
-Mutates a shared mutable global twice and reads the result from another wasm module. Used for the wasm reading a mutable global mutated by another wasm example.
-
-```javascript
-// The mutable global is a single live cell shared between the two wasm
-// modules: mutating it from one is observed by the other (7 + 2 = 9).
-bumpCounter()
-bumpCounter()
-text('.direct-wasm-mutable-global-import .result', readCounter())
-```
-
---------------------------------
-
-### Configure Qwik in CSR mode with Vite
-
-Source: https://github.com/vitejs/vite/blob/main/packages/create-vite/template-qwik-ts/README.md
-
-Sets up the qwikVite plugin with csr set to true for pure client-side rendering bootstrapped in the browser.
-
-```ts
-export default defineConfig({
-  plugins: [
-    qwikVite({
-      csr: true,
-    }),
-  ],
-})
-```
-
---------------------------------
-
-### Wasm using js-string builtins and imported string constants result
-
-Source: https://github.com/vitejs/vite/blob/main/playground/wasm/index.html
-
-Calls helloLength from a wasm module that uses js-string builtins and imported string constants, then displays the result. Used for the wasm using js-string builtins and imported string constants example.
-
-```javascript
-// 'hello'.length, where 'hello' is an engine-provided imported string constant
-// and `length` is a js-string builtin.
-text('.direct-wasm-string-builtins .result', helloLength())
 ```
 
 --------------------------------
@@ -1819,33 +1773,67 @@ export default defineConfig({
 
 --------------------------------
 
-### Import public TS as URL and fetch content
+### Wasm reading a mutable global mutated by another wasm result
 
-Source: https://github.com/vitejs/vite/blob/main/playground/assets/index.html
+Source: https://github.com/vitejs/vite/blob/main/playground/wasm/index.html
 
-Import a TS file from the public directory with ?url. The default export is the URL. Then fetch the content and check Content-Type.
+Mutates a shared mutable global twice and reads the result from another wasm module. Used for the wasm reading a mutable global mutated by another wasm example.
 
 ```javascript
-import publicTsUrl from '/raw.ts?url'
-text('.public-ts-import', publicTsUrl)
-;(async () => {
-  const res = await fetch(publicTsUrl)
-  text('.public-ts-import-content', await res.text())
-  text(
-    '.public-ts-import-content-type',
-    await res.headers.get('Content-Type'),
-  )
-})()
+// The mutable global is a single live cell shared between the two wasm
+// modules: mutating it from one is observed by the other (7 + 2 = 9).
+bumpCounter()
+bumpCounter()
+text('.direct-wasm-mutable-global-import .result', readCounter())
 ```
 
 --------------------------------
 
-### Dynamic source phase import of WebAssembly module
+### Configure Vite library mode with multiple entries in vite.config.js
 
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/features.md
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/build.md
 
-Use dynamic import.source() to get the WebAssembly.Module asynchronously.
+Use build.lib with an entry object to produce multiple bundles. Externalize dependencies like vue and provide UMD globals for them.
 
 ```js
-const mod = await import.source('./example.wasm')
+import { resolve } from 'node:path'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  build: {
+    lib: {
+      entry: {
+        'my-lib': resolve(import.meta.dirname, 'lib/main.js'),
+        secondary: resolve(import.meta.dirname, 'lib/secondary.js'),
+      },
+      name: 'MyLib',
+    },
+    rolldownOptions: {
+      // make sure to externalize deps that shouldn't be bundled
+      // into your library
+      external: ['vue'],
+      output: {
+        // Provide global variables to use in the UMD build
+        // for externalized deps
+        globals: {
+          vue: 'Vue',
+        },
+      },
+    },
+  },
+})
+```
+
+--------------------------------
+
+### Wasm using js-string builtins and imported string constants result
+
+Source: https://github.com/vitejs/vite/blob/main/playground/wasm/index.html
+
+Calls helloLength from a wasm module that uses js-string builtins and imported string constants, then displays the result. Used for the wasm using js-string builtins and imported string constants example.
+
+```javascript
+// 'hello'.length, where 'hello' is an engine-provided imported string constant
+// and `length` is a js-string builtin.
+text('.direct-wasm-string-builtins .result', helloLength())
 ```
