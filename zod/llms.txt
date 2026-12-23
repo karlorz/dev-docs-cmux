@@ -1,15 +1,3 @@
-### Start local docs development server
-
-Source: https://github.com/colinhacks/zod/blob/main/CONTRIBUTING.md
-
-Starts the local development server for the documentation workspace (@zod/docs).
-
-```sh
-nub run --filter=@zod/docs dev
-```
-
---------------------------------
-
 ### Install zod and @zod/mini with npm
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/mini/README.md
@@ -39,18 +27,6 @@ const Recipe = z.object({
 
 --------------------------------
 
-### Install Nub v0.8.3
-
-Source: https://github.com/colinhacks/zod/blob/main/CONTRIBUTING.md
-
-Installs Nub version 0.8.3, which manages dependencies, scripts, and Node versions. Restart the shell after installation so Nub is added to PATH.
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/nubjs/nub/0ae8783f1f93763c56dfc827892cfb679e8a0a77/install.sh | bash -s -- 0.8.3
-```
-
---------------------------------
-
 ### Install zod@^4.5.0 to use z.compile()
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/introducing-z-compile.mdx
@@ -59,6 +35,18 @@ Install the Zod version that provides the compiler. After installing, call z.com
 
 ```sh
 npm install zod@^4.5.0
+```
+
+--------------------------------
+
+### Start the Zod docs dev server
+
+Source: https://github.com/colinhacks/zod/blob/main/CONTRIBUTING.md
+
+Run this command to start the dev server for the @zod/docs package.
+
+```sh
+nub run --filter=@zod/docs dev
 ```
 
 --------------------------------
@@ -124,6 +112,18 @@ const Fast = z.withParser(Player, (input) =>
 
 --------------------------------
 
+### Install Nub v0.11.6
+
+Source: https://github.com/colinhacks/zod/blob/main/CONTRIBUTING.md
+
+Run this command to install Nub v0.11.6, which manages dependencies, runs scripts and TypeScript, and provisions the Node version in .nvmrc. Restart the shell after installation so Nub is on PATH.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/nubjs/nub/0ae8783f1f93763c56dfc827892cfb679e8a0a77/install.sh | bash -s -- 0.11.6
+```
+
+--------------------------------
+
 ### Normalize URLs with new URL()
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
@@ -160,6 +160,33 @@ None.
 
 ### Response
 None.
+```
+
+--------------------------------
+
+### Iterate on a contributor PR in a worktree
+
+Source: https://github.com/colinhacks/zod/blob/main/AGENTS.md
+
+Use a worktree to make changes on top of an open PR while keeping main clean. Fetch the PR as a local branch, create a worktree, and install dependencies. Then look up the PR's head info and push back to the contributor's fork if maintainerCanModify is true. Preserve contributor commits and clean up when done.
+
+```bash
+# 1. Fetch the PR as a local branch and create a worktree for it
+git fetch origin pull/<N>/head:pr-<N>
+git worktree add ~/.cursor/worktrees/zod/pr-<N> pr-<N>
+cd ~/.cursor/worktrees/zod/pr-<N>
+nub install --frozen-lockfile   # fast, Nub's store is shared across worktrees
+
+# 2. Look up the PR's head info — you'll need the contributor's fork URL
+#    and the head ref name to push back.
+gh pr view <N> --repo colinhacks/zod \
+  --json headRefName,headRepositoryOwner,maintainerCanModify
+
+# 3. If maintainerCanModify is true, add the fork as a remote and push to
+#    the PR's head ref (NOT to your local branch name).
+git remote add <contributor> git@github.com:<contributor>/zod.git
+git push <contributor> pr-<N>:<headRefName>                 # first push
+git push <contributor> pr-<N>:<headRefName> --force-with-lease   # for amends
 ```
 
 --------------------------------
@@ -221,6 +248,18 @@ const UniqueStringArray = z.array(z.string()).check(
     }
   })
 );
+```
+
+--------------------------------
+
+### Run a specific test file with nub exec --node vitest run <path>
+
+Source: https://github.com/colinhacks/zod/blob/main/AGENTS.md
+
+Runs a specific test file, for example packages/zod/src/v4/classic/tests/string.test.ts.
+
+```shell
+nub exec --node vitest run <path>
 ```
 
 --------------------------------
@@ -346,32 +385,27 @@ npm install zod@latest
 
 --------------------------------
 
-### Build docs for production
+### Run package resolution tests with nub
 
-Source: https://github.com/colinhacks/zod/blob/main/CONTRIBUTING.md
+Source: https://github.com/colinhacks/zod/blob/main/packages/resolution/README.md
 
-Sets the required GITHUB_TOKEN environment variable and runs the production build for @zod/docs. The token is used to fetch repository stargazer counts.
+Run from the repository root to build the project and execute resolution tests. Verifies published declarations using Are the Types Wrong and runs built CommonJS and ES modules on Node.
 
 ```sh
-export GITHUB_TOKEN=your_token_here # persists in shell session
-nub run --filter=@zod/docs build
+nub run build
+nub run --filter @zod/resolution test:all
 ```
 
 --------------------------------
 
-### Push initial branch with explicit refspec and verify output
+### Run both format and lint
 
 Source: https://github.com/colinhacks/zod/blob/main/AGENTS.md
 
-Use an explicit refspec on the initial push to ensure the remote ref targets a new branch instead of main. Verify that the output displays a new branch creation rather than pointing to main.
+Runs both format and lint.
 
-```bash
-# Always use a refspec on the initial push so the remote ref name is unambiguous.
-git push -u origin <branch>:refs/heads/<branch>
-```
-
-```text
-* [new branch]      <branch> -> <branch>
+```shell
+nub run fix
 ```
 
 --------------------------------
@@ -394,15 +428,21 @@ myRegistry.clear(); // wipe registry
 
 --------------------------------
 
-### Run package resolution tests with nub
+### Define and parse schemas using @zod/mini
 
-Source: https://github.com/colinhacks/zod/blob/main/packages/resolution/README.md
+Source: https://github.com/colinhacks/zod/blob/main/packages/mini/README.md
 
-Run from the repository root to build the project and execute resolution tests. Verifies published declarations using Are the Types Wrong and runs built CommonJS and ES modules on Node.
+Import @zod/mini to define an object schema with checks and parse input data.
 
-```sh
-nub run build
-nub run --filter @zod/resolution test:all
+```ts
+import * as z from "@zod/mini";
+
+const User = z.object({
+  name: z.string(),
+  age: z.number().check(z.int(), z.positive()),
+});
+
+z.parse(User, { name: "Colin", age: 30 });
 ```
 
 --------------------------------
@@ -419,40 +459,6 @@ type Dog = { name: string };
 
 const pluto: Dog = { name: "pluto" };
 const simba: Cat = pluto; // works fine
-```
-
---------------------------------
-
-### Extract enum values with .enum (Zod)
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-In Zod, use the .enum property to get an enum-like object of the schema's values.
-
-```ts
-const FishEnum = z.enum(["Salmon", "Tuna", "Trout"]);
-
-FishEnum.enum;
-// => { Salmon: "Salmon", Tuna: "Tuna", Trout: "Trout" }
-```
-
---------------------------------
-
-### Define and parse schemas using @zod/mini
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/mini/README.md
-
-Import @zod/mini to define an object schema with checks and parse input data.
-
-```ts
-import * as z from "@zod/mini";
-
-const User = z.object({
-  name: z.string(),
-  age: z.number().check(z.int(), z.positive()),
-});
-
-z.parse(User, { name: "Colin", age: 30 });
 ```
 
 --------------------------------
@@ -479,6 +485,33 @@ stringToDate.safeDecodeAsync("2024-01-15T10:30:00.000Z");
 
 --------------------------------
 
+### Extract enum values with .enum (Zod)
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+
+In Zod, use the .enum property to get an enum-like object of the schema's values.
+
+```ts
+const FishEnum = z.enum(["Salmon", "Tuna", "Trout"]);
+
+FishEnum.enum;
+// => { Salmon: "Salmon", Tuna: "Tuna", Trout: "Trout" }
+```
+
+--------------------------------
+
+### Quick alias to run play.ts for experimentation
+
+Source: https://github.com/colinhacks/zod/blob/main/AGENTS.md
+
+Quick alias to run play.ts for experimentation.
+
+```shell
+nub run dev:play
+```
+
+--------------------------------
+
 ### Extract allowed values from literal schema (Zod)
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
@@ -487,6 +520,25 @@ In Zod, access the .values property to get a Set of allowed literal values.
 
 ```ts
 colors.values; // => Set<"red" | "green" | "blue">
+```
+
+--------------------------------
+
+### Define a bidirectional transformation codec with z.codec()
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/codecs.mdx
+
+Create a codec by supplying an input schema, output schema, and explicit decode/encode transform functions.
+
+```ts
+const stringToDate = z.codec(
+  z.iso.datetime(),  // input schema: ISO date string
+  z.date(),          // output schema: Date object
+  {
+    decode: (isoString) => new Date(isoString), // ISO string → Date
+    encode: (date) => date.toISOString(),       // Date → ISO string
+  }
+);
 ```
 
 --------------------------------
@@ -524,25 +576,6 @@ const UniqueStringArray = z.array(z.string()).superRefine((val, ctx) => {
 
 --------------------------------
 
-### Define a bidirectional transformation codec with z.codec()
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/codecs.mdx
-
-Create a codec by supplying an input schema, output schema, and explicit decode/encode transform functions.
-
-```ts
-const stringToDate = z.codec(
-  z.iso.datetime(),  // input schema: ISO date string
-  z.date(),          // output schema: Date object
-  {
-    decode: (isoString) => new Date(isoString), // ISO string → Date
-    encode: (date) => date.toISOString(),       // Date → ISO string
-  }
-);
-```
-
---------------------------------
-
 ### Parse values with z.coerce.string
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
@@ -560,29 +593,26 @@ schema.parse(null);      // => "null"
 
 --------------------------------
 
-### Set preload for zod/compile in nub.jsonc
+### Format code with biome
 
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/introducing-z-compile.mdx
+Source: https://github.com/colinhacks/zod/blob/main/AGENTS.md
 
-Configure the preload option in nub.jsonc (or bunfig.toml) to load zod/compile before schemas are defined.
+Formats code with biome.
 
-```jsonc
-{
-  "preload": ["zod/compile"]
-}
+```shell
+nub run format
 ```
 
 --------------------------------
 
-### Preload zod/compile via Node.js CLI flags
+### Expected output for a successful new branch push
 
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/introducing-z-compile.mdx
+Source: https://github.com/colinhacks/zod/blob/main/AGENTS.md
 
-Use the Node.js --import flag for ESM or --require for CommonJS to guarantee compilation is enabled before any module defines a schema.
+Verify this line appears after pushing. If the right-hand side says main, the push went to main and should be aborted or reverted.
 
-```sh
-node --import zod/compile app.js   # ESM
-node --require zod/compile app.cjs # CommonJS
+```text
+* [new branch]      <branch> -> <branch>
 ```
 
 --------------------------------
@@ -605,6 +635,48 @@ function handleResult(result: MyResult){
     result.error; // string
   }
 }
+```
+
+--------------------------------
+
+### Set preload for zod/compile in nub.jsonc
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/introducing-z-compile.mdx
+
+Configure the preload option in nub.jsonc (or bunfig.toml) to load zod/compile before schemas are defined.
+
+```jsonc
+{
+  "preload": ["zod/compile"]
+}
+```
+
+--------------------------------
+
+### Extract enum values with .def.entries (Zod Mini)
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+
+In Zod Mini, use the .def.entries property to get an enum-like object of the schema's values.
+
+```ts
+const FishEnum = z.enum(["Salmon", "Tuna", "Trout"]);
+
+FishEnum.def.entries;
+// => { Salmon: "Salmon", Tuna: "Tuna", Trout: "Trout" }
+```
+
+--------------------------------
+
+### Preload zod/compile via Node.js CLI flags
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/introducing-z-compile.mdx
+
+Use the Node.js --import flag for ESM or --require for CommonJS to guarantee compilation is enabled before any module defines a schema.
+
+```sh
+node --import zod/compile app.js   # ESM
+node --require zod/compile app.cjs # CommonJS
 ```
 
 --------------------------------
@@ -660,17 +732,24 @@ mySchema.isNullable(); // boolean
 
 --------------------------------
 
-### Extract enum values with .def.entries (Zod Mini)
+### Continuable refinements with .refine() in Zod
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
 
-In Zod Mini, use the .def.entries property to get an enum-like object of the schema's values.
+By default, all refinements run in sequence, collecting all validation issues. This example shows two refinements both producing errors.
 
 ```ts
-const FishEnum = z.enum(["Salmon", "Tuna", "Trout"]);
+const myString = z.string()
+  .refine((val) => val.length > 8, { error: "Too short!" })
+  .refine((val) => val === val.toLowerCase(), { error: "Must be lowercase" });
+  
 
-FishEnum.def.entries;
-// => { Salmon: "Salmon", Tuna: "Tuna", Trout: "Trout" }
+const result = myString.safeParse("OH NO");
+result.error?.issues;
+/* [
+  { "code": "custom", "message": "Too short!" },
+  { "code": "custom", "message": "Must be lowercase" }
+] */
 ```
 
 --------------------------------
@@ -758,28 +837,6 @@ z.object({ a: z.preprocess(fn, T) }).parse({})
 
 --------------------------------
 
-### Continuable refinements with .refine() in Zod
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-By default, all refinements run in sequence, collecting all validation issues. This example shows two refinements both producing errors.
-
-```ts
-const myString = z.string()
-  .refine((val) => val.length > 8, { error: "Too short!" })
-  .refine((val) => val === val.toLowerCase(), { error: "Must be lowercase" });
-  
-
-const result = myString.safeParse("OH NO");
-result.error?.issues;
-/* [
-  { "code": "custom", "message": "Too short!" },
-  { "code": "custom", "message": "Must be lowercase" }
-] */
-```
-
---------------------------------
-
 ### Prefault vs default with mutating refinements
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
@@ -792,6 +849,18 @@ a.parse(undefined); // => "TUNA"
 
 const b = z.string().trim().toUpperCase().default("  tuna  ");
 b.parse(undefined); // => "  tuna  "
+```
+
+--------------------------------
+
+### ZodError thrown for invalid input
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+
+Calling the implemented function with an invalid input throws a ZodError. This example shows that passing a number instead of a string throws an error.
+
+```ts
+computeTrimmedLength(42); // throws ZodError
 ```
 
 --------------------------------
@@ -810,18 +879,6 @@ Include zod in peerDependencies so users of your library can provide their own Z
     "zod": "^4.0.0"
   }
 }
-```
-
---------------------------------
-
-### ZodError thrown for invalid input
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-Calling the implemented function with an invalid input throws a ZodError. This example shows that passing a number instead of a string throws an error.
-
-```ts
-computeTrimmedLength(42); // throws ZodError
 ```
 
 --------------------------------
@@ -897,6 +954,37 @@ z.toJSONSchema(emailSchema);
 
 --------------------------------
 
+### Define a template literal schema with z.templateLiteral
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+
+Use z.templateLiteral to create a schema for a template literal string. The example shows a schema matching strings like `hello, ${string}!`.
+
+```ts
+const schema = z.templateLiteral([ "hello, ", z.string(), "!" ]);
+// `hello, ${string}!`
+```
+
+--------------------------------
+
+### Configure peerDependencies to support Zod 3 and Zod 4
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/library-authors.mdx
+
+Widen your package.json peer dependency to span both Zod 3 and Zod 4 ranges. The zod/v4 subpath is available starting in version 3.25.0.
+
+```json
+// package.json
+{
+  // ...
+  "peerDependencies": {
+    "zod": "^3.25.0 || ^4.0.0"
+  }
+}
+```
+
+--------------------------------
+
 ### Upgrade Zod using npm
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/reducing-memory-footprint.mdx
@@ -909,15 +997,44 @@ npm upgrade zod@latest
 
 --------------------------------
 
-### Define a template literal schema with z.templateLiteral
+### Run specific tests within a file with -t pattern
+
+Source: https://github.com/colinhacks/zod/blob/main/AGENTS.md
+
+Runs specific test(s) within a file using a name pattern, for example -t "MAC".
+
+```shell
+nub exec --node vitest run <path> -t "<pattern>"
+```
+
+--------------------------------
+
+### Fail on stacked // comment lines with nub run check:comments
+
+Source: https://github.com/colinhacks/zod/blob/main/AGENTS.md
+
+Fails on stacked // comment lines; --fix joins them.
+
+```shell
+nub run check:comments
+```
+
+--------------------------------
+
+### Exact type equality error with z.toZod<T>()
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
 
-Use z.templateLiteral to create a schema for a template literal string. The example shows a schema matching strings like `hello, ${string}!`.
+z.toZod<T>() enforces exact type equality, so any extra or missing keys cause a compile error. This example shows an extra key 'admin' triggering an error.
 
 ```ts
-const schema = z.templateLiteral([ "hello, ", z.string(), "!" ]);
-// `hello, ${string}!`
+z.toZod<Player>()(
+  z.object({
+    username: z.string(),
+    xp: z.number(),
+    admin: z.boolean(), // ❌ extra key
+  })
+);
 ```
 
 --------------------------------
@@ -942,24 +1059,6 @@ z.output(Event).parse({ name: "launch", at: new Date() });            // ✅
 
 --------------------------------
 
-### Configure peerDependencies to support Zod 3 and Zod 4
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/library-authors.mdx
-
-Widen your package.json peer dependency to span both Zod 3 and Zod 4 ranges. The zod/v4 subpath is available starting in version 3.25.0.
-
-```json
-// package.json
-{
-  // ...
-  "peerDependencies": {
-    "zod": "^3.25.0 || ^4.0.0"
-  }
-}
-```
-
---------------------------------
-
 ### Make all fields exact optional with exactPartial (Zod Mini)
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
@@ -969,24 +1068,6 @@ Use z.exactPartial() to make all properties optional using exactOptional() inste
 ```ts
 const PartialRecipe = z.exactPartial(Recipe);
 // { title?: string; description?: string | undefined; ingredients?: string[] }
-```
-
---------------------------------
-
-### Exact type equality error with z.toZod<T>()
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-z.toZod<T>() enforces exact type equality, so any extra or missing keys cause a compile error. This example shows an extra key 'admin' triggering an error.
-
-```ts
-z.toZod<Player>()(
-  z.object({
-    username: z.string(),
-    xp: z.number(),
-    admin: z.boolean(), // ❌ extra key
-  })
-);
 ```
 
 --------------------------------
@@ -1007,6 +1088,18 @@ myFormat.parse("invalid input!");
 //     "message": "Invalid cool-id"
 //   }
 // ]
+```
+
+--------------------------------
+
+### Run build with nub run build
+
+Source: https://github.com/colinhacks/zod/blob/main/AGENTS.md
+
+Builds all packages by running the recursive build command. Use Nub exclusively for dependency management, scripts, and TypeScript execution.
+
+```shell
+nub run build
 ```
 
 --------------------------------
@@ -1126,6 +1219,57 @@ z.object({ a: z.string().transform((s) => s + "!") }).parse({})
 
 --------------------------------
 
+### import "zod/compile"
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/compile.mdx
+
+Enables compilation globally. Every schema constructed after this import is compiled automatically the first time it parses. Compilation is lazy, so only schemas actually parsed get compiled. This import is for applications, not libraries.
+
+```APIDOC
+## import "zod/compile"
+
+### Description
+Enables compilation globally. Every schema constructed *after* this import is compiled automatically the first time it parses. Compilation is lazy, so only the schemas you actually parse with get compiled. This import is for applications, not libraries.
+
+### Usage
+```ts
+import "zod/compile"; // must come before modules that define schemas
+import * as z from "zod";
+
+const schema = z.object({ name: z.string() });
+schema.parse({ name: "ok" }); // compiled on first parse
+```
+
+### CLI Flags
+```sh
+node --import zod/compile app.js   # ESM
+node --require zod/compile app.cjs # CommonJS
+```
+
+### Preload Configuration
+Set `preload` in `bunfig.toml` or `nub.jsonc`.
+
+```jsonc title="nub.jsonc"
+{
+  "preload": ["zod/compile"]
+}
+```
+```
+
+--------------------------------
+
+### Execute a file with Nub and proper resolution conditions
+
+Source: https://github.com/colinhacks/zod/blob/main/AGENTS.md
+
+Executes <file> with Nub and proper resolution conditions. Usually used for play.ts.
+
+```shell
+nub run dev <file>
+```
+
+--------------------------------
+
 ### Convert file schema to OpenAPI binary schema
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/json-schema.mdx
@@ -1135,6 +1279,25 @@ Converts `z.file()` to an OpenAPI-friendly binary string JSON Schema representat
 ```ts
 z.file();
 // => { type: "string", format: "binary", contentEncoding: "binary" }
+```
+
+--------------------------------
+
+### Use exactOptional() to disallow explicit undefined (Zod)
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+
+Use .exactOptional() to allow an absent key without allowing an explicit undefined, per TypeScript's exactOptionalPropertyTypes. In the example, parsing { name: undefined } succeeds, but parsing { nick: undefined } fails.
+
+```ts
+const User = z.object({
+  name: z.string().optional(),
+  nick: z.string().exactOptional(),
+});
+// { name?: string | undefined; nick?: string }
+
+User.parse({ name: undefined }); // ✅
+User.parse({ nick: undefined }); // ❌
 ```
 
 --------------------------------
@@ -1179,45 +1342,6 @@ z.email().check(z.meta({ description: "An email address" }));
 
 --------------------------------
 
-### import "zod/compile"
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/compile.mdx
-
-Enables compilation globally. Every schema constructed after this import is compiled automatically the first time it parses. Compilation is lazy, so only schemas actually parsed get compiled. This import is for applications, not libraries.
-
-```APIDOC
-## import "zod/compile"
-
-### Description
-Enables compilation globally. Every schema constructed *after* this import is compiled automatically the first time it parses. Compilation is lazy, so only the schemas you actually parse with get compiled. This import is for applications, not libraries.
-
-### Usage
-```ts
-import "zod/compile"; // must come before modules that define schemas
-import * as z from "zod";
-
-const schema = z.object({ name: z.string() });
-schema.parse({ name: "ok" }); // compiled on first parse
-```
-
-### CLI Flags
-```sh
-node --import zod/compile app.js   # ESM
-node --require zod/compile app.cjs # CommonJS
-```
-
-### Preload Configuration
-Set `preload` in `bunfig.toml` or `nub.jsonc`.
-
-```jsonc title="nub.jsonc"
-{
-  "preload": ["zod/compile"]
-}
-```
-```
-
---------------------------------
-
 ### Check multiple properties with z.properties (Zod Mini)
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
@@ -1234,54 +1358,6 @@ const okResponse = z.instanceof(Response).check(
 
 okResponse.parse(new Response("ok")); // ✅
 okResponse.parse(new Response("", { status: 404 })); // ❌ status
-```
-
---------------------------------
-
-### Pass options to z.toJSONSchema()
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/json-schema.mdx
-
-Provide a configuration object as the second argument to `z.toJSONSchema()` to customize the conversion behavior.
-
-```typescript
-z.toJSONSchema(schema, {
-  // ...params
-})
-```
-
---------------------------------
-
-### Use exactOptional() to disallow explicit undefined (Zod)
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-Use .exactOptional() to allow an absent key without allowing an explicit undefined, per TypeScript's exactOptionalPropertyTypes. In the example, parsing { name: undefined } succeeds, but parsing { nick: undefined } fails.
-
-```ts
-const User = z.object({
-  name: z.string().optional(),
-  nick: z.string().exactOptional(),
-});
-// { name?: string | undefined; nick?: string }
-
-User.parse({ name: undefined }); // ✅
-User.parse({ nick: undefined }); // ❌
-```
-
---------------------------------
-
-### Simple string transforms (Zod Mini)
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-In Zod Mini, use .check() with transform functions like trim, toLowerCase, toUpperCase, and normalize.
-
-```ts
-z.string().check(z.trim()); // trim whitespace
-z.string().check(z.toLowerCase()); // toLowerCase
-z.string().check(z.toUpperCase()); // toUpperCase
-z.string().check(z.normalize()); // normalize unicode characters
 ```
 
 --------------------------------
@@ -1311,6 +1387,54 @@ z.templateLiteral([ z.number(), z.enum(["px", "em", "rem"]) ]);
 
 --------------------------------
 
+### Use exactOptional() to disallow explicit undefined (Zod Mini)
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+
+Use z.exactOptional() to allow an absent key without allowing an explicit undefined, per TypeScript's exactOptionalPropertyTypes. In the example, parsing { name: undefined } succeeds, but parsing { nick: undefined } fails.
+
+```ts
+const User = z.object({
+  name: z.optional(z.string()),
+  nick: z.exactOptional(z.string()),
+});
+// { name?: string | undefined; nick?: string }
+
+z.parse(User, { name: undefined }); // ✅
+z.parse(User, { nick: undefined }); // ❌
+```
+
+--------------------------------
+
+### Pass options to z.toJSONSchema()
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/json-schema.mdx
+
+Provide a configuration object as the second argument to `z.toJSONSchema()` to customize the conversion behavior.
+
+```typescript
+z.toJSONSchema(schema, {
+  // ...params
+})
+```
+
+--------------------------------
+
+### Simple string transforms (Zod Mini)
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+
+In Zod Mini, use .check() with transform functions like trim, toLowerCase, toUpperCase, and normalize.
+
+```ts
+z.string().check(z.trim()); // trim whitespace
+z.string().check(z.toLowerCase()); // toLowerCase
+z.string().check(z.toUpperCase()); // toUpperCase
+z.string().check(z.normalize()); // normalize unicode characters
+```
+
+--------------------------------
+
 ### Convert file schema with size and MIME constraints
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/json-schema.mdx
@@ -1331,21 +1455,17 @@ z.file().min(1).max(1024 * 1024).mime("image/png");
 
 --------------------------------
 
-### Use exactOptional() to disallow explicit undefined (Zod Mini)
+### safeExtend with assignable and non-assignable schemas
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
 
-Use z.exactOptional() to allow an absent key without allowing an explicit undefined, per TypeScript's exactOptionalPropertyTypes. In the example, parsing { name: undefined } succeeds, but parsing { nick: undefined } fails.
+Use .safeExtend() to extend an object schema without overwriting existing properties with non-assignable schemas. The result's inferred type extends the original. The third example shows a type error when trying to overwrite with a non-assignable schema.
 
 ```ts
-const User = z.object({
-  name: z.optional(z.string()),
-  nick: z.exactOptional(z.string()),
-});
-// { name?: string | undefined; nick?: string }
-
-z.parse(User, { name: undefined }); // ✅
-z.parse(User, { nick: undefined }); // ❌
+z.object({ a: z.string() }).safeExtend({ a: z.string().min(5) }); // ✅
+z.object({ a: z.string() }).safeExtend({ a: z.any() }); // ✅
+z.object({ a: z.string() }).safeExtend({ a: z.number() });
+//                                       ^  ❌ ZodNumber is not assignable 
 ```
 
 --------------------------------
@@ -1420,40 +1540,6 @@ z.output(Event).parse({ name: "launch", at: new Date() });            // ✅
 
 --------------------------------
 
-### safeExtend with assignable and non-assignable schemas
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-Use .safeExtend() to extend an object schema without overwriting existing properties with non-assignable schemas. The result's inferred type extends the original. The third example shows a type error when trying to overwrite with a non-assignable schema.
-
-```ts
-z.object({ a: z.string() }).safeExtend({ a: z.string().min(5) }); // ✅
-z.object({ a: z.string() }).safeExtend({ a: z.any() }); // ✅
-z.object({ a: z.string() }).safeExtend({ a: z.number() });
-//                                       ^  ❌ ZodNumber is not assignable 
-```
-
---------------------------------
-
-### Parse, decode, and encode with standard Zod schema methods
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/codecs.mdx
-
-Execute forward parsing and decoding or backward encoding on standard Zod schemas where input and output types match.
-
-```ts
-const schema = z.string();
-
-type Input = z.input<typeof schema>;    // string
-type Output = z.output<typeof schema>;  // string
-
-schema.parse("asdf");   // => "asdf"
-schema.decode("asdf");  // => "asdf"
-schema.encode("asdf");  // => "asdf"
-```
-
---------------------------------
-
 ### Use .describe() in Zod
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/metadata.mdx
@@ -1466,92 +1552,4 @@ emailSchema.describe("An email address");
 
 // equivalent to
 emailSchema.meta({ description: "An email address" });
-```
-
---------------------------------
-
-### Invert a codec using z.invertCodec() in Zod Mini
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/codecs.mdx
-
-Derive the reverse codec and invoke standalone z.decode() and z.encode() functions on the inverted schema.
-
-```ts
-const dateToString = z.invertCodec(stringToDate);
-
-z.decode(dateToString, new Date("2024-01-15T10:30:00.000Z"));
-// => string
-
-z.encode(dateToString, "2024-01-15T10:30:00.000Z");
-// => Date
-```
-
---------------------------------
-
-### Supporting Zod and Zod Mini with zod/v4/core
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/library-authors.mdx
-
-Import from "zod/v4/core" in library code to access shared base interfaces, parsing utilities, and internal schema definitions.
-
-```typescript
-// library code
-import * as z4 from "zod/v4/core";
-
-export function acceptObjectSchema<T extends z4.$ZodObject>(schema: T){
-  // parse data
-  z4.parse(schema, { /* somedata */});
-  // inspect internals
-  schema._zod.def.shape;
-}
-```
-
---------------------------------
-
-### Using .check() with Zod Mini to create multiple issues
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-The .check() API provides low-level control over issue creation, allowing multiple issues in a single refinement. It is more verbose but can be faster than .superRefine().
-
-```ts
-const UniqueStringArray = z.array(z.string()).check((ctx) => {
-  // full control of issue objects
-  if (ctx.value.length > 3) {
-    ctx.issues.push({
-      code: "too_big",
-      maximum: 3,
-      origin: "array",
-      inclusive: true,
-      message: "Too many items 😡",
-      input: ctx.value
-    });
-  }
-
-// create multiple issues in one refinement
-  if (ctx.value.length !== new Set(ctx.value).size) {
-    ctx.issues.push({
-      code: "custom",
-      message: `No duplicates allowed.`,
-      input: ctx.value,
-      continue: true // make this issue continuable (default: false)
-    });
-  }
-});
-```
-
---------------------------------
-
-### Create an async Zod-validated function with .implementAsync()
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-Use the .implementAsync() method to create an async function that validates inputs and outputs. The returned function returns a Promise.
-
-```ts
-const computeTrimmedLengthAsync = MyFunction.implementAsync(
-  async (input) => input.trim().length
-);
-
-computeTrimmedLengthAsync("sandwich"); // => Promise<8>
 ```
