@@ -428,6 +428,22 @@ myRegistry.clear(); // wipe registry
 
 --------------------------------
 
+### Structural typing example in TypeScript
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+
+TypeScript's structural type system allows assigning between types with identical structure. This example shows a `Dog` assigned to a `Cat` variable.
+
+```ts
+type Cat = { name: string };
+type Dog = { name: string };
+
+const pluto: Dog = { name: "pluto" };
+const simba: Cat = pluto; // works fine
+```
+
+--------------------------------
+
 ### Define and parse schemas using @zod/mini
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/mini/README.md
@@ -443,22 +459,6 @@ const User = z.object({
 });
 
 z.parse(User, { name: "Colin", age: 30 });
-```
-
---------------------------------
-
-### Structural typing example in TypeScript
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
-
-TypeScript's structural type system allows assigning between types with identical structure. This example shows a `Dog` assigned to a `Cat` variable.
-
-```ts
-type Cat = { name: string };
-type Dog = { name: string };
-
-const pluto: Dog = { name: "pluto" };
-const simba: Cat = pluto; // works fine
 ```
 
 --------------------------------
@@ -576,6 +576,18 @@ const UniqueStringArray = z.array(z.string()).superRefine((val, ctx) => {
 
 --------------------------------
 
+### Format code with biome
+
+Source: https://github.com/colinhacks/zod/blob/main/AGENTS.md
+
+Formats code with biome.
+
+```shell
+nub run format
+```
+
+--------------------------------
+
 ### Parse values with z.coerce.string
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
@@ -593,26 +605,16 @@ schema.parse(null);      // => "null"
 
 --------------------------------
 
-### Format code with biome
+### Set preload for zod/compile in nub.jsonc
 
-Source: https://github.com/colinhacks/zod/blob/main/AGENTS.md
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/introducing-z-compile.mdx
 
-Formats code with biome.
+Configure the preload option in nub.jsonc (or bunfig.toml) to load zod/compile before schemas are defined.
 
-```shell
-nub run format
-```
-
---------------------------------
-
-### Expected output for a successful new branch push
-
-Source: https://github.com/colinhacks/zod/blob/main/AGENTS.md
-
-Verify this line appears after pushing. If the right-hand side says main, the push went to main and should be aborted or reverted.
-
-```text
-* [new branch]      <branch> -> <branch>
+```jsonc
+{
+  "preload": ["zod/compile"]
+}
 ```
 
 --------------------------------
@@ -639,16 +641,14 @@ function handleResult(result: MyResult){
 
 --------------------------------
 
-### Set preload for zod/compile in nub.jsonc
+### Expected output for a successful new branch push
 
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/introducing-z-compile.mdx
+Source: https://github.com/colinhacks/zod/blob/main/AGENTS.md
 
-Configure the preload option in nub.jsonc (or bunfig.toml) to load zod/compile before schemas are defined.
+Verify this line appears after pushing. If the right-hand side says main, the push went to main and should be aborted or reverted.
 
-```jsonc
-{
-  "preload": ["zod/compile"]
-}
+```text
+* [new branch]      <branch> -> <branch>
 ```
 
 --------------------------------
@@ -967,6 +967,18 @@ const schema = z.templateLiteral([ "hello, ", z.string(), "!" ]);
 
 --------------------------------
 
+### Upgrade Zod using npm
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/reducing-memory-footprint.mdx
+
+Upgrade to Zod 4.5 or later to take advantage of reduced memory footprint enhancements.
+
+```sh
+npm upgrade zod@latest
+```
+
+--------------------------------
+
 ### Configure peerDependencies to support Zod 3 and Zod 4
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/library-authors.mdx
@@ -985,30 +997,6 @@ Widen your package.json peer dependency to span both Zod 3 and Zod 4 ranges. The
 
 --------------------------------
 
-### Upgrade Zod using npm
-
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/blog/reducing-memory-footprint.mdx
-
-Upgrade to Zod 4.5 or later to take advantage of reduced memory footprint enhancements.
-
-```sh
-npm upgrade zod@latest
-```
-
---------------------------------
-
-### Run specific tests within a file with -t pattern
-
-Source: https://github.com/colinhacks/zod/blob/main/AGENTS.md
-
-Runs specific test(s) within a file using a name pattern, for example -t "MAC".
-
-```shell
-nub exec --node vitest run <path> -t "<pattern>"
-```
-
---------------------------------
-
 ### Fail on stacked // comment lines with nub run check:comments
 
 Source: https://github.com/colinhacks/zod/blob/main/AGENTS.md
@@ -1021,20 +1009,14 @@ nub run check:comments
 
 --------------------------------
 
-### Exact type equality error with z.toZod<T>()
+### Run specific tests within a file with -t pattern
 
-Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+Source: https://github.com/colinhacks/zod/blob/main/AGENTS.md
 
-z.toZod<T>() enforces exact type equality, so any extra or missing keys cause a compile error. This example shows an extra key 'admin' triggering an error.
+Runs specific test(s) within a file using a name pattern, for example -t "MAC".
 
-```ts
-z.toZod<Player>()(
-  z.object({
-    username: z.string(),
-    xp: z.number(),
-    admin: z.boolean(), // ❌ extra key
-  })
-);
+```shell
+nub exec --node vitest run <path> -t "<pattern>"
 ```
 
 --------------------------------
@@ -1059,15 +1041,20 @@ z.output(Event).parse({ name: "launch", at: new Date() });            // ✅
 
 --------------------------------
 
-### Make all fields exact optional with exactPartial (Zod Mini)
+### Exact type equality error with z.toZod<T>()
 
 Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
 
-Use z.exactPartial() to make all properties optional using exactOptional() instead of optional() in Zod Mini.
+z.toZod<T>() enforces exact type equality, so any extra or missing keys cause a compile error. This example shows an extra key 'admin' triggering an error.
 
 ```ts
-const PartialRecipe = z.exactPartial(Recipe);
-// { title?: string; description?: string | undefined; ingredients?: string[] }
+z.toZod<Player>()(
+  z.object({
+    username: z.string(),
+    xp: z.number(),
+    admin: z.boolean(), // ❌ extra key
+  })
+);
 ```
 
 --------------------------------
@@ -1088,6 +1075,19 @@ myFormat.parse("invalid input!");
 //     "message": "Invalid cool-id"
 //   }
 // ]
+```
+
+--------------------------------
+
+### Make all fields exact optional with exactPartial (Zod Mini)
+
+Source: https://github.com/colinhacks/zod/blob/main/packages/docs/content/api.mdx
+
+Use z.exactPartial() to make all properties optional using exactOptional() instead of optional() in Zod Mini.
+
+```ts
+const PartialRecipe = z.exactPartial(Recipe);
+// { title?: string; description?: string | undefined; ingredients?: string[] }
 ```
 
 --------------------------------

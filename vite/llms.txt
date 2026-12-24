@@ -237,18 +237,6 @@ vite preview [root]
 
 --------------------------------
 
-### Install Cloudflare Vite Plugin
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/static-deploy.md
-
-Install the Cloudflare Vite plugin as a dev dependency to integrate Cloudflare Workers with Vite.
-
-```bash
-$ npm install --save-dev @cloudflare/vite-plugin
-```
-
---------------------------------
-
 ### Run pnpm run build to generate twoslash types
 
 Source: https://github.com/vitejs/vite/blob/main/CONTRIBUTING.md
@@ -257,6 +245,18 @@ Run in Vite's root folder to generate types for twoslash code examples. If types
 
 ```shell
 pnpm run build
+```
+
+--------------------------------
+
+### Install Cloudflare Vite Plugin
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/static-deploy.md
+
+Install the Cloudflare Vite plugin as a dev dependency to integrate Cloudflare Workers with Vite.
+
+```bash
+$ npm install --save-dev @cloudflare/vite-plugin
 ```
 
 --------------------------------
@@ -413,18 +413,6 @@ Example directory layout for a multi-page app with a nested HTML entry. During d
 
 --------------------------------
 
-### Start Vite with native config loader
-
-Source: https://github.com/vitejs/vite/blob/main/docs/config/index.md
-
-Executes the original config file directly so breakpoints in the config file and plugin hooks map to the original source. Requires a runtime supporting the syntax used, such as Node.js 22.18+ for TypeScript files.
-
-```bash
-vite --configLoader native
-```
-
---------------------------------
-
 ### Install unreleased Vite commit with pkg.pr.new
 
 Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
@@ -445,6 +433,18 @@ $ pnpm add -D https://pkg.pr.new/vite@SHA
 
 ```bash
 $ bun add -D https://pkg.pr.new/vite@SHA
+```
+
+--------------------------------
+
+### Start Vite with native config loader
+
+Source: https://github.com/vitejs/vite/blob/main/docs/config/index.md
+
+Executes the original config file directly so breakpoints in the config file and plugin hooks map to the original source. Requires a runtime supporting the syntax used, such as Node.js 22.18+ for TypeScript files.
+
+```bash
+vite --configLoader native
 ```
 
 --------------------------------
@@ -585,18 +585,6 @@ $ bun create vite
 
 --------------------------------
 
-### Create entry index.html
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
-
-Create an entry point HTML file in the project root. Vite treats this file as source code and part of the module graph.
-
-```html
-<p>Hello Vite!</p>
-```
-
---------------------------------
-
 ### Define text utility for DOM updates
 
 Source: https://github.com/vitejs/vite/blob/main/CONTRIBUTING.md
@@ -611,14 +599,14 @@ function text(el, text) {
 
 --------------------------------
 
-### Profile Vite dev server with --profile --open
+### Create entry index.html
 
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/troubleshooting.md
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
 
-Starts the Vite dev server with the built-in Node.js inspector to create a CPU profile. After the app loads, press p to stop the inspector and q to stop the dev server. Generates vite-profile.cpuprofile in the root folder.
+Create an entry point HTML file in the project root. Vite treats this file as source code and part of the module graph.
 
-```bash
-vite --profile --open
+```html
+<p>Hello Vite!</p>
 ```
 
 --------------------------------
@@ -637,6 +625,18 @@ text('.index', foo())
 // implicit dir index vs. file
 import { file } from './dir'
 text('.dir-vs-file', file)
+```
+
+--------------------------------
+
+### Profile Vite dev server with --profile --open
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/troubleshooting.md
+
+Starts the Vite dev server with the built-in Node.js inspector to create a CPU profile. After the app loads, press p to stop the inspector and q to stop the dev server. Generates vite-profile.cpuprofile in the root folder.
+
+```bash
+vite --profile --open
 ```
 
 --------------------------------
@@ -724,6 +724,18 @@ vite:transform 102.54ms /src/utils/big-utils.js +1ms
 
 --------------------------------
 
+### Install Terser for legacy plugin minification
+
+Source: https://github.com/vitejs/vite/blob/main/packages/plugin-legacy/README.md
+
+Terser must be installed when using Vite versions older than 8.1.4 or when build.minify is explicitly set to 'terser'. Install it as a dev dependency.
+
+```sh
+npm add -D terser
+```
+
+--------------------------------
+
 ### Configure server.fs.allow to allow serving files from parent directory
 
 Source: https://github.com/vitejs/vite/blob/main/docs/config/server-options.md
@@ -784,6 +796,25 @@ console.log(server.environments.ssr.moduleGraph)
 
 --------------------------------
 
+### Configure server.warmup with clientFiles and ssrFiles
+
+Source: https://github.com/vitejs/vite/blob/main/docs/config/server-options.md
+
+Use to warm up files to transform and cache results in advance, improving initial page load and preventing transform waterfalls. clientFiles are used in the client only, ssrFiles in SSR only; both accept file paths or tinyglobby patterns relative to root. Only add frequently used files to avoid overloading the dev server on startup.
+
+```js
+export default defineConfig({
+  server: {
+    warmup: {
+      clientFiles: ['./src/components/*.vue', './src/utils/big-utils.js'],
+      ssrFiles: ['./src/server/modules/*.js'],
+    },
+  },
+})
+```
+
+--------------------------------
+
 ### Install Vite CLI manually
 
 Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
@@ -812,25 +843,6 @@ $ deno add -D npm:vite
 
 --------------------------------
 
-### Configure server.warmup with clientFiles and ssrFiles
-
-Source: https://github.com/vitejs/vite/blob/main/docs/config/server-options.md
-
-Use to warm up files to transform and cache results in advance, improving initial page load and preventing transform waterfalls. clientFiles are used in the client only, ssrFiles in SSR only; both accept file paths or tinyglobby patterns relative to root. Only add frequently used files to avoid overloading the dev server on startup.
-
-```js
-export default defineConfig({
-  server: {
-    warmup: {
-      clientFiles: ['./src/components/*.vue', './src/utils/big-utils.js'],
-      ssrFiles: ['./src/server/modules/*.js'],
-    },
-  },
-})
-```
-
---------------------------------
-
 ### Import from exports env, from root, legacy fallback, and with module
 
 Source: https://github.com/vitejs/vite/blob/main/playground/resolve/index.html
@@ -849,18 +861,6 @@ text('.exports-legacy-fallback', exportsLegacyFallbackMsg)
 
 import { msg as exportsWithModule } from '@vitejs/test-resolve-exports-with-module'
 text('.exports-with-module', exportsWithModule)
-```
-
---------------------------------
-
-### Install terser for legacy minification
-
-Source: https://github.com/vitejs/vite/blob/main/packages/plugin-legacy/README.md
-
-Installs terser as a development dependency. Required for minification when using Vite versions older than 8.1.4 or when build.minify is explicitly set to 'terser'.
-
-```sh
-npm add -D terser
 ```
 
 --------------------------------
@@ -992,18 +992,6 @@ VITE_APP_TITLE=My App (staging)
 
 --------------------------------
 
-### Install Babel decorator plugin with pnpm
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/migration.md
-
-Install @rolldown/plugin-babel and @babel/plugin-proposal-decorators as dev dependencies using pnpm to lower native decorators.
-
-```bash
-$ pnpm add -D @rolldown/plugin-babel @babel/plugin-proposal-decorators
-```
-
---------------------------------
-
 ### Instantiate and execute code using ModuleRunner
 
 Source: https://github.com/vitejs/vite/blob/main/docs/guide/api-environment-runtimes.md
@@ -1031,14 +1019,14 @@ await moduleRunner.import('/src/entry-point.js')
 
 --------------------------------
 
-### Scaffold Vite project using pnpm
+### Install Babel decorator plugin with pnpm
 
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/migration.md
 
-Initializes a new Vite project interactively using pnpm. Follow the terminal prompts to select project options.
+Install @rolldown/plugin-babel and @babel/plugin-proposal-decorators as dev dependencies using pnpm to lower native decorators.
 
 ```bash
-$ pnpm create vite
+$ pnpm add -D @rolldown/plugin-babel @babel/plugin-proposal-decorators
 ```
 
 --------------------------------
@@ -1051,18 +1039,6 @@ Install @rolldown/plugin-babel and @babel/plugin-proposal-decorators as dev depe
 
 ```bash
 $ yarn add -D @rolldown/plugin-babel @babel/plugin-proposal-decorators
-```
-
---------------------------------
-
-### Install Babel decorator plugin with npm
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/migration.md
-
-Install @rolldown/plugin-babel and @babel/plugin-proposal-decorators as dev dependencies using npm to lower native decorators.
-
-```bash
-$ npm install -D @rolldown/plugin-babel @babel/plugin-proposal-decorators
 ```
 
 --------------------------------
@@ -1084,6 +1060,30 @@ text('.public-json-import', publicJsonUrl)
 
 --------------------------------
 
+### Install Babel decorator plugin with npm
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/migration.md
+
+Install @rolldown/plugin-babel and @babel/plugin-proposal-decorators as dev dependencies using npm to lower native decorators.
+
+```bash
+$ npm install -D @rolldown/plugin-babel @babel/plugin-proposal-decorators
+```
+
+--------------------------------
+
+### Scaffold Vite project using pnpm
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
+
+Initializes a new Vite project interactively using pnpm. Follow the terminal prompts to select project options.
+
+```bash
+$ pnpm create vite
+```
+
+--------------------------------
+
 ### Scaffold Vite Vue project with CLI options using Bun
 
 Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
@@ -1092,18 +1092,6 @@ Directly creates a project named my-vue-app using the vue template via Bun witho
 
 ```bash
 $ bun create vite my-vue-app --template vue
-```
-
---------------------------------
-
-### Run vite optimize to pre-bundle dependencies
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/cli.md
-
-Pre-bundles dependencies. Deprecated: the pre-bundle process runs automatically and does not need to be called.
-
-```bash
-vite optimize [root]
 ```
 
 --------------------------------
@@ -1124,6 +1112,18 @@ npm add -D less
 
 # .styl and .stylus
 npm add -D stylus
+```
+
+--------------------------------
+
+### Run vite optimize to pre-bundle dependencies
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/cli.md
+
+Pre-bundles dependencies. Deprecated: the pre-bundle process runs automatically and does not need to be called.
+
+```bash
+vite optimize [root]
 ```
 
 --------------------------------
@@ -1217,23 +1217,6 @@ export default defineConfig({
 
 --------------------------------
 
-### Clone, build, and link Vite locally
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
-
-Clones and builds the Vite repository locally using pnpm, then creates a global link. Afterwards, run pnpm link vite in your project to use the local build.
-
-```bash
-git clone https://github.com/vitejs/vite.git
-cd vite
-pnpm install
-cd packages/vite
-pnpm run build
-pnpm link # use your preferred package manager for this step
-```
-
---------------------------------
-
 ### Import public JS as URL and fetch content
 
 Source: https://github.com/vitejs/vite/blob/main/playground/assets/index.html
@@ -1251,6 +1234,23 @@ text('.public-js-import', publicJsUrl)
     await res.headers.get('Content-Type'),
   )
 })()
+```
+
+--------------------------------
+
+### Clone, build, and link Vite locally
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
+
+Clones and builds the Vite repository locally using pnpm, then creates a global link. Afterwards, run pnpm link vite in your project to use the local build.
+
+```bash
+git clone https://github.com/vitejs/vite.git
+cd vite
+pnpm install
+cd packages/vite
+pnpm run build
+pnpm link # use your preferred package manager for this step
 ```
 
 --------------------------------
@@ -1278,18 +1278,6 @@ const myPlugin = () => ({
 
 --------------------------------
 
-### Scaffold Vite Vue project with CLI options using Deno
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
-
-Directly creates a project named my-vue-app using the vue template via Deno without interactive prompts.
-
-```bash
-$ deno init --npm vite my-vue-app --template vue
-```
-
---------------------------------
-
 ### Inject post-middleware via configureServer hook
 
 Source: https://github.com/vitejs/vite/blob/main/docs/guide/api-plugin.md
@@ -1309,6 +1297,18 @@ const myPlugin = () => ({
     }
   },
 })
+```
+
+--------------------------------
+
+### Scaffold Vite Vue project with CLI options using Deno
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
+
+Directly creates a project named my-vue-app using the vue template via Deno without interactive prompts.
+
+```bash
+$ deno init --npm vite my-vue-app --template vue
 ```
 
 --------------------------------
@@ -1498,6 +1498,18 @@ const worker = new Worker(new URL('./worker.js', import.meta.url))
 
 --------------------------------
 
+### Dynamic source phase import of WebAssembly module
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/features.md
+
+Use dynamic import.source() to get the WebAssembly.Module asynchronously.
+
+```js
+const mod = await import.source('./example.wasm')
+```
+
+--------------------------------
+
 ### Typical SSR application source file structure
 
 Source: https://github.com/vitejs/vite/blob/main/docs/guide/ssr.md
@@ -1511,18 +1523,6 @@ Shows the recommended directory and file layout for an SSR application, includin
   - main.js          # exports env-agnostic (universal) app code
   - entry-client.js  # mounts the app to a DOM element
   - entry-server.js  # renders the app using the framework's SSR API
-```
-
---------------------------------
-
-### Dynamic source phase import of WebAssembly module
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/features.md
-
-Use dynamic import.source() to get the WebAssembly.Module asynchronously.
-
-```js
-const mod = await import.source('./example.wasm')
 ```
 
 --------------------------------
@@ -1564,24 +1564,6 @@ export default function importedChunks(
 
 --------------------------------
 
-### Configure Qwik in CSR mode with Vite
-
-Source: https://github.com/vitejs/vite/blob/main/packages/create-vite/template-qwik-ts/README.md
-
-Sets up the qwikVite plugin with csr set to true for pure client-side rendering bootstrapped in the browser.
-
-```ts
-export default defineConfig({
-  plugins: [
-    qwikVite({
-      csr: true,
-    }),
-  ],
-})
-```
-
---------------------------------
-
 ### Example server terminal output for forwarded unhandled errors
 
 Source: https://github.com/vitejs/vite/blob/main/docs/config/server-options.md
@@ -1598,6 +1580,24 @@ Shows the enhanced formatting used in the server terminal when unhandled errors 
      21| }
      22|
  > HTMLButtonElement.<anonymous> src/main.ts:6:2
+```
+
+--------------------------------
+
+### Configure Qwik in CSR mode with Vite
+
+Source: https://github.com/vitejs/vite/blob/main/packages/create-vite/template-qwik-ts/README.md
+
+Sets up the qwikVite plugin with csr set to true for pure client-side rendering bootstrapped in the browser.
+
+```ts
+export default defineConfig({
+  plugins: [
+    qwikVite({
+      csr: true,
+    }),
+  ],
+})
 ```
 
 --------------------------------
@@ -1631,6 +1631,72 @@ text('.public-mts-import', publicMtsUrl)
     await res.headers.get('Content-Type'),
   )
 })()
+```
+
+--------------------------------
+
+### Configure default Vite npm scripts in package.json
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
+
+Default npm scripts in a scaffolded Vite project for starting the dev server, building for production, and previewing the build locally.
+
+```json
+{
+  "scripts": {
+    "dev": "vite", // start dev server, aliases: `vite dev`, `vite serve`
+    "build": "vite build", // build for production
+    "preview": "vite preview" // locally preview production build
+  }
+}
+```
+
+--------------------------------
+
+### Configure Vite library mode with a single entry in vite.config.js
+
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/build.md
+
+Use build.lib to bundle a browser-oriented library for distribution. Externalize dependencies like vue and provide UMD globals for them.
+
+```js
+import { resolve } from 'node:path'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  build: {
+    lib: {
+      entry: resolve(import.meta.dirname, 'lib/main.js'),
+      name: 'MyLib',
+      // the proper extensions will be added
+      fileName: 'my-lib',
+    },
+    rolldownOptions: {
+      // make sure to externalize deps that shouldn't be bundled
+      // into your library
+      external: ['vue'],
+      output: {
+        // Provide global variables to use in the UMD build
+        // for externalized deps
+        globals: {
+          vue: 'Vue',
+        },
+      },
+    },
+  },
+})
+```
+
+--------------------------------
+
+### Configure git blame to ignore formatting commits
+
+Source: https://github.com/vitejs/vite/blob/main/CONTRIBUTING.md
+
+Run this command to make git blame use the .git-blame-ignore-revs file, which ignores formatting changes.
+
+```sh
+git config --local blame.ignoreRevsFile .git-blame-ignore-revs
 ```
 
 --------------------------------
@@ -1672,80 +1738,23 @@ export default defineConfig({
 
 --------------------------------
 
-### Configure default Vite npm scripts in package.json
+### Import public TS as URL and fetch content
 
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/index.md
+Source: https://github.com/vitejs/vite/blob/main/playground/assets/index.html
 
-Default npm scripts in a scaffolded Vite project for starting the dev server, building for production, and previewing the build locally.
+Import a TS file from the public directory with ?url. The default export is the URL. Then fetch the content and check Content-Type.
 
-```json
-{
-  "scripts": {
-    "dev": "vite", // start dev server, aliases: `vite dev`, `vite serve`
-    "build": "vite build", // build for production
-    "preview": "vite preview" // locally preview production build
-  }
-}
-```
-
---------------------------------
-
-### Configure git blame to ignore formatting commits
-
-Source: https://github.com/vitejs/vite/blob/main/CONTRIBUTING.md
-
-Run this command to make git blame use the .git-blame-ignore-revs file, which ignores formatting changes.
-
-```sh
-git config --local blame.ignoreRevsFile .git-blame-ignore-revs
-```
-
---------------------------------
-
-### Configure Vite library mode with a single entry in vite.config.js
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/build.md
-
-Use build.lib to bundle a browser-oriented library for distribution. Externalize dependencies like vue and provide UMD globals for them.
-
-```js
-import { resolve } from 'node:path'
-import { defineConfig } from 'vite'
-
-export default defineConfig({
-  build: {
-    lib: {
-      entry: resolve(import.meta.dirname, 'lib/main.js'),
-      name: 'MyLib',
-      // the proper extensions will be added
-      fileName: 'my-lib',
-    },
-    rolldownOptions: {
-      // make sure to externalize deps that shouldn't be bundled
-      // into your library
-      external: ['vue'],
-      output: {
-        // Provide global variables to use in the UMD build
-        // for externalized deps
-        globals: {
-          vue: 'Vue',
-        },
-      },
-    },
-  },
-})
-```
-
---------------------------------
-
-### Profile Vite build with --profile
-
-Source: https://github.com/vitejs/vite/blob/main/docs/guide/troubleshooting.md
-
-Runs the Vite build with the built-in Node.js inspector to create a CPU profile. Generates vite-profile.cpuprofile in the root folder.
-
-```bash
-vite build --profile
+```javascript
+import publicTsUrl from '/raw.ts?url'
+text('.public-ts-import', publicTsUrl)
+;(async () => {
+  const res = await fetch(publicTsUrl)
+  text('.public-ts-import-content', await res.text())
+  text(
+    '.public-ts-import-content-type',
+    await res.headers.get('Content-Type'),
+  )
+})()
 ```
 
 --------------------------------
@@ -1776,23 +1785,14 @@ MIT License
 
 --------------------------------
 
-### Import public TS as URL and fetch content
+### Profile Vite build with --profile
 
-Source: https://github.com/vitejs/vite/blob/main/playground/assets/index.html
+Source: https://github.com/vitejs/vite/blob/main/docs/guide/troubleshooting.md
 
-Import a TS file from the public directory with ?url. The default export is the URL. Then fetch the content and check Content-Type.
+Runs the Vite build with the built-in Node.js inspector to create a CPU profile. Generates vite-profile.cpuprofile in the root folder.
 
-```javascript
-import publicTsUrl from '/raw.ts?url'
-text('.public-ts-import', publicTsUrl)
-;(async () => {
-  const res = await fetch(publicTsUrl)
-  text('.public-ts-import-content', await res.text())
-  text(
-    '.public-ts-import-content-type',
-    await res.headers.get('Content-Type'),
-  )
-})()
+```bash
+vite build --profile
 ```
 
 --------------------------------
