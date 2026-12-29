@@ -211,6 +211,27 @@ Read the [guide][], the [guide], or [this][guide].
 
 --------------------------------
 
+### Reported useless path segments example setup
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/import/no-useless-path-segments.mdx
+
+Demonstrates redundant path segments in src/pages/home.js importing from src/format.js and src/pages/header.js.
+
+```js
+export function formatDate() {}
+```
+
+```js
+export function Header() {}
+```
+
+```js
+import { formatDate } from "./../format.js";
+import { Header } from "../pages/header.js";
+```
+
+--------------------------------
+
 ### Install a package globally with bun install --global
 
 Source: https://github.com/oven-sh/bun/blob/main/docs/pm/cli/install.mdx
@@ -262,27 +283,6 @@ irm https://get.scoop.sh | iex
 scoop install nodejs-lts go rustup nasm ccache
 # scoop seems to be buggy if you install llvm and the rest at the same time
 scoop install llvm@23.1.1
-```
-
---------------------------------
-
-### Reported useless path segments example setup
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/import/no-useless-path-segments.mdx
-
-Demonstrates redundant path segments in src/pages/home.js importing from src/format.js and src/pages/header.js.
-
-```js
-export function formatDate() {}
-```
-
-```js
-export function Header() {}
-```
-
-```js
-import { formatDate } from "./../format.js";
-import { Header } from "../pages/header.js";
 ```
 
 --------------------------------
@@ -612,6 +612,61 @@ Listening on http://localhost:3000/
 
 --------------------------------
 
+### Install Bun in GitHub Actions with setup-bun
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/guides/install/cicd.mdx
+
+Use the official oven-sh/setup-bun action in a GitHub Actions runner step to install Bun and execute commands like bun install.
+
+```yaml
+name: my-workflow
+jobs:
+  my-job:
+    name: my-job
+    runs-on: ubuntu-latest
+    steps:
+      # ...
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2 # [!code ++]
+
+      # run any `bun` or `bunx` command
+      - run: bun install # [!code ++]
+```
+
+--------------------------------
+
+### Valid comments example
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/eslint/capitalized-comments.mdx
+
+Demonstrates allowed comments: starting with an uppercase letter, starting with a number, containing a URL, or matching tool directives like eslint-disable.
+
+```js
+// Retry once, then give up
+await send(message);
+
+// 3 attempts at most
+// https://example.com/retries explains why
+/* eslint-disable-next-line no-console */
+console.log("sent");
+```
+
+--------------------------------
+
+### node_modules tree layout after bun install
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/pm/overrides.mdx
+
+Shows the node_modules tree after running bun install with the example package.json. Bun installs the latest version of each package, resulting in foo@2.3.4 and bar@4.5.6.
+
+```txt
+node_modules
+├── foo@2.3.4
+└── bar@4.5.6
+```
+
+--------------------------------
+
 ### Create a SvelteKit project with Bun
 
 Source: https://github.com/oven-sh/bun/blob/main/docs/guides/ecosystem/sveltekit.mdx
@@ -654,61 +709,6 @@ bunx sv create my-app
 ├──────────────────────────────────────────────────────────────────────────╯
 │
 └  You're all set!
-```
-
---------------------------------
-
-### Valid comments example
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/lint/rules/eslint/capitalized-comments.mdx
-
-Demonstrates allowed comments: starting with an uppercase letter, starting with a number, containing a URL, or matching tool directives like eslint-disable.
-
-```js
-// Retry once, then give up
-await send(message);
-
-// 3 attempts at most
-// https://example.com/retries explains why
-/* eslint-disable-next-line no-console */
-console.log("sent");
-```
-
---------------------------------
-
-### node_modules tree layout after bun install
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/pm/overrides.mdx
-
-Shows the node_modules tree after running bun install with the example package.json. Bun installs the latest version of each package, resulting in foo@2.3.4 and bar@4.5.6.
-
-```txt
-node_modules
-├── foo@2.3.4
-└── bar@4.5.6
-```
-
---------------------------------
-
-### Install Bun in GitHub Actions with setup-bun
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/guides/install/cicd.mdx
-
-Use the official oven-sh/setup-bun action in a GitHub Actions runner step to install Bun and execute commands like bun install.
-
-```yaml
-name: my-workflow
-jobs:
-  my-job:
-    name: my-job
-    runs-on: ubuntu-latest
-    steps:
-      # ...
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2 # [!code ++]
-
-      # run any `bun` or `bunx` command
-      - run: bun install # [!code ++]
 ```
 
 --------------------------------
@@ -1255,14 +1255,20 @@ jobs:
 
 --------------------------------
 
-### Initialize project with bun init
+### Example pages directory structure
 
-Source: https://github.com/oven-sh/bun/blob/main/docs/typescript.mdx
+Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/file-system-router.mdx
 
-Runs project initialization in a new directory, automatically generating a configured `tsconfig.json` file.
+Example pages directory structure for Next.js-style routing.
 
-```sh
-bun init
+```txt
+pages
+├── index.tsx
+├── settings.tsx
+├── blog
+│   ├── [slug].tsx
+│   └── index.tsx
+└── [[...catchall]].tsx
 ```
 
 --------------------------------
@@ -1283,20 +1289,14 @@ for (let i = 0; i < 3; i++) {
 
 --------------------------------
 
-### Example pages directory structure
+### Initialize project with bun init
 
-Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/file-system-router.mdx
+Source: https://github.com/oven-sh/bun/blob/main/docs/typescript.mdx
 
-Example pages directory structure for Next.js-style routing.
+Runs project initialization in a new directory, automatically generating a configured `tsconfig.json` file.
 
-```txt
-pages
-├── index.tsx
-├── settings.tsx
-├── blog
-│   ├── [slug].tsx
-│   └── index.tsx
-└── [[...catchall]].tsx
+```sh
+bun init
 ```
 
 --------------------------------
@@ -1862,6 +1862,36 @@ export function formatTime(date) {}
 
 --------------------------------
 
+### Enable lockfile saving with install.lockfile.save
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/bunfig.mdx
+
+Set `save = true` to generate a lockfile on `bun install`. Default is `true`.
+
+```toml
+[install.lockfile]
+save = true
+```
+
+--------------------------------
+
+### Babel createClass with getter
+
+Source: https://github.com/oven-sh/bun/blob/main/test/aot/perf/everyday/downleveled.txt
+
+Babel-transpiled class using _createClass and _classCallCheck. The get method returns this.x + 1.
+
+```typescript
+  function V(this: any, x: number) { _classCallCheck(this, V); this.x = x; }
+  return _createClass(V, [{ key: "get", value: function get(this: any) { return this.x + 1; } }]);
+})();
+function turn(i: number): number {
+  return new V(i & 7).get();
+}
+```
+
+--------------------------------
+
 ### Initialize a SolidStart project with create-solid
 
 Source: https://github.com/oven-sh/bun/blob/main/docs/guides/ecosystem/solidstart.mdx
@@ -1891,36 +1921,6 @@ bun create solid my-app --solidstart --ts
 │  bun dev               │
 │                        │
 ├────────────────────────╯
-```
-
---------------------------------
-
-### Babel createClass with getter
-
-Source: https://github.com/oven-sh/bun/blob/main/test/aot/perf/everyday/downleveled.txt
-
-Babel-transpiled class using _createClass and _classCallCheck. The get method returns this.x + 1.
-
-```typescript
-  function V(this: any, x: number) { _classCallCheck(this, V); this.x = x; }
-  return _createClass(V, [{ key: "get", value: function get(this: any) { return this.x + 1; } }]);
-})();
-function turn(i: number): number {
-  return new V(i & 7).get();
-}
-```
-
---------------------------------
-
-### Enable lockfile saving with install.lockfile.save
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/bunfig.mdx
-
-Set `save = true` to generate a lockfile on `bun install`. Default is `true`.
-
-```toml
-[install.lockfile]
-save = true
 ```
 
 --------------------------------
