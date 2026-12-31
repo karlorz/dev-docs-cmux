@@ -1302,18 +1302,6 @@ Read the [guide][ ].
 
 --------------------------------
 
-### Initialize project with bun init
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/typescript.mdx
-
-Runs project initialization in a new directory, automatically generating a configured `tsconfig.json` file.
-
-```sh
-bun init
-```
-
---------------------------------
-
 ### Build and run the TanStack Start server
 
 Source: https://github.com/oven-sh/bun/blob/main/docs/guides/ecosystem/tanstack-start.mdx
@@ -1345,6 +1333,18 @@ beforeEach(() => {
 test("starts empty", () => {
   expect(cart.items).toEqual([]);
 });
+```
+
+--------------------------------
+
+### Initialize project with bun init
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/typescript.mdx
+
+Runs project initialization in a new directory, automatically generating a configured `tsconfig.json` file.
+
+```sh
+bun init
 ```
 
 --------------------------------
@@ -1543,26 +1543,19 @@ for (const item of items) total += item.price;
 
 --------------------------------
 
-### Install dependencies and run benchmark suites
+### Configure install.ca and install.cafile
 
-Source: https://github.com/oven-sh/bun/blob/main/bench/README.md
+Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/bunfig.mdx
 
-Run benchmarks directly from the bench directory after installing required benchmark dependencies such as mitata. Specify a custom runtime binary by setting environment variables like BUN or modifying the .env file.
+To configure a CA certificate, set install.ca to the certificate string or install.cafile to the path of a certificate file. Set one of the two. If both are set, only cafile is used. --ca or --cafile on the command line replaces both.
 
-```bash
-# run from this directory. bench/ has its own package.json and bun.lock,
-# the repo root does not install benchmark dependencies such as mitata.
-bun install
+```toml
+[install]
+# The CA certificate as a string
+ca = "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----"
 
-bun run ffi
-bun run log
-bun run gzip
-bun run async
-bun run sqlite
-
-# to use custom version of bun/deno/node binary
-BUN=path/to/bun bun run ffi
-# or edit .env file
+# A path to a CA certificate file. The file can contain multiple certificates.
+cafile = "path/to/cafile"
 ```
 
 --------------------------------
@@ -1595,19 +1588,26 @@ function formatTime(date) {}
 
 --------------------------------
 
-### Configure install.ca and install.cafile
+### Install dependencies and run benchmark suites
 
-Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/bunfig.mdx
+Source: https://github.com/oven-sh/bun/blob/main/bench/README.md
 
-To configure a CA certificate, set install.ca to the certificate string or install.cafile to the path of a certificate file. Set one of the two. If both are set, only cafile is used. --ca or --cafile on the command line replaces both.
+Run benchmarks directly from the bench directory after installing required benchmark dependencies such as mitata. Specify a custom runtime binary by setting environment variables like BUN or modifying the .env file.
 
-```toml
-[install]
-# The CA certificate as a string
-ca = "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----"
+```bash
+# run from this directory. bench/ has its own package.json and bun.lock,
+# the repo root does not install benchmark dependencies such as mitata.
+bun install
 
-# A path to a CA certificate file. The file can contain multiple certificates.
-cafile = "path/to/cafile"
+bun run ffi
+bun run log
+bun run gzip
+bun run async
+bun run sqlite
+
+# to use custom version of bun/deno/node binary
+BUN=path/to/bun bun run ffi
+# or edit .env file
 ```
 
 --------------------------------
@@ -1714,35 +1714,6 @@ bun create qwik
 
 --------------------------------
 
-### Install Bun's type declarations with bun add -d @types/bun
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/check.mdx
-
-Installs @types/bun as a dev dependency to get type declarations for Bun APIs like console, fetch, Bun, and bun:test.
-
-```bash
-bun add -d @types/bun
-```
-
---------------------------------
-
-### Add start script to package.json
-
-Source: https://github.com/oven-sh/bun/blob/main/docs/guides/ecosystem/tanstack-start.mdx
-
-Adds a start script to package.json to run the custom server script with Bun alongside the build script.
-
-```json
-{
-  "scripts": {
-    "build": "bun --bun vite build",
-    "start": "bun run server.ts" // [!code ++]
-  }
-}
-```
-
---------------------------------
-
 ### Install express with bun add
 
 Source: https://github.com/oven-sh/bun/blob/main/docs/guides/deployment/render.mdx
@@ -1751,6 +1722,18 @@ Install the Express library into the project using Bun package manager.
 
 ```sh
 bun add express
+```
+
+--------------------------------
+
+### Install Bun's type declarations with bun add -d @types/bun
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/runtime/check.mdx
+
+Installs @types/bun as a dev dependency to get type declarations for Bun APIs like console, fetch, Bun, and bun:test.
+
+```bash
+bun add -d @types/bun
 ```
 
 --------------------------------
@@ -1769,6 +1752,23 @@ function V(this: any, x: number): any {
 V.prototype.get = function () { return this.x + 1; };
 function turn(i: number): number {
   return (V as any)(i & 7).get();
+}
+```
+
+--------------------------------
+
+### Add start script to package.json
+
+Source: https://github.com/oven-sh/bun/blob/main/docs/guides/ecosystem/tanstack-start.mdx
+
+Adds a start script to package.json to run the custom server script with Bun alongside the build script.
+
+```json
+{
+  "scripts": {
+    "build": "bun --bun vite build",
+    "start": "bun run server.ts" // [!code ++]
+  }
 }
 ```
 
